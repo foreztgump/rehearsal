@@ -22,7 +22,7 @@ Preconditions:
 
 - **Render.** Go to the root. The heading `Rehearsal` is visible and the button `Start session` is enabled.
 - **Avatar toggle.** Click `Avatar` in the toggle labelled `Voice only / Avatar`. The combobox `#avatar-face-select` appears with `Auto (match persona)`.
-- **Start.** Click `Start session`. The `/api/token` response is 200, and the buttons `Settings` and `End` are visible within 20 s. `docker logs rehearsal-verify-livekit` shows `participant active`.
+- **Start.** Click `Start session`. The `/api/token` response is 200, the buttons `Settings` and `End` are visible within 20 s, and a WebRTC peer connection reaches `connected` (`peer_connection_states` in `summary.json`).
 - **End.** Click `End`, then `Confirm end`. `Start session` is visible again.
 - **Proof.** `drive_ui.py` writes `03-talking-screen.png` and `04-ended.png`, and `summary.json` records `token_status`.
 
