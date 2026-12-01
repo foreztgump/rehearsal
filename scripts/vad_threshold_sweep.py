@@ -200,6 +200,8 @@ def main() -> int:
         backends[f"ort-{name}"] = OrtBackend(Path(path))
 
     ref_backend, _, ref_thr = args.reference.partition("@")
+    if not ref_thr:
+        sys.exit(f"--reference must be BACKEND@THRESHOLD, got {args.reference!r}")
     if ref_backend not in backends:
         sys.exit(f"reference backend {ref_backend!r} not loaded; have: {sorted(backends) or 'none'}")
 
@@ -241,7 +243,10 @@ def main() -> int:
             )
             print(f"{s:22} {row}")
     audio_s = sum(len(a) for a in scenarios.values()) / SR
-    print(f"\nCPU per 32 ms window, 1 thread (audio replayed: {audio_s:.0f} s)")
+    print(
+        "\nCPU per 32 ms window (ort backends pinned to 1 thread, native uses its own; "
+        f"audio replayed: {audio_s:.0f} s)"
+    )
     for b, backend in backends.items():
         t0 = time.perf_counter()
         for a in scenarios.values():
