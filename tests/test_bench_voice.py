@@ -1,8 +1,3 @@
-"""Pure-logic checks for scripts/bench-voice.py (the GPU voice benchmark, TEE-1579).
-
-The live loop needs a GPU stack, so CI covers only what users of the report rely on:
-the percentile method, the leak and persona flags, and the no-worse comparison.
-"""
 from __future__ import annotations
 
 import importlib.util
@@ -19,7 +14,7 @@ def load(name: str, path: pathlib.Path):
     spec = importlib.util.spec_from_file_location(name, path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module  # @dataclass resolves its module through sys.modules
+    sys.modules[name] = module  # agent/metrics.py defines a @dataclass, which needs its module registered
     spec.loader.exec_module(module)
     return module
 

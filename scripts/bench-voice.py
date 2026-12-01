@@ -48,26 +48,22 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "agent"))
 
 SCHEMA = 1
-TARGET_V2V_P50_MS = 1000  # README: voice-to-voice P50 < 1.0s
+TARGET_V2V_P50_MS = 1000
 STT_RATE = 16000
 FRAME_MS = 10
-STT_TAIL_S = 6.0  # max silence streamed after a clip while waiting for finals
-STT_QUIET_S = 1.2  # stop once the last final is this old
-LOUD_RMS = 200.0  # int16 RMS above which an agent audio frame counts as speech
-LEAK_MARKERS = (  # ollama/verify-build.sh markers plus the usual template leaks
+STT_TAIL_S = 6.0
+STT_QUIET_S = 1.2
+LOUD_RMS = 200.0
+LEAK_MARKERS = (
     "<think>", "</think>", "<|channel|>", "<|analysis|>", "<|message|>", "<|start|>",
     "<|end|>", "thinking process", "<unused", "<start_of_turn>", "<end_of_turn>",
 )
-# Tolerances for --compare: (relative, absolute floor). new <= base * (1 + rel) + abs.
 LATENCY_TOL = (0.10, 25.0)
 WER_TOL = 0.01
 VRAM_TOL_MB = 256.0
 
 
-# --- pure helpers (unit-tested in tests/test_bench_voice.py) -----------------------
-
 def percentiles(values: list[float | None]) -> dict[str, Any]:
-    """P50/P95 with the same inclusive method as agent/metrics.py."""
     v = [float(x) for x in values if x is not None]
     if not v:
         return {"n": 0, "p50": None, "p95": None, "min": None, "max": None}
@@ -90,7 +86,6 @@ def sentence_count(text: str) -> int:
 
 
 def persona_flags(reply: str, expect: str | None = None) -> list[str]:
-    """Mechanical in-persona checks against agent/persona.py's spoken-style rules."""
     flags = []
     if not reply.strip():
         return ["empty"]
@@ -114,7 +109,7 @@ def persona_flags(reply: str, expect: str | None = None) -> list[str]:
     return flags
 
 
-METRICS = [  # (name, path in the report JSON, kind that picks the --compare tolerance)
+METRICS = [
     ("v2v P50 ms", "results.loop.v2v_ms.p50", "lat"),
     ("v2v P95 ms", "results.loop.v2v_ms.p95", "lat"),
     ("agent e2e P50 ms", "results.loop.agent_stages.e2e_ms.p50", "lat"),
@@ -139,7 +134,6 @@ def get_path(d: dict, path: str) -> Any:
 
 
 def compare(base: dict, new: dict) -> tuple[list[dict], bool]:
-    """Rows of {metric, base, new, status}; second value True when any row is WORSE."""
     rows, worse = [], False
     for name, path, kind in METRICS:
         b, n = get_path(base, path), get_path(new, path)
@@ -161,7 +155,6 @@ def compare(base: dict, new: dict) -> tuple[list[dict], bool]:
 
 
 def summary_table(reports: list[dict]) -> str:
-    """One markdown table, a column per report, a row per METRICS entry."""
     head = "| Metric | " + " | ".join(r["label"] for r in reports) + " |"
     lines = [head, "|---|" + "---|" * len(reports)]
     for name, path, _ in METRICS:
@@ -169,8 +162,6 @@ def summary_table(reports: list[dict]) -> str:
         lines.append(f"| {name} | " + " | ".join("n/a" if c is None else str(c) for c in cells) + " |")
     return "\n".join(lines)
 
-
-# --- environment capture -------------------------------------------------------
 
 def sh(cmd: list[str], cwd: Path | None = None, timeout: float = 60) -> str:
     try:
@@ -212,7 +203,7 @@ def capture_env(repo: Path, env: dict[str, str], ollama: str) -> dict[str, Any]:
     tags = {}
     try:
         listing = {m["name"]: m.get("digest") for m in http_json(f"{ollama}/api/tags")["models"]}
-    except Exception:  # best effort
+    except Exception:
         listing = {}
     for tier in ("fast", "better"):
         tag = env.get(f"OLLAMA_MODEL_{tier.upper()}", "")
@@ -237,8 +228,6 @@ def capture_env(repo: Path, env: dict[str, str], ollama: str) -> dict[str, Any]:
             "OLLAMA_FLASH_ATTENTION", "OLLAMA_KEEP_ALIVE", "REHEARSAL_DEFAULT_MODEL")},
     }
 
-
-# --- VRAM ---------------------------------------------------------------------
 
 def vram_snapshot() -> dict[str, Any]:
     total = sh(["nvidia-smi", "--query-gpu=memory.used,memory.total",
@@ -271,8 +260,6 @@ def vram_snapshot() -> dict[str, Any]:
     }
 
 
-# --- STT ----------------------------------------------------------------------
-
 def load_stt_wer():
     spec = importlib.util.spec_from_file_location("stt_wer", REPO_ROOT / "scripts" / "stt-wer.py")
     mod = importlib.util.module_from_spec(spec)
@@ -281,15 +268,9 @@ def load_stt_wer():
 
 
 async def stt_one(ws_url: str, pcm: bytes) -> dict[str, Any]:
-    """Stream one clip in real time, then silence, as the agent does; collect the server's finals.
-
-    The agent never sends a flush (agent/nemo_stt.py): the server finalizes on its own after
-    STT_ENDPOINT_SILENCE_MS of silence, and one clip can yield several finals, which the agent
-    concatenates. The transcript is every non-empty final, in order.
-    """
     import websockets
 
-    step = STT_RATE * 100 // 1000 * 2  # 100 ms of int16
+    step = STT_RATE * 100 // 1000 * 2
     finals: list[tuple[float, str]] = []
     async with websockets.connect(ws_url, max_size=None) as ws:
         await ws.send(json.dumps({"type": "config", "language": "en"}))
@@ -327,7 +308,6 @@ async def stt_one(ws_url: str, pcm: bytes) -> dict[str, Any]:
 
 
 async def stt_offline(ws_url: str, wav_path: str) -> str:
-    """Whole-file decode on the same server: the model's WER with no endpointing."""
     import httpx
 
     base = re.sub(r"^ws", "http", ws_url).split("/v1/")[0]
@@ -369,8 +349,6 @@ async def run_stt(ws_url: str, reps: int) -> dict[str, Any]:
                     "wer_offline = whole-file POST on the same server. final_ms = end of speech to the "
                     "last non-empty final (server-side endpointing, no flush, as the agent runs)"}
 
-
-# --- LLM + TTS probes -----------------------------------------------------------
 
 def llm_request(tag: str, messages: list[dict]) -> dict:
     """The agent's /v1 request: think off via reasoning_effort, live cap via max_tokens."""
@@ -453,7 +431,7 @@ async def kokoro_pcm_16k(base: str, text: str, voice: str) -> np.ndarray:
 
 
 def trim_trailing_silence(pcm: np.ndarray) -> np.ndarray:
-    win = STT_RATE // 50  # 20 ms
+    win = STT_RATE // 50
     end = len(pcm)
     while end > win and np.sqrt(np.mean(pcm[end - win:end].astype(np.float64) ** 2)) < 300:
         end -= win
@@ -461,7 +439,6 @@ def trim_trailing_silence(pcm: np.ndarray) -> np.ndarray:
 
 
 async def build_turn_audio(args, turns: list[dict]) -> list[tuple[np.ndarray, str]]:
-    """(pcm16k, text) per turn. Kokoro clips are cached so reruns reuse identical audio."""
     if args.turn_audio == "fixtures":
         mod = load_stt_wer()
         return [(np.frombuffer(mod.read_wav_pcm(os.path.join(mod.FIXTURE_DIR, f["clip"])),
@@ -478,17 +455,13 @@ async def build_turn_audio(args, turns: list[dict]) -> list[tuple[np.ndarray, st
     return clips
 
 
-# --- the loop: a LiveKit participant that talks to the agent ---------------------
-
 class Mic:
-    """Real-time 10 ms publisher: queued clips, silence otherwise. Resolves each clip's end time."""
-
     def __init__(self, source, rtc):
         self.source, self.rtc, self.queue, self.stop = source, rtc, asyncio.Queue(), False
 
     def say(self, pcm: np.ndarray) -> asyncio.Future:
         fut = asyncio.get_running_loop().create_future()
-        lead = np.zeros(STT_RATE * 3 // 10, dtype=np.int16)  # 300 ms lead-in for VAD onset
+        lead = np.zeros(STT_RATE * 3 // 10, dtype=np.int16)
         self.queue.put_nowait((np.concatenate([lead, pcm]), fut))
         return fut
 
@@ -626,7 +599,7 @@ async def run_loop(args, env: dict[str, str], tier: str, turns: list[dict]) -> d
             t_think = await wait_state("thinking", t_end - 0.2, args.turn_timeout)
             t_speak = await wait_state("speaking", t_end - 0.2, args.turn_timeout)
             t_done = await wait_state("listening", (t_speak or t_end) + 0.01, args.turn_timeout) if t_speak else None
-            await asyncio.sleep(1.5)  # let transcript streams close
+            await asyncio.sleep(1.5)
             first = next((t for t in loud if t > t_end), None)
             lo, hi = t_end - 0.5, (t_done or time.monotonic()) + 1.5
             agent_text = " ".join(s["text"] for s in streams if s["who"] == "agent"
@@ -657,7 +630,6 @@ async def run_loop(args, env: dict[str, str], tier: str, turns: list[dict]) -> d
 
 
 def agent_stage_metrics(repo: Path, since: str) -> dict[str, Any]:
-    """Parse agent/metrics.py per-turn JSON lines from the agent container logs."""
     out = sh(["docker", "compose", "logs", "--no-log-prefix", "--since", since, "agent"],
              cwd=repo, timeout=120)
     recs = []
@@ -675,8 +647,6 @@ def agent_stage_metrics(repo: Path, since: str) -> dict[str, Any]:
                     "missing. e2e_ms is stamped at the end-of-utterance decision, so it excludes the "
                     "endpointing delay (eou_ms) that the client-side v2v_ms includes"}
 
-
-# --- orchestration ----------------------------------------------------------------
 
 def render_md(r: dict) -> str:
     e, res = r["env"], r["results"]
@@ -781,7 +751,7 @@ async def main_async(args) -> int:
     async def section(name: str, coro):
         try:
             res[name] = await coro
-        except Exception as exc:  # a failed section is recorded, never invented
+        except Exception as exc:
             nm[name] = f"{type(exc).__name__}: {exc}"
             print(f"[bench] {name} FAILED: {nm[name]}", file=sys.stderr)
 
