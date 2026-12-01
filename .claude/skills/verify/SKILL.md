@@ -23,7 +23,7 @@ The CI set (see `AGENTS.md`): `python3 -m pytest tests/ -q`, `python3 stt/test_e
 
 ## Tier 2 — UI tier
 
-**Launch:** `bash .claude/skills/verify/ui-up.sh`. It starts a throwaway LiveKit container `rehearsal-verify-livekit` on `127.0.0.1:17880` with a random key, and `next dev` on `:13000`, logs in `/tmp/rehearsal-verify/web.log`. Ready = it prints `verify: UI ready` (it polls `/api/token` until a JWT comes back, ~10 s warm, longer on first compile). Override ports with `VERIFY_WEB_PORT` / `VERIFY_LK_PORT`. It refuses to start if the container exists or the port is taken; side ports mean it never touches a real stack on 3000/7880, and two UI tiers cannot run at once.
+**Launch:** `bash .claude/skills/verify/ui-up.sh`. It starts a throwaway LiveKit container `rehearsal-verify-livekit` with a random key, signaling on `127.0.0.1:17880` and media on 17881/tcp + 17882/udp (a copy of `livekit.yaml` in the state dir moves the RTC ports, since ICE advertises them), and `next dev` on `:13000`, logs in `/tmp/rehearsal-verify/web.log`. Ready = it prints `verify: UI ready` (it polls `/api/token` until a JWT comes back, ~10 s warm, longer on first compile). Override ports with `VERIFY_WEB_PORT` / `VERIFY_LK_PORT`. It refuses to start if the container exists or the port is taken; side ports mean it never touches a real stack on 3000/7880, and two UI tiers cannot run at once.
 
 **Doctor:** `bash .claude/skills/verify/doctor.sh ui` — container up, LiveKit answers, web pid alive, `/api/token` mints a JWT. Run it first whenever something looks off.
 
@@ -35,7 +35,7 @@ The CI set (see `AGENTS.md`): `python3 -m pytest tests/ -q`, `python3 stt/test_e
 - KB dropzone text `Drop a PDF, TXT, MD or DOCX` (hidden `input[type=file]` accepts `.pdf,.txt,.md,.docx`).
 - Button `Start session` (reads `Connecting…` while starting). Talking screen: agent pill, buttons `Settings`, `End` → `Confirm end` / `Cancel`; dialog `Session settings`.
 
-Without an agent the pill stays `Connecting`; that is expected in tier 2, not a failure. The room join itself shows in `docker logs rehearsal-verify-livekit` as `participant active`.
+Without an agent the pill stays `Connecting`; that is expected in tier 2, not a failure. The talking screen mounts as soon as a token arrives, so it is not proof of a join: `drive_ui.py` records every `RTCPeerConnection` state and requires one to reach `connected` (`peer_connection_states` in `summary.json`). On Linux media can also flow over the container's bridge IP; on Docker Desktop (macOS/Windows) only the mapped side ports work, and that path has not been run yet. A failed step still writes `summary.json` with `error` plus `failure.png`, and exits 1.
 
 **Cleanup:** `bash .claude/skills/verify/ui-down.sh` — kills only the `next dev` it started (by saved pid) and removes the container. Evidence is kept.
 
@@ -56,7 +56,7 @@ Everything goes to `${VERIFY_EVIDENCE:-/tmp/rehearsal-verify-evidence}/<timestam
 - uses the real user path (clicks and typing), not localStorage writes or direct API calls;
 - captures the action and the resulting state (before/after screenshots, the `role=status` text);
 - checks the side effect too: localStorage keys (`rehearsal.theme`, saved personas) after a reload, the LiveKit `participant active` log, agent logs for tier 3;
-- reports console errors it saw. A known one: React hydration-mismatch on the setup screen (pre-existing; see `features/setup-and-session.md`).
+- reports console errors it saw. `publisher data channel 'DATA_TRACK_LOSSY' closed unexpectedly` on End is teardown noise. A known real one: React hydration-mismatch on the setup screen (pre-existing; see `features/setup-and-session.md`).
 
 ## Feature map
 
