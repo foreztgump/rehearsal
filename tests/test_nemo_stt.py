@@ -277,10 +277,65 @@ def test_successful_correction_callback_is_awaited() -> None:
     assert received == ["corrected text"], f"correction cb must receive the text, got {received}"
 
 
+def test_each_server_final_becomes_exactly_one_final_and_one_metric_in_order() -> None:
+    """TEE-1584: livekit-agents 1.9.0 flushes STT at turn boundaries only for a stream that
+    declares manual_flush, which NemoSTT does not. The plugin must therefore turn every server
+    `final` (including two in one turn: a pause inside an utterance) into exactly one
+    FINAL_TRANSCRIPT plus one STTMetrics, in order, with no repeat and no drop, and never turn
+    a delta into a final."""
+    stream = _make_stream()
+    ws = _FakeWS([
+        _Msg(aiohttp.WSMsgType.TEXT, json.dumps({"type": "delta", "text": "hello"})),
+        _Msg(aiohttp.WSMsgType.TEXT, json.dumps({"type": "final", "text": "Hello there.", "dur_ms": 130})),
+        _Msg(aiohttp.WSMsgType.TEXT, json.dumps({"type": "delta", "text": "how are"})),
+        _Msg(aiohttp.WSMsgType.TEXT, json.dumps({"type": "final", "text": "How are you?", "dur_ms": 120})),
+        _Msg(aiohttp.WSMsgType.CLOSE, ""),
+    ])
+    asyncio.run(stream._recv_loop(ws))
+
+    kinds = [(e.type, e.alternatives[0].text) for e in stream._event_ch.events]
+    assert kinds == [
+        ("interim", "hello"),
+        ("final", "Hello there."),
+        ("interim", "how are"),
+        ("final", "How are you?"),
+    ], kinds
+    durations = [m.duration for name, m in stream._stt.emitted if name == "metrics_collected"]
+    assert durations == [0.13, 0.12], durations
+
+
+def test_server_final_is_logged_content_safe() -> None:
+    import logging
+
+    from transcript_debug import transcript_debug_values
+
+    records: list[str] = []
+
+    class _Capture(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            records.append(record.getMessage())
+
+    handler = _Capture(level=logging.INFO)
+    nemo_stt.logger.addHandler(handler)
+    nemo_stt.logger.setLevel(logging.INFO)
+    try:
+        asyncio.run(_make_stream()._recv_loop(_FakeWS([
+            _Msg(aiohttp.WSMsgType.TEXT, json.dumps({"type": "final", "text": "hello parakeet"})),
+            _Msg(aiohttp.WSMsgType.CLOSE, ""),
+        ])))
+    finally:
+        nemo_stt.logger.removeHandler(handler)
+
+    _, chars, digest = transcript_debug_values(types.SimpleNamespace(transcript="hello parakeet"))
+    assert records == [f"transcript-debug nemo_final chars={chars} sha={digest}"], records
+
+
 if __name__ == "__main__":
     test_connect_client_error_maps_to_api_connection_error()
     test_connect_os_error_maps_to_api_connection_error()
     test_connect_timeout_maps_to_api_timeout_error()
     test_correction_callback_exception_does_not_kill_recv_loop()
     test_successful_correction_callback_is_awaited()
+    test_each_server_final_becomes_exactly_one_final_and_one_metric_in_order()
+    test_server_final_is_logged_content_safe()
     print("ok: nemo_stt reconnect + correction-cb resilience")
