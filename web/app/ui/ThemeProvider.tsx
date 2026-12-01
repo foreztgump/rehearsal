@@ -40,14 +40,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Reflect the active theme onto <html>.
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", themeId);
   }, [themeId]);
 
-  // Persist only on an explicit choice. An effect keyed on themeId also fires on mount
-  // with the default, and under Strict Mode's second effect pass that overwrote the
-  // stored choice before the hydrate effect could re-read it (React 19.3).
   const setThemeId = (id: ThemeId) => {
     setThemeIdState(id);
     try {

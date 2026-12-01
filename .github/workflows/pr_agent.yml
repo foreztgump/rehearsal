@@ -25,7 +25,6 @@ jobs:
     name: automated code review
     steps:
       - name: PR-Agent
-        # Pinned to the 0.51.0 github_action release by digest (no :latest — repo convention).
         uses: docker://pragent/pr-agent@sha256:94c7134dc1d6addde4e3d62738d6076996e3cf0ef561fc5e15eb72d46667e2dd
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
