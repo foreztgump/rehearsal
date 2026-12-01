@@ -686,7 +686,7 @@ async def main_async(args) -> int:
     if args.stt == "auto":
         from placement import resolve_stt_placement
         args.stt = resolve_stt_placement(tier, {**env, **os.environ})
-    stt_url = f"ws://{host}:{8000 if args.stt == 'gpu' else 8001}/v1/audio/stream"
+    stt_url = args.stt_url or f"ws://{host}:{8000 if args.stt == 'gpu' else 8001}/v1/audio/stream"
     label = args.label or f"{tier}-stt-{args.stt}"
     report: dict[str, Any] = {
         "schema": SCHEMA, "label": label, "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -775,6 +775,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--livekit-url")
     ap.add_argument("--ollama")
     ap.add_argument("--kokoro")
+    ap.add_argument("--stt-url", help="STT websocket, when its host port is remapped")
     ap.add_argument("--agent-timeout", type=float, default=120)
     ap.add_argument("--turn-timeout", type=float, default=60)
     args = ap.parse_args(argv)
