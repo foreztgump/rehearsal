@@ -93,7 +93,7 @@ ENV STT_ONNX_DIR=/app/onnx
 
 # Buffered Parakeet (R3 D22): sherpa-onnx int8 bundle baked offline; loaded only
 # for STT_ENGINE=buffered|hybrid.
-ENV STT_PARAKEET_MODEL=/models/parakeet-tdt-0.6b-v2-onnx-int8
+ENV STT_PARAKEET_MODEL=/models/parakeet-unified-en-0.6b-onnx-int8
 COPY fetch_parakeet_onnx.sh ./fetch_parakeet_onnx.sh
 RUN bash ./fetch_parakeet_onnx.sh "${STT_PARAKEET_MODEL}"
 

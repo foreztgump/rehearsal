@@ -17,11 +17,25 @@ All notable changes to Rehearsal are documented here. The format follows
 - LiveKit: server image v1.10.1 to v1.13.11, `livekit-client` 2.20.0 to 2.26.0,
   `@livekit/components-react` 2.9.21 to 2.9.26, `livekit-server-sdk` `^2.15.5` to exact 2.20.1.
   `livekit.yaml` needs no change: every key it sets is unchanged in the v1.13.11 config sample.
+- `stt` (CPU): the default CPU speech recogniser is now **parakeet-unified-en-0.6b**
+  (sherpa-onnx int8 offline bundle, NVIDIA Open Model License) instead of
+  parakeet-tdt-0.6b-v2, because it scored no worse on the full LibriSpeech sets. Word error
+  rate with the repo's own engine and normaliser, sherpa-onnx 1.13.8, 2 threads,
+  LibriSpeech test-clean (2620 utterances) / test-other (2939): v2 1.94% / 3.50% to
+  unified 1.84% / 3.36%. Real-time factor is the same within noise (v2 0.067, unified 0.063 on a
+  300-utterance test-clean sample). The 5-clip repo fixture is 1.39% to
+  2.78% (one word, under the 15% ceiling). The GPU NeMo model is unchanged, but the GPU
+  image runs the same fetch script, so its sherpa bundle becomes the unified one under
+  the old v2-named dir until the GPU image is updated (TEE-1587).
+- `stt` (CPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`).
 
 ### Fixed
 - `web`: the chosen theme survived a reload only by luck. Saving it from an effect keyed on the
   theme id overwrote the stored choice with the default on mount, which React 19.3 dev Strict
   Mode turned into a lost theme. The setter now persists it.
+- `stt` (CPU): the CPU image build failed its sha256 check because upstream re-uploaded
+  the v2 bundle on the mutable `asr-models` tag. The new bundle is pinned by sha256 and a
+  test guards the pin.
 
 ## [0.4.0] - 2026-07-12
 

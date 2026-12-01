@@ -31,13 +31,13 @@ fi
 
 echo "test_fetch_parakeet OK (verify_bundle present + missing-file)" >&2
 
-archive_dir="${tmp_dir}/archive-src/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8"
+archive_dir="${tmp_dir}/archive-src/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming"
 mkdir -p "${archive_dir}"
 for file_name in encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt; do
   printf 'x\n' > "${archive_dir}/${file_name}"
 done
 test_archive="${tmp_dir}/bundle.tar.bz2"
-tar -cjf "${test_archive}" -C "${tmp_dir}/archive-src" sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8
+tar -cjf "${test_archive}" -C "${tmp_dir}/archive-src" sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming
 test_hash="$(sha256sum "${test_archive}" | awk '{print $1}')"
 fake_bin="${tmp_dir}/bin"
 mkdir -p "${fake_bin}"

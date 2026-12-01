@@ -18,7 +18,7 @@ provenance scrutiny before public access.
 
 | Area | Current state | Smallest next step |
 | --- | --- | --- |
-| Python packages | Requirement ranges in `agent/`, `stt/`, and `requirements-dev.txt`. | Generate per-runtime hash lockfiles with `uv pip compile --generate-hashes` if exact Python artifact traceability becomes required. |
+| Python packages | Requirement ranges in `agent/`, `stt/`, and `requirements-dev.txt` (`stt/requirements-cpu.txt` pins `sherpa-onnx==1.13.8` exactly). | Generate per-runtime hash lockfiles with `uv pip compile --generate-hashes` if exact Python artifact traceability becomes required. |
 | Docker images | Tags are pinned; digests are not pinned. | Replace tags with `tag@sha256:<digest>` after the public baseline is green. |
 | Hugging Face STT revision | `STT_MODEL_REVISION` defaults to `main` unless overridden. | Pin a commit SHA in `.env.example` after final model choice is frozen. |
 | Ollama community models | Ladder rung-1s use `:latest`/remote GGUF refs, BUT `pull-and-pin.sh` now records each resolved tier's manifest digest (`OLLAMA_MODEL_*_DIGEST`, sha256 from `/api/tags`) at install and runs `ollama/verify-build.sh` on the community rungs (FAIL → stock rung) — F20. | Replace the community `:latest` refs with immutable `@sha256` references once Ollama exposes a stable one for the source; diff the recorded digest across installs to detect upstream repoints. |
@@ -49,7 +49,7 @@ provenance scrutiny before public access.
 | --- | --- | --- | --- | --- |
 | `nvidia/parakeet-tdt-0.6b-v2` | `STT_MODEL`, GPU buffered STT | https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2 | revision env exists; default is `main` | Baked into STT image with `huggingface_hub.snapshot_download`. |
 | `nvidia/nemotron-speech-streaming-en-0.6b` | legacy streaming ONNX export source | https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b | revision env exists; default is `main` | Legacy/manual comparison path. |
-| `sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` | `stt/fetch_parakeet_onnx.sh` | https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2 | sha256 checked in script | Expected sha256: `157c157bc51155e03e37d2466522a3a737dd9c72bb25f36eb18912964161e1ad`. |
+| `sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming.tar.bz2` (from `nvidia/parakeet-unified-en-0.6b`) | `stt/fetch_parakeet_onnx.sh`, CPU STT | https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming.tar.bz2 | sha256 checked in script (the release tag is mutable, so the hash is the pin) | Expected sha256: `99f63605b3a85a54c250c0869670a687b7d6598a47bf2421515e1f839a76e150` (501,350,460 bytes, released 2026-04-27). Licence: NVIDIA Open Model License (https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/), accepted for this project; the bundle ships its own `bias.md`/`explainability.md`/`privacy.md`/`safety.md`. Replaces `sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` (CC-BY-4.0, sha256 `157c157b…e1ad`), whose release asset was re-uploaded on 2026-11-07 (now `6fc4426b…f714`), which broke that pin. |
 
 ## Ollama Model Ladders
 

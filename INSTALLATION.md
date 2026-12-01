@@ -407,7 +407,7 @@ unpacks layers and keeps build cache, so on-disk usage is much larger.
 | `python:3.11-slim` | 45 MB | CPU STT runtime stage. |
 | `alpine:3.21` | 4 MB | Windows AMD / macOS Ollama stub. |
 | `nvcr.io/nvidia/nemo:25.11` | 19.44 GB | GPU STT runtime and CPU STT export builder. |
-| Sherpa ONNX Parakeet int8 bundle | 482 MB | Baked into STT images. |
+| Sherpa ONNX parakeet-unified-en-0.6b int8 bundle | 501 MB | Baked into STT images. |
 
 Selected Ollama model downloads add more:
 

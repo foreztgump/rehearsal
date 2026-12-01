@@ -43,8 +43,30 @@ def test_requirements_carry_sherpa() -> None:
     assert "onnxruntime-gpu" not in read_file("requirements.txt"), "drop D17 onnxruntime-gpu leftover"
 
 
+def test_cpu_sherpa_pinned_exactly() -> None:
+    """A ~= pin floats to 1.14+ (PEP 440)."""
+    pins = re.findall(r"^sherpa-onnx([^\s#]*)", read_file("requirements-cpu.txt"), flags=re.M)
+    assert len(pins) == 1 and re.fullmatch(r"==1\.13\.\d+", pins[0]), (
+        f"requirements-cpu.txt must pin sherpa-onnx==1.13.x exactly, got {pins}"
+    )
+
+
+def test_fetch_script_pins_unified_bundle_by_sha256() -> None:
+    """The `asr-models` release tag is mutable, so the bundle is pinned by sha256."""
+    script = read_file("fetch_parakeet_onnx.sh")
+    url = re.search(r'BUNDLE_URL="([^"]+)"', script)
+    sha = re.search(r'BUNDLE_SHA256="\$\{BUNDLE_SHA256:-([0-9a-f]{64})\}"', script)
+    assert url and sha, "fetch script must carry BUNDLE_URL and a 64-hex default BUNDLE_SHA256"
+    assert url.group(1).endswith("sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming.tar.bz2")
+    assert "parakeet-unified-en-0.6b" in read_file("Dockerfile.cpu"), (
+        "Dockerfile.cpu STT_PARAKEET_MODEL dir must name the baked model"
+    )
+
+
 if __name__ == "__main__":
     test_no_gate_placeholder_and_bake_wired()
     test_requirements_carry_sherpa()
+    test_cpu_sherpa_pinned_exactly()
+    test_fetch_script_pins_unified_bundle_by_sha256()
     print("test_parakeet_bake OK — bundle bake wired, backend copied, sherpa-onnx pinned",
           file=sys.stderr)
