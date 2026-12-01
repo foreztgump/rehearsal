@@ -120,7 +120,7 @@ def compare(base: dict, new: dict) -> tuple[list[dict], bool]:
         ("v2v P50 ms", "results.loop.v2v_ms.p50", "lat"),
         ("v2v P95 ms", "results.loop.v2v_ms.p95", "lat"),
         ("agent e2e P50 ms", "results.loop.agent_stages.e2e_ms.p50", "lat"),
-        ("STT flush-to-final P50 ms", "results.stt.final_ms.p50", "lat"),
+        ("STT end-of-speech-to-final P50 ms", "results.stt.final_ms.p50", "lat"),
         ("LLM TTFT P50 ms", "results.llm.ttft_ms.p50", "lat"),
         ("TTS first audio P50 ms", "results.tts.first_audio_ms.p50", "lat"),
         ("STT WER", "results.stt.wer", "wer"),
@@ -201,7 +201,8 @@ def capture_env(repo: Path, env: dict[str, str], ollama: str) -> dict[str, Any]:
         ollama_version = None
     return {
         "git_sha": sh(["git", "-C", str(repo), "rev-parse", "HEAD"]),
-        "git_dirty": bool(sh(["git", "-C", str(repo), "status", "--porcelain"])),
+        "git_dirty": bool(sh(["git", "-C", str(repo), "status", "--porcelain", "--untracked-files=no"])),
+        "untracked_files": sh(["git", "-C", str(repo), "ls-files", "--others", "--exclude-standard"]).split(),
         "harness_git_sha": sh(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"]),
         "host": platform.node(), "kernel": platform.release(),
         "gpu": gpu[0].strip() if len(gpu) == 3 else None,
@@ -257,50 +258,95 @@ def load_stt_wer():
     return mod
 
 
-async def stt_one(ws_url: str, pcm: bytes) -> tuple[str, float]:
-    """Stream one clip in real time, then flush like the agent plugin; return (text, ms)."""
+async def stt_one(ws_url: str, pcm: bytes) -> dict[str, Any]:
+    """Stream one clip in real time, pad with VAD-style silence, flush like the agent plugin.
+
+    The server also finalizes on its own after STT_ENDPOINT_SILENCE_MS of silence, so one clip
+    can yield several finals; the transcript is all non-empty finals joined, in order.
+    """
     import websockets
 
     step = STT_RATE * 100 // 1000 * 2  # 100 ms of int16
-    pad = bytes(int(STT_RATE * 0.55) * 2)  # VAD-style trailing silence before the flush
+    pad = bytes(int(STT_RATE * 0.55) * 2)
+    finals: list[tuple[float, str, int]] = []
+    flush_final = asyncio.Event()
+    flushed_at = 0.0
     async with websockets.connect(ws_url, max_size=None) as ws:
         await ws.send(json.dumps({"type": "config", "language": "en"}))
         while json.loads(await asyncio.wait_for(ws.recv(), 60)).get("type") != "ready":
             pass
+
+        async def receive():
+            async for raw in ws:
+                msg = json.loads(raw)
+                if msg.get("type") == "error":
+                    raise RuntimeError(msg.get("message"))
+                if msg.get("type") == "final":
+                    finals.append((time.monotonic(), msg.get("text", ""), msg.get("dur_ms", 0)))
+                    if flushed_at:
+                        flush_final.set()
+
+        rx = asyncio.create_task(receive())
         start, sent = time.monotonic(), 0
-        for off in range(0, len(pcm) + len(pad), step):
-            await ws.send((pcm + pad)[off:off + step])
-            sent += 1
-            await asyncio.sleep(max(0.0, start + sent * 0.1 - time.monotonic()))
-        flushed = time.monotonic()
+        speech_end = start
+        for part, is_speech in ((pcm, True), (pad, False)):
+            for off in range(0, len(part), step):
+                await ws.send(part[off:off + step])
+                sent += 1
+                await asyncio.sleep(max(0.0, start + sent * 0.1 - time.monotonic()))
+            if is_speech:
+                speech_end = time.monotonic()
+        flushed_at = time.monotonic()
         await ws.send(json.dumps({"type": "flush"}))
-        while True:
-            msg = json.loads(await asyncio.wait_for(ws.recv(), 60))
-            if msg.get("type") == "error":
-                raise RuntimeError(msg.get("message"))
-            if msg.get("type") == "final":
-                return msg.get("text", ""), (time.monotonic() - flushed) * 1000.0
+        await asyncio.wait_for(flush_final.wait(), 60)
+        rx.cancel()
+    spoken = [f for f in finals if f[1].strip()]
+    return {"text": " ".join(f[1] for f in spoken), "finals": len(spoken),
+            "final_ms": (spoken[-1][0] - speech_end) * 1000.0 if spoken else None,
+            "server_dur_ms": spoken[-1][2] if spoken else None}
+
+
+async def stt_offline(ws_url: str, wav_path: str) -> str:
+    """Whole-file decode on the same server: the model's WER with no endpointing."""
+    import httpx
+
+    base = re.sub(r"^ws", "http", ws_url).split("/v1/")[0]
+    async with httpx.AsyncClient(timeout=120) as client, open(wav_path, "rb") as fh:
+        r = await client.post(f"{base}/v1/audio/transcriptions", files={"file": fh}, data={"model": "stt"})
+        r.raise_for_status()
+        return r.json().get("text", "")
 
 
 async def run_stt(ws_url: str, reps: int) -> dict[str, Any]:
     import jiwer
 
     mod = load_stt_wer()
-    refs, hyps, clips, latencies = [], [], [], []
-    for fx in mod.load_fixtures():
-        pcm = mod.read_wav_pcm(os.path.join(mod.FIXTURE_DIR, fx["clip"]))
+    fixtures = mod.load_fixtures()
+    first = mod.read_wav_pcm(os.path.join(mod.FIXTURE_DIR, fixtures[0]["clip"]))
+    await stt_one(ws_url, first)  # unmeasured: the first decode pays CUDA/ONNX warm-up
+    refs, hyps, offline, clips, latencies, server_ms = [], [], [], [], [], []
+    for fx in fixtures:
+        wav = os.path.join(mod.FIXTURE_DIR, fx["clip"])
+        pcm = mod.read_wav_pcm(wav)
         for rep in range(reps):
-            text, ms = await stt_one(ws_url, pcm)
-            latencies.append(ms)
+            r = await stt_one(ws_url, pcm)
+            latencies.append(r["final_ms"])
+            server_ms.append(r["server_dur_ms"])
             if rep == 0:
+                whole = await stt_offline(ws_url, wav)
                 refs.append(mod.normalize(fx["text"]))
-                hyps.append(mod.normalize(text))
-                clips.append({"clip": fx["clip"], "wer": round(mod.word_error_rate(fx["text"], text), 4),
-                              "trailing_drop": mod.trailing_drop(fx["text"], text), "hypothesis": text})
-    return {"url": ws_url, "wer": round(jiwer.wer(refs, hyps), 4), "clips": clips,
-            "final_ms": percentiles(latencies),
-            "note": "final_ms = flush to final, after 0.55 s trailing silence, same span as the "
-                    "agent's stt metric; audio streamed in real time"}
+                hyps.append(mod.normalize(r["text"]))
+                offline.append(mod.normalize(whole))
+                clips.append({"clip": fx["clip"], "wer": round(mod.word_error_rate(fx["text"], r["text"]), 4),
+                              "wer_offline": round(mod.word_error_rate(fx["text"], whole), 4),
+                              "finals": r["finals"], "trailing_drop": mod.trailing_drop(fx["text"], r["text"]),
+                              "hypothesis": r["text"]})
+    return {"url": ws_url, "wer": round(jiwer.wer(refs, hyps), 4),
+            "wer_offline": round(jiwer.wer(refs, offline), 4), "clips": clips,
+            "final_ms": percentiles(latencies), "server_dur_ms": percentiles(server_ms),
+            "note": "wer = streamed in real time through the websocket the agent uses, finals joined; "
+                    "wer_offline = whole-file POST on the same server. final_ms = end of speech to the "
+                    "last non-empty final, with 0.55 s trailing silence then a flush, as the agent sends"}
 
 
 # --- LLM + TTS probes -----------------------------------------------------------
@@ -607,7 +653,9 @@ def render_md(r: dict) -> str:
     e, res = r["env"], r["results"]
     L = [f"# Voice benchmark: {r['label']}", "",
          f"- Run: {r['timestamp']} on {e['host']} ({e['gpu']}, driver {e['driver']})",
-         f"- Stack commit: `{e['git_sha']}`{' (dirty)' if e['git_dirty'] else ''}; harness `{e['harness_git_sha']}`",
+         f"- Stack commit: `{e['git_sha']}`{' (dirty)' if e['git_dirty'] else ''}"
+         f"{', local untracked: ' + ', '.join(e['untracked_files']) if e['untracked_files'] else ''}; "
+         f"harness `{e['harness_git_sha']}`",
          f"- LLM tier: **{r['params']['tier']}** `{e['llm_tags'][r['params']['tier']]['tag']}`; "
          f"STT: **{r['params']['stt']}**; Ollama {e['ollama_version']}", ""]
     loop, stt, llm, tts = res.get("loop"), res.get("stt"), res.get("llm"), res.get("tts")
@@ -623,7 +671,8 @@ def render_md(r: dict) -> str:
                         ("tts_ttfb_ms", "Agent TTS TTFB"), ("e2e_ms", "Agent e2e (excludes EOU delay)")):
             row(name, loop["agent_stages"][k])
     if stt:
-        row("STT flush-to-final (direct WS)", stt["final_ms"])
+        row("STT end of speech to final (direct WS)", stt["final_ms"])
+        row("STT server decode dur_ms (direct WS)", stt["server_dur_ms"])
     if llm:
         row("LLM TTFT (direct /v1, agent prompt)", llm["ttft_ms"])
     if tts:
@@ -634,9 +683,11 @@ def render_md(r: dict) -> str:
                   f"({loop['v2v_ms']['p50']} ms, n={loop['v2v_ms']['n']}, "
                   f"{loop['failed_turns']} failed turns)."]
     if stt:
-        L += ["", f"## STT WER: {stt['wer']} over {len(stt['clips'])} clips", "",
-              "| Clip | WER | Trailing drop |", "|---|---|---|"]
-        L += [f"| {c['clip']} | {c['wer']} | {c['trailing_drop']} |" for c in stt["clips"]]
+        L += ["", f"## STT WER: streamed {stt['wer']}, whole-file {stt['wer_offline']} "
+                  f"over {len(stt['clips'])} clips", "",
+              "| Clip | WER streamed | WER whole-file | Finals | Trailing drop |", "|---|---|---|---|---|"]
+        L += [f"| {c['clip']} | {c['wer']} | {c['wer_offline']} | {c['finals']} | {c['trailing_drop']} |"
+              for c in stt["clips"]]
     v = res.get("vram")
     if v:
         L += ["", f"## VRAM (after the loop): {v['total_used_mb']} of {v['total_mb']} MB, peak sampled "
