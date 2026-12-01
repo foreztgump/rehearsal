@@ -5,10 +5,12 @@ Walking-skeleton scope: the plumbing exists and emits ONE real line at startup
 call (eou_ms, stt_ms, tts_ttfb_ms, e2e_ms) are null until Phase 2.
 
 Design rules baked in here:
-  * Subscribe to the NON-deprecated PER-PLUGIN `metrics_collected` event on each
-    stage plugin instance (llm/stt/tts). EOUMetrics (end_of_utterance_delay +
-    speech_id) is emitted ONLY on the session-level `metrics_collected` event — not
-    by the VAD plugin — so EOU is taken from the session event, filtered by type.
+  * Subscribe ONLY to the session-level `metrics_collected` event and route by metric
+    type. The per-plugin event fires before the AgentActivity listener has stamped
+    `speech_id` on LLM/TTS metrics (TEE-1649: plugin listeners sit in a set, so the order
+    is arbitrary), which split a turn across the `_pending` key and lost eou/e2e. The
+    session event is emitted AFTER the stamp. EOUMetrics (end_of_utterance_delay +
+    speech_id) is only emitted there.
   * LiveKit metric objects report seconds; we emit milliseconds.
   * Budget constants are the flat-TTFT alert thresholds; a stage over budget is
     flagged in the emitted line.
@@ -61,9 +63,9 @@ SUMMARY_EVERY_TURNS = 10
 # MetricsReport/EOUMetrics — only per-stage timings — so we compute
 # e2e_ms = agent_audio_start - user_audio_end from monotonic timestamps captured
 # when the EOU handler (user finished) and the first TTS handler (agent starts
-# speaking) fire. STTMetrics carries NO speech_id (only request_id), so its
-# duration is attached to the most-recently-touched open buffer (documented
-# limitation; STT is a small, bounded stage).
+# speaking) fire. STTMetrics carries NO speech_id (only request_id) and arrives with
+# the final transcript, BEFORE the turn's EOU/LLM buffer exists, so it waits in
+# `_pending_stt_ms` and the EOU handler (which marks a real user turn) takes it.
 @dataclass
 class _TurnBuffer:
     eou_ms: float | None = None
@@ -76,7 +78,7 @@ class _TurnBuffer:
 
 _PENDING_KEY = "_pending"
 _turns: dict[str, _TurnBuffer] = {}
-_last_turn_key: str = _PENDING_KEY
+_pending_stt_ms: float | None = None
 _turns_emitted = 0
 
 # Cap on simultaneously-open (un-flushed) turn buffers. A buffer is only popped on
@@ -108,15 +110,13 @@ def _turn_key(metric: Any) -> str:
 
 
 def _buffer_for(metric: Any) -> _TurnBuffer:
-    """Get-or-create the turn buffer for a metric, tracking the active key."""
-    global _last_turn_key
+    """Get-or-create the turn buffer for a metric."""
     key = _turn_key(metric)
     buffer = _turns.get(key)
     if buffer is None:
         buffer = _TurnBuffer()
         _turns[key] = buffer
         _evict_stale_turns()
-    _last_turn_key = key
     return buffer
 
 
@@ -251,22 +251,22 @@ def emit_warmup_metric(ttft_ms: float) -> dict[str, Any]:
 
 
 def _on_llm_metrics(metric: Any) -> None:
-    """Per-plugin LLM handler: buffer the real TTFT (LiveKit reports seconds)."""
+    """LLM handler: buffer the real TTFT (LiveKit reports seconds)."""
     _buffer_for(metric).llm_ttft_ms = _seconds_to_ms(getattr(metric, "ttft", None))
 
 
 def _on_stt_metrics(metric: Any) -> None:
-    """Per-plugin STT handler: buffer transcription duration on the active turn.
+    """STT handler: hold the transcription duration for the turn's EOU handler.
 
-    STTMetrics has no speech_id, so attach to the most-recently-touched buffer.
+    STTMetrics has no speech_id and lands with the final transcript, before the
+    turn's buffer exists, so the latest value waits in `_pending_stt_ms`.
     """
-    buffer = _turns.get(_last_turn_key)
-    if buffer is not None:
-        buffer.stt_ms = _seconds_to_ms(getattr(metric, "duration", None))
+    global _pending_stt_ms
+    _pending_stt_ms = _seconds_to_ms(getattr(metric, "duration", None))
 
 
 def _on_tts_metrics(metric: Any) -> None:
-    """Per-plugin TTS handler: buffer TTFB, anchor agent-audio-start, flush turn.
+    """TTS handler: buffer TTFB, anchor agent-audio-start, flush turn.
 
     TTS is the last stage of the voice-to-voice span — the first agent audio
     frame — so we stamp agent_audio_start here and flush the consolidated turn.
@@ -295,45 +295,39 @@ def _on_eou_metrics(metric: Any) -> None:
     correlates. The EOU decision marks the last user audio frame — the start of the
     voice-to-voice span — so we stamp user_audio_end here.
     """
+    global _pending_stt_ms
     buffer = _buffer_for(metric)
     buffer.eou_ms = _seconds_to_ms(getattr(metric, "end_of_utterance_delay", None))
+    buffer.stt_ms, _pending_stt_ms = _pending_stt_ms, None
     if buffer.user_audio_end is None:
         buffer.user_audio_end = time.monotonic()
 
 
-def _on_session_metrics(ev: Any) -> None:
-    """Session-level `metrics_collected` dispatcher — routes EOUMetrics only.
+_SESSION_HANDLERS = {
+    "eou_metrics": _on_eou_metrics,
+    "llm_metrics": _on_llm_metrics,
+    "stt_metrics": _on_stt_metrics,
+    "tts_metrics": _on_tts_metrics,
+}
 
-    The session event delivers an object with a `.metrics` field (the agent metric
-    union). EOUMetrics is only emitted here, not by any single plugin, so we filter
-    on `type == "eou_metrics"` and forward it to the EOU handler. Every other metric
-    type (llm/stt/tts/vad) is already handled by its non-deprecated per-plugin
-    subscription, so we ignore them here to avoid double counting.
+
+def _on_session_metrics(ev: Any) -> None:
+    """Session-level `metrics_collected` dispatcher: route each metric by type.
+
+    The event carries an object with a `.metrics` field (the agent metric union). The
+    AgentActivity re-emits plugin metrics here AFTER stamping `speech_id` on LLM/TTS
+    metrics, so the turn key is reliable. Other types (vad, ...) are ignored.
     """
     metric = getattr(ev, "metrics", ev)
-    if getattr(metric, "type", None) == "eou_metrics":
-        _on_eou_metrics(metric)
+    handler = _SESSION_HANDLERS.get(str(getattr(metric, "type", "")))
+    if handler is not None:
+        handler(metric)
 
 
 def attach(session: Any) -> None:
-    """Subscribe per-plugin `metrics_collected` events + the session EOU surface.
-
-    Uses the NON-deprecated per-plugin surface (session.llm/stt/tts) for the stage
-    timings, plus the session-level `metrics_collected` event for EOUMetrics (the
-    only surface that emits `end_of_utterance_delay`/`speech_id` — it is NOT on the
-    VAD plugin). Plugins that are unset are skipped so the scaffold attaches cleanly
-    even before a full pipeline exists.
+    """Subscribe the session-level `metrics_collected` event, the only surface that
+    delivers LLM/TTS metrics with their `speech_id` and the EOU metrics (TEE-1649).
     """
-    handlers = {
-        "llm": _on_llm_metrics,
-        "stt": _on_stt_metrics,
-        "tts": _on_tts_metrics,
-    }
-    for plugin_name, handler in handlers.items():
-        plugin = getattr(session, plugin_name, None)
-        if plugin is not None:
-            plugin.on("metrics_collected", handler)
-    # EOUMetrics is emitted on the session, not a plugin — subscribe there for it.
     session.on("metrics_collected", _on_session_metrics)
 
 

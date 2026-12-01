@@ -30,12 +30,20 @@ All notable changes to Rehearsal are documented here. The format follows
 - `stt` (CPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`).
 
 ### Fixed
+- `agent`: per-turn metrics lost `eou_ms`/`e2e_ms` (and nearly all `stt_ms`) in longer sessions.
+  `agent/metrics.py` read LLM and TTS metrics from the plugin event, which can fire before
+  livekit stamps the turn's `speech_id`, so a turn was split across buffers. It now reads
+  every stage from the session `metrics_collected` event, after the stamp, and `stt_ms` is
+  joined to the turn's end-of-utterance record. Every spoken turn logs eou, e2e and stt.
 - `web`: the chosen theme survived a reload only by luck. Saving it from an effect keyed on the
   theme id overwrote the stored choice with the default on mount, which React 19.3 dev Strict
   Mode turned into a lost theme. The setter now persists it.
 - `stt` (CPU): the CPU image build failed its sha256 check because upstream re-uploaded
   the v2 bundle on the mutable `asr-models` tag. The new bundle is pinned by sha256 and a
   test guards the pin.
+- `ollama`: `pull-and-pin.sh` aborted the install when a model passed the `verify-build.sh` gate,
+  because the gate's PASS line on stdout was captured into the pinned tag and broke the `.env`
+  write. The gate's stdout now goes to stderr. A test covers it (TEE-1650).
 
 ## [0.4.0] - 2026-07-12
 
