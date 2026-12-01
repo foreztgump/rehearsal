@@ -294,15 +294,17 @@ async def stt_one(ws_url: str, pcm: bytes) -> dict[str, Any]:
             sent += 1
             await asyncio.sleep(max(0.0, start + sent * 0.1 - time.monotonic()))
         speech_end = time.monotonic()
-        while time.monotonic() - speech_end < STT_TAIL_S and not (
-                finals and time.monotonic() - finals[-1][0] > STT_QUIET_S):
+        while time.monotonic() - speech_end < STT_TAIL_S:
+            if finals and finals[-1][0] > speech_end and time.monotonic() - finals[-1][0] > STT_QUIET_S:
+                break
             await ws.send(silence)
             sent += 1
             await asyncio.sleep(max(0.0, start + sent * 0.1 - time.monotonic()))
         rx.cancel()
+    after = [f[0] for f in finals if f[0] > speech_end]
     return {"text": " ".join(f[1] for f in finals), "finals": len(finals),
-            "final_ms": (finals[-1][0] - speech_end) * 1000.0 if finals else None,
-            "first_final_ms": (finals[0][0] - speech_end) * 1000.0 if finals else None}
+            "final_ms": (after[-1] - speech_end) * 1000.0 if after else None,
+            "first_final_ms": (after[0] - speech_end) * 1000.0 if after else None}
 
 
 async def stt_offline(ws_url: str, wav_path: str) -> str:
