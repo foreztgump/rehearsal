@@ -36,6 +36,9 @@ All notable changes to Rehearsal are documented here. The format follows
 - `stt` (CPU): the CPU image build failed its sha256 check because upstream re-uploaded
   the v2 bundle on the mutable `asr-models` tag. The new bundle is pinned by sha256 and a
   test guards the pin.
+- `ollama`: `pull-and-pin.sh` aborted the install when a model passed the `verify-build.sh` gate,
+  because the gate's PASS line on stdout was captured into the pinned tag and broke the `.env`
+  write. The gate's stdout now goes to stderr. A test covers it (TEE-1650).
 
 ## [0.4.0] - 2026-07-12
 
