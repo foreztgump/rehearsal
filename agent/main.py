@@ -20,6 +20,7 @@ import logging
 import os
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import httpx
 from livekit.agents import (
@@ -117,6 +118,10 @@ _MS_PER_SECOND = 1000.0
 # value) to recover dropped openings; operator A/B-tunes in 14-09. Headphones (the
 # recommended setup) make a lower bar safe.
 VAD_ACTIVATION_THRESHOLD: float = 0.6
+# TEE-1582: Silero VAD v6.3 baked into the image by agent/Dockerfile (tag URL + sha256).
+# Loaded by path so a livekit-plugins-silero bump cannot swap the model. A missing file
+# raises FileNotFoundError at prewarm (no silent fall-back to the bundled weights).
+VAD_ONNX_PATH: Path = Path(__file__).resolve().parent / "models" / "silero_vad_v6.3.onnx"
 
 # Barge-in gate (FEEL-02). min_duration = real speech required before cancelling
 # TTS: low enough that a genuine interrupt reliably cuts the agent, high enough to
@@ -323,7 +328,9 @@ def prewarm(proc: JobProcess) -> None:
     # to recover swallowed openings). `activation_threshold` is verified present on
     # silero.VAD.load (livekit-plugins-silero vad.py: default 0.5, alongside
     # min_speech_duration/min_silence_duration/deactivation_threshold).
-    proc.userdata["vad"] = silero.VAD.load(activation_threshold=VAD_ACTIVATION_THRESHOLD)
+    proc.userdata["vad"] = silero.VAD.load(
+        onnx_file_path=VAD_ONNX_PATH, activation_threshold=VAD_ACTIVATION_THRESHOLD
+    )
     ttft_ms = _warmup_llm_ttft_ms(resolved_llm_tag())
     metrics.emit_warmup_metric(ttft_ms)
 

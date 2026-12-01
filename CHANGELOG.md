@@ -6,6 +6,15 @@ All notable changes to Rehearsal are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- `agent`: **Silero VAD v6.3.** The agent image now bakes the Silero VAD v6.3 ONNX
+  (pinned by tag URL + sha256, recorded in `SECURITY_PROVENANCE.md`) and loads it by path
+  instead of using the weights bundled in `livekit-plugins-silero`. v6.3 finds short
+  pauses better than v6.0. The speech-onset bar `VAD_ACTIVATION_THRESHOLD` stays 0.6
+  after a sweep of 0.5 / 0.55 / 0.6 (`scripts/vad_threshold_sweep.py`). Loading by path
+  moves the VAD from livekit's native inference path to its onnxruntime path, which
+  smooths the speech probability; rebuild the agent image (`./up.sh -d --build`).
+
 ## [0.4.0] - 2026-07-12
 
 The avatar comes alive and gains a wardrobe, and voice can go expressive. The 3D

@@ -50,6 +50,7 @@ provenance scrutiny before public access.
 | `nvidia/parakeet-tdt-0.6b-v2` | `STT_MODEL`, GPU buffered STT | https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2 | revision env exists; default is `main` | Baked into STT image with `huggingface_hub.snapshot_download`. |
 | `nvidia/nemotron-speech-streaming-en-0.6b` | legacy streaming ONNX export source | https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b | revision env exists; default is `main` | Legacy/manual comparison path. |
 | `sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` | `stt/fetch_parakeet_onnx.sh` | https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2 | sha256 checked in script | Expected sha256: `157c157bc51155e03e37d2466522a3a737dd9c72bb25f36eb18912964161e1ad`. |
+| `silero_vad.onnx` (Silero VAD v6.3) | `agent/Dockerfile` (baked to `/app/models/silero_vad_v6.3.onnx`), loaded by `agent/main.py` | https://raw.githubusercontent.com/snakers4/silero-vad/v6.3/src/silero_vad/data/silero_vad.onnx | tag URL + sha256 checked in the Dockerfile build | MIT (snakers4/silero-vad `LICENSE`), 2,204,103 bytes, sha256 `f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31`, release 2026-11-23. Replaces the weights bundled in `livekit-plugins-silero` (v6.0, sha256 `597d30b3…`). |
 
 ## Ollama Model Ladders
 
