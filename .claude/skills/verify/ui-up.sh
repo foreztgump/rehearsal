@@ -14,7 +14,10 @@ LK_NAME="rehearsal-verify-livekit"
 mkdir -p "$STATE"
 
 port_taken() {
-  ss -ltnu 2>/dev/null | grep -q ":$1 " || lsof -nP -i :"$1" 2>/dev/null | grep -q .
+  if command -v ss >/dev/null; then ss -ltnu | grep -q ":$1 "
+  elif command -v lsof >/dev/null; then lsof -nP -i :"$1" | grep -q .
+  else echo "verify: need ss or lsof to check port $1" >&2; return 0  # treat as taken
+  fi
 }
 if docker ps -a --format '{{.Names}}' | grep -qx "$LK_NAME"; then
   echo "verify: $LK_NAME already exists; run ui-down.sh first" >&2; exit 1
@@ -35,6 +38,8 @@ LK_IMAGE="$(grep -m1 -oE 'livekit/livekit-server:[^[:space:]]+' docker-compose.y
 # match: copy livekit.yaml with the media ports moved to the side range.
 sed -e "s/^\(  tcp_port:\).*/\1 $RTC_TCP/" -e "s/^\(  udp_port:\).*/\1 $RTC_UDP/" \
   livekit.yaml >"$STATE/livekit.yaml"
+grep -qx "  tcp_port: $RTC_TCP" "$STATE/livekit.yaml" && grep -qx "  udp_port: $RTC_UDP" "$STATE/livekit.yaml" \
+  || { echo "verify: could not move rtc ports in livekit.yaml; its rtc: block changed" >&2; exit 1; }
 
 docker run -d --rm --name "$LK_NAME" \
   -e "LIVEKIT_KEYS=$KEY: $SECRET" \
@@ -43,6 +48,9 @@ docker run -d --rm --name "$LK_NAME" \
   -p "127.0.0.1:$RTC_TCP:$RTC_TCP/tcp" \
   -p "127.0.0.1:$RTC_UDP:$RTC_UDP/udp" \
   "$LK_IMAGE" --config /etc/livekit.yaml --node-ip 127.0.0.1 >/dev/null
+# Any failure or interrupt from here on tears down what this run started.
+trap 'bash .claude/skills/verify/ui-down.sh >/dev/null' EXIT
+trap 'exit 130' INT TERM
 
 # next dev reads NEXT_PUBLIC_* at startup, so the side LiveKit port reaches the browser.
 (
@@ -55,11 +63,11 @@ docker run -d --rm --name "$LK_NAME" \
 
 for _ in $(seq 1 90); do
   if curl -fsS "http://localhost:$WEB_PORT/api/token" >/dev/null 2>&1; then
+    trap - EXIT INT TERM
     echo "verify: UI ready at http://localhost:$WEB_PORT (LiveKit ws://localhost:$LK_PORT)"
     exit 0
   fi
   sleep 1
 done
 echo "verify: web did not answer /api/token within 90s; see $STATE/web.log" >&2
-bash "$(dirname "$0")/ui-down.sh" >/dev/null
 exit 1

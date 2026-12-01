@@ -107,7 +107,10 @@ def main() -> int:
             ok = True
         except Exception as e:  # evidence for any failed step, then a nonzero exit
             summary["error"] = repr(e)[:1000]
-            page.screenshot(path=RUN / "failure.png", full_page=True)
+            try:
+                page.screenshot(path=RUN / "failure.png", full_page=True)
+            except Exception:
+                summary["failure_screenshot"] = "not captured"
         finally:
             summary["console_errors"] = console_errors
             browser.close()
