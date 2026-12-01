@@ -2,7 +2,7 @@
 # Read-only: is the instance worth driving? Checks the UI tier, and the full stack if up.
 # Usage: bash .claude/skills/verify/doctor.sh [ui|stack]   (default ui)
 set -uo pipefail
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../../.." || exit 1
 mode="${1:-ui}"
 fail=0
 check() { if eval "$2" >/dev/null 2>&1; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
