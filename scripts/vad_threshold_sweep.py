@@ -200,7 +200,9 @@ def main() -> int:
         backends[f"ort-{name}"] = OrtBackend(Path(path))
 
     ref_backend, _, ref_thr = args.reference.partition("@")
-    if not ref_thr:
+    try:
+        ref_threshold = float(ref_thr)
+    except ValueError:
         sys.exit(f"--reference must be BACKEND@THRESHOLD, got {args.reference!r}")
     if ref_backend not in backends:
         sys.exit(f"reference backend {ref_backend!r} not loaded; have: {sorted(backends) or 'none'}")
@@ -210,7 +212,7 @@ def main() -> int:
         for b, backend in backends.items()
         for s, audio in scenarios.items()
     }
-    ref = {s: segment(probs[(ref_backend, s)], float(ref_thr)) for s in scenarios}
+    ref = {s: segment(probs[(ref_backend, s)], ref_threshold) for s in scenarios}
 
     speech = [s for s in scenarios if not s.startswith("noise-only")]
     print(f"reference {args.reference}: {sum(len(ref[s]) for s in speech)} segments over "
