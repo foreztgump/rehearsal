@@ -27,6 +27,7 @@ import asyncio
 import hashlib
 import importlib.util
 import json
+import logging
 import os
 import platform
 import re
@@ -311,10 +312,11 @@ async def stt_offline(ws_url: str, wav_path: str) -> str:
     import httpx
 
     base = re.sub(r"^ws", "http", ws_url).split("/v1/")[0]
-    async with httpx.AsyncClient(timeout=120) as client, open(wav_path, "rb") as fh:
-        r = await client.post(f"{base}/v1/audio/transcriptions", files={"file": fh}, data={"model": "stt"})
-        r.raise_for_status()
-        return r.json().get("text", "")
+    with open(wav_path, "rb") as fh:
+        async with httpx.AsyncClient(timeout=120) as client:
+            r = await client.post(f"{base}/v1/audio/transcriptions", files={"file": fh}, data={"model": "stt"})
+            r.raise_for_status()
+            return r.json().get("text", "")
 
 
 async def run_stt(ws_url: str, reps: int) -> dict[str, Any]:
@@ -614,6 +616,11 @@ async def run_loop(args, env: dict[str, str], tier: str, turns: list[dict]) -> d
                    "v2v_ms": None if first is None else round((first - t_end) * 1000, 1),
                    "thinking_ms": None if t_think is None else round((t_think - t_end) * 1000, 1),
                    "speaking_ms": None if t_speak is None else round((t_speak - t_end) * 1000, 1),
+                   "speaking_s": None if not (t_speak and t_done) else round(t_done - t_speak, 2),
+                   "streams": [{"who": x["who"], "final": x["final"], "chars": len(x["text"]),
+                                "open_ms": round((x["t_open"] - t_end) * 1000),
+                                "done_ms": round((x["t_done"] - t_end) * 1000)}
+                               for x in streams if lo < x["t_open"] < hi],
                    "completed": t_done is not None}
             result["turns"].append(row)
             if first is None:
@@ -725,6 +732,7 @@ def peak_sampler(stop: asyncio.Event, peak: list[float]):
 
 
 async def main_async(args) -> int:
+    logging.getLogger("livekit").setLevel(logging.CRITICAL)  # libwebrtc codec chatter
     repo = Path(args.repo).resolve()
     env = load_env(repo / ".env")
     host = env.get("LAN_BIND_IP", "127.0.0.1")
