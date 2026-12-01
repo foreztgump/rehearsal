@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # UI tier launch: a throwaway LiveKit server + the Next.js dev server on side ports,
 # so it never collides with a real stack on 3000/7880-7882. No agent, STT, LLM or TTS.
-# Usage: bash .claude/skills/verify/ui-up.sh   (repo root; needs docker, node 22, web/node_modules)
+# Usage: bash .claude/skills/verify/ui-up.sh   (repo root; needs docker, node 24, web/node_modules)
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 

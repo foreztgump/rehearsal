@@ -1,6 +1,6 @@
 # Local development diagnostics and LSP servers.
-basedpyright==1.39.9
-ruff==0.15.20
+basedpyright==1.40.2
+ruff==0.17.6
 
 # R3 STT gate harness (host/dev only; not baked into images).
 jiwer~=4.0
