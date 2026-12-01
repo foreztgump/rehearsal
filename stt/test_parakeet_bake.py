@@ -44,7 +44,7 @@ def test_requirements_carry_sherpa() -> None:
 
 
 def test_cpu_sherpa_pinned_exactly() -> None:
-    """TEE-1583: CPU runtime is scored at one sherpa-onnx version; a ~= float could drift."""
+    """A ~= pin floats to 1.14+ (PEP 440)."""
     pins = re.findall(r"^sherpa-onnx([^\s#]*)", read_file("requirements-cpu.txt"), flags=re.M)
     assert len(pins) == 1 and re.fullmatch(r"==1\.13\.\d+", pins[0]), (
         f"requirements-cpu.txt must pin sherpa-onnx==1.13.x exactly, got {pins}"
@@ -52,8 +52,7 @@ def test_cpu_sherpa_pinned_exactly() -> None:
 
 
 def test_fetch_script_pins_unified_bundle_by_sha256() -> None:
-    """The `asr-models` release tag is mutable (the v2 asset was replaced 2026-11-07), so the
-    bundle must be named and hash-pinned together; the CPU image dir must name the same model."""
+    """The `asr-models` release tag is mutable, so the bundle is pinned by sha256."""
     script = read_file("fetch_parakeet_onnx.sh")
     url = re.search(r'BUNDLE_URL="([^"]+)"', script)
     sha = re.search(r'BUNDLE_SHA256="\$\{BUNDLE_SHA256:-([0-9a-f]{64})\}"', script)

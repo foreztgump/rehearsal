@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 #
-# Download + verify the pinned sherpa-onnx parakeet-unified-en-0.6b int8 offline bundle
-# (nvidia/parakeet-unified-en-0.6b, NVIDIA Open Model License). Build-time download,
-# offline after. The release tag `asr-models` is mutable (its v2 asset was re-uploaded
-# on 2026-11-07 and broke the old sha256 pin), so the sha256 below is the pin: bump the
-# URL and the hash together, never the hash alone.
+# sherpa-onnx parakeet-unified-en-0.6b int8 offline bundle (NVIDIA Open Model License).
+# The `asr-models` release tag is mutable, so the sha256 below is the pin.
 set -euo pipefail
 
 readonly BUNDLE_URL="https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming.tar.bz2"
