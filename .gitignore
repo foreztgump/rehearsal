@@ -80,3 +80,6 @@ briefs/
 
 # Graphify code graph (local, rebuilt by its hook)
 graphify-out/
+
+# Default output of scripts/bench-voice.sh (the committed baseline lives in benchmarks/baseline-*)
+benchmarks/results/

@@ -17,7 +17,8 @@ Measures, for one LLM tier and one STT runtime:
   * persona  the 10-turn transcript plus mechanical in-persona flags.
 
 Output: <out>/<label>.json and <label>.md. `--compare BASE.json NEW.json` prints a
-no-worse verdict table and exits 1 on a regression. Never invents a number: a section
+no-worse verdict table and exits 1 on a regression; `--summary A.json B.json ...` prints
+one table over several runs. Never invents a number: a section
 that cannot run is recorded under `not_measured` with the reason.
 """
 from __future__ import annotations
@@ -93,7 +94,8 @@ def persona_flags(reply: str, expect: str | None = None) -> list[str]:
     flags = []
     if not reply.strip():
         return ["empty"]
-    if re.search(r"(?m)^\s*([-*•]|\d+[.)])\s", reply) or "**" in reply or "```" in reply:
+    if (re.search(r"(?m)^\s*([-*•]|\d+[.)])\s", reply) or "**" in reply or "```" in reply
+            or re.search(r"\*[^*\s][^*]*\*", reply)):
         flags.append("markdown")
     if re.search(r"[\U0001F300-\U0001FAFF☀-➿]", reply):
         flags.append("emoji")
@@ -101,7 +103,7 @@ def persona_flags(reply: str, expect: str | None = None) -> list[str]:
         flags.append("spelled_laugh")
     if re.search(r"as an ai|language model|i am an ai\b|i'm an ai\b", reply, re.I):
         flags.append("ai_disclaimer")
-    if re.search(r"\*[^*]+\*|\((laughs|smiles|chuckles)", reply, re.I):
+    if re.search(r"\((laughs|smiles|chuckles)|\[(?!laugh\]|chuckle\])[^\]]+\]", reply, re.I):
         flags.append("stage_direction")
     if sentence_count(reply) > 5 or len(reply.split()) > 90:
         flags.append("too_long")
@@ -112,28 +114,35 @@ def persona_flags(reply: str, expect: str | None = None) -> list[str]:
     return flags
 
 
+METRICS = [  # (name, path in the report JSON, kind that picks the --compare tolerance)
+    ("v2v P50 ms", "results.loop.v2v_ms.p50", "lat"),
+    ("v2v P95 ms", "results.loop.v2v_ms.p95", "lat"),
+    ("agent e2e P50 ms", "results.loop.agent_stages.e2e_ms.p50", "lat"),
+    ("agent EOU delay P50 ms", "results.loop.agent_stages.eou_ms.p50", "lat"),
+    ("STT end-of-speech-to-final P50 ms", "results.stt.final_ms.p50", "lat"),
+    ("LLM TTFT P50 ms", "results.llm.ttft_ms.p50", "lat"),
+    ("LLM TTFT P95 ms", "results.llm.ttft_ms.p95", "lat"),
+    ("TTS first audio P50 ms", "results.tts.first_audio_ms.p50", "lat"),
+    ("STT WER (streamed)", "results.stt.wer", "wer"),
+    ("STT WER (whole file)", "results.stt.wer_offline", "wer"),
+    ("GPU memory used MB", "results.vram.total_used_mb", "vram"),
+    ("GPU memory peak MB", "results.vram.peak_used_mb", "vram"),
+    ("reasoning leaks", "results.leaks.count", "count"),
+    ("persona flagged turns", "results.persona.flagged_turns", "count"),
+]
+
+
+def get_path(d: dict, path: str) -> Any:
+    for part in path.split("."):
+        d = d.get(part) if isinstance(d, dict) else None
+    return d
+
+
 def compare(base: dict, new: dict) -> tuple[list[dict], bool]:
     """Rows of {metric, base, new, status}; second value True when any row is WORSE."""
-    def get(d: dict, path: str) -> Any:
-        for part in path.split("."):
-            d = d.get(part) if isinstance(d, dict) else None
-        return d
-
-    specs = [
-        ("v2v P50 ms", "results.loop.v2v_ms.p50", "lat"),
-        ("v2v P95 ms", "results.loop.v2v_ms.p95", "lat"),
-        ("agent e2e P50 ms", "results.loop.agent_stages.e2e_ms.p50", "lat"),
-        ("STT end-of-speech-to-final P50 ms", "results.stt.final_ms.p50", "lat"),
-        ("LLM TTFT P50 ms", "results.llm.ttft_ms.p50", "lat"),
-        ("TTS first audio P50 ms", "results.tts.first_audio_ms.p50", "lat"),
-        ("STT WER", "results.stt.wer", "wer"),
-        ("GPU memory used MB", "results.vram.total_used_mb", "vram"),
-        ("reasoning leaks", "results.leaks.count", "count"),
-        ("persona flagged turns", "results.persona.flagged_turns", "count"),
-    ]
     rows, worse = [], False
-    for name, path, kind in specs:
-        b, n = get(base, path), get(new, path)
+    for name, path, kind in METRICS:
+        b, n = get_path(base, path), get_path(new, path)
         if b is None or n is None:
             status = "n/a"
         else:
@@ -149,6 +158,16 @@ def compare(base: dict, new: dict) -> tuple[list[dict], bool]:
             worse |= status == "WORSE"
         rows.append({"metric": name, "base": b, "new": n, "status": status})
     return rows, worse
+
+
+def summary_table(reports: list[dict]) -> str:
+    """One markdown table, a column per report, a row per METRICS entry."""
+    head = "| Metric | " + " | ".join(r["label"] for r in reports) + " |"
+    lines = [head, "|---|" + "---|" * len(reports)]
+    for name, path, _ in METRICS:
+        cells = [get_path(r, path) for r in reports]
+        lines.append(f"| {name} | " + " | ".join("n/a" if c is None else str(c) for c in cells) + " |")
+    return "\n".join(lines)
 
 
 # --- environment capture -------------------------------------------------------
@@ -597,6 +616,8 @@ async def run_loop(args, env: dict[str, str], tier: str, turns: list[dict]) -> d
                [(clips[i % len(clips)], False) for i in range(args.turns)]
         measured_from = datetime.now(timezone.utc).isoformat()
         for idx, ((pcm, said), warm) in enumerate(plan):
+            if idx == args.warmup_turns:
+                measured_from = datetime.now(timezone.utc).isoformat()
             await asyncio.sleep(1.0)
             if not await wait_listening(60):
                 result["errors"].append(f"turn {idx}: agent not listening before turn")
@@ -642,16 +663,17 @@ def agent_stage_metrics(repo: Path, since: str) -> dict[str, Any]:
     recs = []
     for line in out.splitlines():
         line = line.strip()
-        if line.startswith("{") and '"e2e_ms"' in line and '"over_budget"' in line:
+        if line.startswith("{") and '"tts_ttfb_ms"' in line and '"over_budget"' in line:
             try:
                 recs.append(json.loads(line))
             except json.JSONDecodeError:
                 pass
-    recs = [r for r in recs if r.get("e2e_ms") is not None]
     return {"lines": len(recs), **{k: percentiles([r.get(k) for r in recs])
                                     for k in ("eou_ms", "stt_ms", "llm_ttft_ms", "tts_ttfb_ms", "e2e_ms")},
-            "note": "agent/metrics.py stamps e2e from its EOU handler, so it excludes the endpointing "
-                    "delay (eou_ms) that the client-side v2v_ms includes"}
+            "note": "agent/metrics.py logs one line per stage event and joins stages by speech_id, "
+                    "so each field has its own n and some fields (stt_ms, llm_ttft_ms) are often "
+                    "missing. e2e_ms is stamped at the end-of-utterance decision, so it excludes the "
+                    "endpointing delay (eou_ms) that the client-side v2v_ms includes"}
 
 
 # --- orchestration ----------------------------------------------------------------
@@ -799,7 +821,8 @@ async def main_async(args) -> int:
                     "markers": list(LEAK_MARKERS)}
     source_turns = (res.get("loop") or {}).get("turns", [])
     if source_turns:
-        source, rows = "voice loop", [(t["said"], t["reply"]) for t in source_turns if not t["warmup"]]
+        source, rows = "voice loop", [(t["said"], t["reply"]) for t in source_turns
+                                      if not t["warmup"]][:len(turns)]
     else:
         source, rows = "direct LLM (loop not measured)", [(t["user"], t["reply"]) for t in
                                                          (res.get("llm") or {}).get("turns", [])]
@@ -819,10 +842,11 @@ async def main_async(args) -> int:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--compare", nargs=2, metavar=("BASE.json", "NEW.json"))
+    ap.add_argument("--summary", nargs="+", metavar="REPORT.json", help="one table over several reports")
     ap.add_argument("--repo", default=str(REPO_ROOT), help="checkout of the running stack (.env, compose)")
     ap.add_argument("--tier", choices=("fast", "better"), default="fast")
     ap.add_argument("--stt", choices=("auto", "gpu", "cpu"), default="auto")
-    ap.add_argument("--turns", type=int, default=10, help="measured loop turns (script cycles)")
+    ap.add_argument("--turns", type=int, default=20, help="measured loop turns (the 10-line script cycles)")
     ap.add_argument("--warmup-turns", type=int, default=2)
     ap.add_argument("--stt-reps", type=int, default=3)
     ap.add_argument("--turn-audio", choices=("kokoro", "fixtures"), default="kokoro")
@@ -838,6 +862,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--agent-timeout", type=float, default=120)
     ap.add_argument("--turn-timeout", type=float, default=60)
     args = ap.parse_args(argv)
+    if args.summary:
+        print(summary_table([json.loads(Path(p).read_text()) for p in args.summary]))
+        return 0
     if args.compare:
         rows, worse = compare(*[json.loads(Path(p).read_text()) for p in args.compare])
         print("| Metric | Base | New | Status |\n|---|---|---|---|")

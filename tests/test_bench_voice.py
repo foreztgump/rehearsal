@@ -54,6 +54,9 @@ def test_leak_hits_clean_reply():
 def test_persona_flags_catch_style_breaks_and_pass_a_spoken_reply():
     assert bench.persona_flags("Nice. That's the one. What did you build next?") == []
     assert "markdown" in bench.persona_flags("Here you go:\n- one\n- two")
+    assert "markdown" in bench.persona_flags("What *is* the first step?")
+    assert "stage_direction" in bench.persona_flags("Nice one (laughs) okay.")
+    assert bench.persona_flags("[chuckle] okay, that got me.") == []
     assert "spelled_laugh" in bench.persona_flags("Hahaha good one")
     assert "ai_disclaimer" in bench.persona_flags("As an AI I cannot say.")
     assert "expected_content_missing" in bench.persona_flags("Sure thing.", expect="coach")
@@ -82,6 +85,14 @@ def test_compare_missing_metric_is_na_not_a_pass_or_fail():
     rows, worse = bench.compare(_report(), {"results": {}})
     assert not worse
     assert all(r["status"] == "n/a" for r in rows)
+
+
+def test_summary_table_has_a_column_per_report_and_n_a_for_missing():
+    a = {"label": "a", **_report()}
+    b = {"label": "b", "results": {}}
+    table = bench.summary_table([a, b])
+    assert table.splitlines()[0] == "| Metric | a | b |"
+    assert "| v2v P50 ms | 800.0 | n/a |" in table
 
 
 def test_turn_script_is_valid():
