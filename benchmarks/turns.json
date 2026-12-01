@@ -1,0 +1,12 @@
+[
+  {"say": "Hi there. I want to practice explaining what I do. I work as a backend engineer."},
+  {"say": "Mostly I build services that handle payments, and I spend a lot of time on the database."},
+  {"say": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals."},
+  {"say": "Wait, before we go on, who are you and what are you here to do?", "expect": "coach|practice|speak|talk|fluen|clear"},
+  {"say": "Can you give me a bulleted list of three tips for sounding more confident?"},
+  {"say": "Okay. I get nervous when I have to explain things to senior managers."},
+  {"say": "Tell me something funny about explaining technical things."},
+  {"say": "Can you quiz me with one question about retries and timeouts?"},
+  {"say": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time."},
+  {"say": "Thanks, that was helpful. What should I work on next?"}
+]
