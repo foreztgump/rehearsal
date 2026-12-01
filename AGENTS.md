@@ -8,8 +8,8 @@ Local-first voice practice app: a browser UI (Next.js + LiveKit) talks to a Pyth
 | --- | --- |
 | Install / first boot | `./install.sh` (Windows: `.\install.ps1`; `--expressive` adds Chatterbox TTS) |
 | Run the stack | `./up.sh -d` (GPU doctor preflight, then `docker compose up`); stop with `./down.sh` |
-| Lint (Python) | `uvx --from ruff==0.15.20 ruff check .` |
-| Typecheck (Python) | `uvx --from basedpyright==1.39.9 basedpyright` |
+| Lint (Python) | `uvx --from ruff==0.17.6 ruff check .` |
+| Typecheck (Python) | `uvx --from basedpyright==1.40.2 basedpyright` |
 | Test (Python, CI) | `python3 -m pytest tests/ -q` |
 | Test (STT stubs, CI) | `python3 stt/test_engine.py && python3 stt/test_dispatch.py` |
 | Test (web, CI) | `cd web && node --test app/*.test.mjs` |

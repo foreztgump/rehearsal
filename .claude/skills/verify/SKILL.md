@@ -11,8 +11,8 @@ Rehearsal is a browser UI (Next.js, `web/`) that joins a LiveKit room where a Py
 
 | Tier | Needs | Proves |
 |---|---|---|
-| 1. Offline checks | Python 3.11+, Node 22, `uvx` | Logic, source-inspection guards, installer/compose harnesses. Not user behavior. |
-| 2. UI tier | Docker, Node 22, `web/node_modules`, Playwright Chromium | Everything a user does in the browser up to a connected room: setup screen, presets, saved personas, theme, KB file queue, Start/End. No agent replies. |
+| 1. Offline checks | Python 3.11+, Node 24, `uvx` | Logic, source-inspection guards, installer/compose harnesses. Not user behavior. |
+| 2. UI tier | Docker, Node 24, `web/node_modules`, Playwright Chromium | Everything a user does in the browser up to a connected room: setup screen, presets, saved personas, theme, KB file queue, Start/End. No agent replies. |
 | 3. Full stack | Docker, an NVIDIA GPU (live latency), ~30 GB of images, model pulls | The spoken loop: agent joins, transcript, replies, KB grounding, live Apply in Settings. |
 
 Use the highest tier the host supports for what you changed. A change in `agent/` or `stt/` is only proven at tier 3; on a host without a GPU, run tier 1 and say the voice path is unverified. Never build the tier-3 images in a sandbox just to check a change.

@@ -403,7 +403,7 @@ unpacks layers and keeps build cache, so on-disk usage is much larger.
 | `ghcr.io/remsky/kokoro-fastapi-cpu:v0.5.0` | 1.66 GB | CPU TTS override. |
 | `ghcr.io/remsky/kokoro-fastapi-rocm:v0.5.0` | 13.02 GB | Linux AMD TTS override. |
 | `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` | 68 MB | Agent build base. |
-| `node:24-bookworm-slim` | 80 MB | Web build/runtime base. |
+| `node:24.23.0-bookworm-slim` | 80 MB | Web build/runtime base. |
 | `python:3.11-slim` | 45 MB | CPU STT runtime stage. |
 | `alpine:3.21` | 4 MB | Windows AMD / macOS Ollama stub. |
 | `nvcr.io/nvidia/nemo:25.11` | 19.44 GB | GPU STT runtime and CPU STT export builder. |

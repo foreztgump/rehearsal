@@ -6,6 +6,19 @@ All notable changes to Rehearsal are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- `web`: Next.js 16.2.9 to 16.4.6, React and react-dom 19.2.7 to 19.3.1, `@types/react` 19.3.3,
+  `@types/node` 26.6.11. The `postcss` override is gone: Next 16.4.6 depends on `postcss` 8.5.23,
+  above the 8.5.10 security floor the override forced. The web base image is pinned to
+  `node:24.23.0-bookworm-slim`.
+- CI: Node 22 to 24 (matches the image), `actions/checkout`, `setup-python` and `setup-node` to v7,
+  pr-agent to 0.51.0 (digest-pinned), ruff 0.17.6, basedpyright 1.40.2.
+
+### Fixed
+- `web`: the chosen theme survived a reload only by luck. Saving it from an effect keyed on the
+  theme id overwrote the stored choice with the default on mount, which React 19.3 dev Strict
+  Mode turned into a lost theme. The setter now persists it.
+
 ## [0.4.0] - 2026-07-12
 
 The avatar comes alive and gains a wardrobe, and voice can go expressive. The 3D
