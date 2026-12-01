@@ -697,7 +697,7 @@ def render_md(r: dict) -> str:
               for c in stt["clips"]]
     v = res.get("vram")
     if v:
-        L += ["", f"## VRAM (after the loop): {v['total_used_mb']} of {v['total_mb']} MB, peak sampled "
+        L += ["", f"## VRAM (resident after the run): {v['total_used_mb']} of {v['total_mb']} MB, peak sampled "
                   f"{v.get('peak_used_mb')} MB", "", "| Container | MB |", "|---|---|"]
         L += [f"| {k} | {m} |" for k, m in v["per_container_mb"].items()]
         for m in v.get("ollama_ps", []):
