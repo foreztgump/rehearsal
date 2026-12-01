@@ -30,6 +30,11 @@ All notable changes to Rehearsal are documented here. The format follows
 - `stt` (CPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`).
 
 ### Fixed
+- `agent`: per-turn metrics lost `eou_ms`/`e2e_ms` (and nearly all `stt_ms`) in longer sessions.
+  `agent/metrics.py` read LLM and TTS metrics from the plugin event, which can fire before
+  livekit stamps the turn's `speech_id`, so a turn was split across buffers. It now reads
+  every stage from the session `metrics_collected` event, after the stamp, and `stt_ms` is
+  joined to the turn's end-of-utterance record. Every spoken turn logs eou, e2e and stt.
 - `web`: the chosen theme survived a reload only by luck. Saving it from an effect keyed on the
   theme id overwrote the stored choice with the default on mount, which React 19.3 dev Strict
   Mode turned into a lost theme. The setter now persists it.
