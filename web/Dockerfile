@@ -1,10 +1,10 @@
 # Multi-stage Next.js standalone build → minimal runtime serving on :3000.
-FROM node:24-bookworm-slim AS deps
+FROM node:24.23.0-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci
 
-FROM node:24-bookworm-slim AS builder
+FROM node:24.23.0-bookworm-slim AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -20,7 +20,7 @@ ENV NEXT_PUBLIC_REHEARSAL_MODEL_LABELS=${NEXT_PUBLIC_REHEARSAL_MODEL_LABELS}
 ENV NEXT_PUBLIC_REHEARSAL_EXPRESSIVE_AVAILABLE=${NEXT_PUBLIC_REHEARSAL_EXPRESSIVE_AVAILABLE}
 RUN npm run build
 
-FROM node:24-bookworm-slim AS runner
+FROM node:24.23.0-bookworm-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000

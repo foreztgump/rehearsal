@@ -118,8 +118,8 @@ serve another LAN device, follow the TLS reverse-proxy runbook in
 ## Development Checks
 
 ```bash
-UV_CACHE_DIR=/tmp/uv-cache UV_TOOL_DIR=/tmp/uv-tools uvx --from ruff==0.15.20 ruff check agent stt tests
-UV_CACHE_DIR=/tmp/uv-cache UV_TOOL_DIR=/tmp/uv-tools uvx --from basedpyright==1.39.9 basedpyright agent stt tests
+UV_CACHE_DIR=/tmp/uv-cache UV_TOOL_DIR=/tmp/uv-tools uvx --from ruff==0.17.6 ruff check agent stt tests
+UV_CACHE_DIR=/tmp/uv-cache UV_TOOL_DIR=/tmp/uv-tools uvx --from basedpyright==1.40.2 basedpyright agent stt tests
 npm --prefix web run typecheck
 ```
 
