@@ -1,18 +1,12 @@
 #!/usr/bin/env python3
-"""Silero VAD threshold sweep (TEE-1582).
+"""Silero VAD threshold sweep: replay speech fixtures through ONNX models and the livekit
+VAD state machine at several activation thresholds.
 
-Replays the repo's speech fixtures (plus deterministic quiet / noisy / noise-only
-variants built from them) through Silero ONNX models, runs livekit's VAD state
-machine at several activation thresholds, and prints one row per configuration:
-speech onsets, segments, onset recall vs a reference, and false triggers.
+Needs numpy + onnxruntime. The optional `livekit-local-inference` wheel adds the
+`native-bundled` backend, the native path livekit-plugins-silero 1.6.4 takes today when no
+`onnx_file_path` is given.
 
-Needs only numpy + onnxruntime (the agent image already ships both). The optional
-`livekit-local-inference` wheel adds the `native-bundled` backend, i.e. the Rust path
-livekit-plugins-silero 1.6.4 takes today when no `onnx_file_path` is given.
-
-  python3 scripts/vad_threshold_sweep.py \
-      --model v6.0=/path/v6.0.onnx --model v6.3=/path/v6.3.onnx \
-      --reference native-bundled@0.6
+  python3 scripts/vad_threshold_sweep.py --model v6.0=a.onnx --model v6.3=b.onnx
 """
 
 from __future__ import annotations
@@ -58,8 +52,8 @@ def _gap(rng: np.random.RandomState, seconds: float, level: float) -> np.ndarray
 def build_scenarios(clips: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
     rng = np.random.RandomState(1582)
     names = sorted(clips)
-    floor = 3.0  # int16 RMS of the room-noise floor between utterances
-    gaps = [0.15, 0.30, 0.50, 0.70, 1.0]  # pause after each clip; 0.55 s splits a segment
+    floor = 3.0
+    gaps = [0.15, 0.30, 0.50, 0.70, 1.0]
     scenarios: dict[str, np.ndarray] = {}
     for name in names:
         scenarios[f"clean:{name}"] = _to_i16(
@@ -77,12 +71,12 @@ def build_scenarios(clips: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
     scenarios["noisy:SNR10dB"] = _to_i16(joined + noise)
     level = _rms(joined) / 3.0
     scenarios["noise-only:white"] = _to_i16(rng.normal(0.0, level, SR * 12))
-    pink = np.cumsum(rng.normal(0.0, 1.0, SR * 12))  # brown-ish: low-frequency rumble
-    pink -= np.convolve(pink, np.ones(SR // 4) / (SR // 4), mode="same")
+    rumble = np.cumsum(rng.normal(0.0, 1.0, SR * 12))
+    rumble -= np.convolve(rumble, np.ones(SR // 4) / (SR // 4), mode="same")
     hum = np.sin(2 * np.pi * 120 * np.arange(SR * 12) / SR) * level
     clicks = np.zeros(SR * 12)
-    clicks[:: SR // 3] = level * 8  # keyboard-like transients, 3 per second
-    scenarios["noise-only:rumble"] = _to_i16(pink / _rms(pink) * level)
+    clicks[:: SR // 3] = level * 8
+    scenarios["noise-only:rumble"] = _to_i16(rumble / _rms(rumble) * level)
     scenarios["noise-only:hum+clicks"] = _to_i16(hum + clicks + rng.normal(0.0, floor, SR * 12))
     return scenarios
 
@@ -124,7 +118,7 @@ class OrtBackend:
 
 
 class NativeBackend:
-    """The Rust path livekit-plugins-silero 1.6.4 takes with the bundled model."""
+    """The native path livekit-plugins-silero 1.6.4 takes with the bundled model."""
 
     def __init__(self) -> None:
         from livekit.local_inference import VAD
@@ -140,7 +134,6 @@ class NativeBackend:
 
 
 def segment(probs: list[float], activation: float) -> list[tuple[float, float]]:
-    """livekit VADStream state machine; returns (onset, end) seconds per speech segment."""
     deactivation = max(activation - 0.15, 0.01)
     speaking, speech_acc, silence_acc = False, 0.0, 0.0
     start = 0.0
@@ -166,11 +159,6 @@ def segment(probs: list[float], activation: float) -> list[tuple[float, float]]:
 def compare(
     ref: list[tuple[float, float]], got: list[tuple[float, float]]
 ) -> tuple[int, int, list[float]]:
-    """(reference onsets matched, unmatched candidate onsets, onset delays in seconds).
-
-    A reference onset matches the nearest candidate onset within ONSET_TOLERANCE_S; a
-    positive delay means the candidate heard the speaker later than the reference did.
-    """
     delays = []
     for r in ref:
         near = [g[0] - r[0] for g in got if abs(g[0] - r[0]) <= ONSET_TOLERANCE_S]
@@ -181,7 +169,7 @@ def compare(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0], formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--model", action="append", default=[], metavar="NAME=PATH")
     ap.add_argument("--thresholds", type=float, nargs="+", default=[0.5, 0.55, 0.6])
     ap.add_argument("--wav-dir", type=Path, default=ROOT / "tests" / "fixtures" / "asr")
@@ -206,7 +194,7 @@ def main() -> int:
         backends[f"ort-{name}"] = OrtBackend(Path(path))
 
     probs = {
-        (b, s): backend.probs(audio)  # type: ignore[attr-defined]
+        (b, s): backend.probs(audio)
         for b, backend in backends.items()
         for s, audio in scenarios.items()
     }
@@ -248,7 +236,7 @@ def main() -> int:
     for b, backend in backends.items():
         t0 = time.perf_counter()
         for a in scenarios.values():
-            backend.probs(a)  # type: ignore[attr-defined]
+            backend.probs(a)
         dt = time.perf_counter() - t0
         print(f"{b:16} {1000 * dt / (audio_s / WINDOW_S):.3f} ms")
     return 0

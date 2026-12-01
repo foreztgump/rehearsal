@@ -37,10 +37,8 @@ RUN uv venv /app/.venv \
 # Pre-fetch VAD + turn-detector weights into the image (offline-capable).
 RUN python -m livekit.agents download-files
 
-# TEE-1582: Silero VAD v6.3, pinned by tag URL + sha256 and loaded by main.py through
-# silero.VAD.load(onnx_file_path=...). Independent of the weights bundled in
-# livekit-plugins-silero, so a plugin bump cannot change the VAD silently. Python
-# urllib (no curl in the slim base); the build fails on a hash mismatch.
+# Silero VAD v6.3, loaded by main.py via silero.VAD.load(onnx_file_path=...). Pinned by tag
+# URL + sha256; the build fails on a mismatch. Python urllib: no curl in the slim base.
 ARG SILERO_VAD_URL=https://raw.githubusercontent.com/snakers4/silero-vad/v6.3/src/silero_vad/data/silero_vad.onnx
 ARG SILERO_VAD_SHA256=f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31
 RUN mkdir -p /app/models \

@@ -1,8 +1,3 @@
-"""TEE-1582: the agent loads a pinned Silero VAD v6.3 file, not the plugin's bundled weights.
-
-main.py imports livekit at module level, so these are source-inspection guards in the
-style of test_agent_session_options.py.
-"""
 import re
 from pathlib import Path
 
@@ -23,7 +18,6 @@ def test_dockerfile_pins_v6_3_by_tag_url_and_sha256() -> None:
     assert f"ARG SILERO_VAD_URL={VAD_URL}\n" in DOCKERFILE
     assert f"ARG SILERO_VAD_SHA256={VAD_SHA256}\n" in DOCKERFILE
     assert f"/app/models/{VAD_FILE}" in DOCKERFILE
-    # The build must fail on a hash mismatch, not just write the download.
     assert "sha256 mismatch" in DOCKERFILE
 
 

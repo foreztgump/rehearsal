@@ -118,9 +118,8 @@ _MS_PER_SECOND = 1000.0
 # value) to recover dropped openings; operator A/B-tunes in 14-09. Headphones (the
 # recommended setup) make a lower bar safe.
 VAD_ACTIVATION_THRESHOLD: float = 0.6
-# TEE-1582: Silero VAD v6.3 baked into the image by agent/Dockerfile (tag URL + sha256).
-# Loaded by path so a livekit-plugins-silero bump cannot swap the model. A missing file
-# raises FileNotFoundError at prewarm (no silent fall-back to the bundled weights).
+# Silero VAD v6.3 baked in by agent/Dockerfile. A missing file raises FileNotFoundError at
+# prewarm (no silent fall-back to the bundled weights).
 VAD_ONNX_PATH: Path = Path(__file__).resolve().parent / "models" / "silero_vad_v6.3.onnx"
 
 # Barge-in gate (FEEL-02). min_duration = real speech required before cancelling
