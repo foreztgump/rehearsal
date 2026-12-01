@@ -19,5 +19,6 @@ idna~=3.15
 python-multipart~=0.0.32
 numpy~=1.26
 sentencepiece~=0.2.1
-# R3 buffered Parakeet (D22): sherpa-onnx OfflineRecognizer (CPU EP).
-sherpa-onnx~=1.13
+# R3 buffered Parakeet (D22): sherpa-onnx OfflineRecognizer (CPU EP). Exact pin: the
+# unified + v2 bundles are scored against this runtime (TEE-1583); 2.x is TEE-1593.
+sherpa-onnx==1.13.8

@@ -6,6 +6,23 @@ All notable changes to Rehearsal are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- `stt` (CPU): the default CPU speech recogniser is now **parakeet-unified-en-0.6b**
+  (sherpa-onnx int8 offline bundle, NVIDIA Open Model License) instead of
+  parakeet-tdt-0.6b-v2, because it scored no worse on every measured set. Word error
+  rate with the repo's own engine and normaliser, sherpa-onnx 1.13.8, 2 threads,
+  LibriSpeech test-clean (2620 utterances) / test-other (2939): v2 1.94% / 3.50% to
+  unified 1.84% / 3.36%. Real-time factor is unchanged (v2 0.067 to unified 0.063 on
+  test-clean, measured on a 300-utterance sample). The 5-clip repo fixture is 1.39% to
+  2.78% (one word, under the 15% ceiling). The GPU image is unchanged.
+- `stt` (CPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`).
+
+### Fixed
+- `stt` (CPU): the bundle download no longer breaks when upstream replaces a release
+  asset. The v2 asset on the mutable `asr-models` tag was re-uploaded on 2026-11-07, so
+  the old sha256 pin made every CPU image build fail. The new bundle is pinned by sha256
+  and a test guards the pin.
+
 ## [0.4.0] - 2026-07-12
 
 The avatar comes alive and gains a wardrobe, and voice can go expressive. The 3D

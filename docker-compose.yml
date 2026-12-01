@@ -266,7 +266,7 @@ services:
       - STT_ENGINE=${STT_ENGINE:-buffered}
       # Force CPU provider in the CPU service even when .env asks the GPU service to use GPU.
       - STT_BUFFERED_DEVICE=cpu
-      - STT_PARAKEET_MODEL=${STT_PARAKEET_MODEL:-/models/parakeet-tdt-0.6b-v2-onnx-int8}
+      - STT_PARAKEET_MODEL=${STT_PARAKEET_MODEL:-/models/parakeet-unified-en-0.6b-onnx-int8}
       - STT_DEBUG_HYBRID=${STT_DEBUG_HYBRID:-0}
       # G8: cap concurrent STT streams (each pins encoder cache + the decode lock). 0 disables.
       - STT_MAX_CONNECTIONS=${STT_MAX_CONNECTIONS:-8}

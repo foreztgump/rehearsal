@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 #
-# Download + verify the pinned sherpa-onnx Parakeet-tdt-0.6b-v2 int8 bundle.
-# Build-time download, offline after.
+# Download + verify the pinned sherpa-onnx parakeet-unified-en-0.6b int8 offline bundle
+# (nvidia/parakeet-unified-en-0.6b, NVIDIA Open Model License). Build-time download,
+# offline after. The release tag `asr-models` is mutable (its v2 asset was re-uploaded
+# on 2026-11-07 and broke the old sha256 pin), so the sha256 below is the pin: bump the
+# URL and the hash together, never the hash alone.
 set -euo pipefail
 
-readonly BUNDLE_URL="https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2"
-readonly BUNDLE_SHA256="${BUNDLE_SHA256:-157c157bc51155e03e37d2466522a3a737dd9c72bb25f36eb18912964161e1ad}"
+readonly BUNDLE_URL="https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming.tar.bz2"
+readonly BUNDLE_SHA256="${BUNDLE_SHA256:-99f63605b3a85a54c250c0869670a687b7d6598a47bf2421515e1f839a76e150}"
 readonly REQUIRED_FILES=(encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt)
 
 fail() { echo "fetch_parakeet_onnx: $*" >&2; exit 1; }

@@ -1,7 +1,7 @@
 """backend_parakeet — the STT_ENGINE=buffered|hybrid `final` backend.
 
-Parakeet-tdt-0.6b-v2 int8 ONNX (offline/full-utterance) via sherpa-onnx (D22);
-real-weights GPU runs are operator-gated on G1. Unlike the streaming backends this
+parakeet-unified-en-0.6b int8 ONNX (offline/full-utterance) via sherpa-onnx (D22);
+chosen over parakeet-tdt-0.6b-v2 by measured WER (TEE-1583, CHANGELOG). Unlike the streaming backends this
 one is NON-STREAMING: `decode_chunk` emits NO partials and the SERVER owns the
 per-turn PCM buffer (state["_turn_pcm"]); `finalize` transcribes the whole buffer once.
 STREAMS=False tells server.py to skip delta emission and use the RMS energy-EOU.
