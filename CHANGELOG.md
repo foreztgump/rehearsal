@@ -14,6 +14,10 @@ All notable changes to Rehearsal are documented here. The format follows
 - CI: Node 22 to 24 (matches the image), `actions/checkout`, `setup-python` and `setup-node` to v7,
   pr-agent to 0.51.0 (digest-pinned), ruff 0.17.6, basedpyright 1.40.2.
 
+- LiveKit: server image v1.10.1 to v1.13.11, `livekit-client` 2.20.0 to 2.26.0,
+  `@livekit/components-react` 2.9.21 to 2.9.26, `livekit-server-sdk` `^2.15.5` to exact 2.20.1.
+  `livekit.yaml` needs no change: every key it sets is unchanged in the v1.13.11 config sample.
+
 ### Fixed
 - `web`: the chosen theme survived a reload only by luck. Saving it from an effect keyed on the
   theme id overwrote the stored choice with the default on mount, which React 19.3 dev Strict

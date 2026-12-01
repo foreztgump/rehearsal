@@ -9,9 +9,9 @@
     "start": "next start"
   },
   "dependencies": {
-    "@livekit/components-react": "2.9.21",
-    "livekit-client": "2.20.0",
-    "livekit-server-sdk": "^2.15.5",
+    "@livekit/components-react": "2.9.26",
+    "livekit-client": "2.26.0",
+    "livekit-server-sdk": "2.20.1",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
