@@ -42,7 +42,7 @@ RUN python -m livekit.agents download-files
 ARG SILERO_VAD_URL=https://raw.githubusercontent.com/snakers4/silero-vad/v6.3/src/silero_vad/data/silero_vad.onnx
 ARG SILERO_VAD_SHA256=f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31
 RUN mkdir -p /app/models \
-    && python -c "import hashlib,sys,urllib.request as u; d=u.urlopen(sys.argv[1]).read(); h=hashlib.sha256(d).hexdigest(); sys.exit('silero_vad.onnx sha256 mismatch: '+h) if h!=sys.argv[2] else open(sys.argv[3],'wb').write(d)" \
+    && python -c "import hashlib,sys,urllib.request as u; d=u.urlopen(sys.argv[1], timeout=60).read(); h=hashlib.sha256(d).hexdigest(); sys.exit('silero_vad.onnx sha256 mismatch: got '+h+' expected '+sys.argv[2]) if h!=sys.argv[2] else open(sys.argv[3],'wb').write(d)" \
         "$SILERO_VAD_URL" "$SILERO_VAD_SHA256" /app/models/silero_vad_v6.3.onnx
 
 # Worker entrypoint + metrics scaffold (main.py reuses the warmup logic inline).

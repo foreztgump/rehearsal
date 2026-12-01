@@ -33,12 +33,16 @@ ONSET_TOLERANCE_S = 0.5
 
 def read_wav(path: Path) -> np.ndarray:
     with wave.open(str(path), "rb") as w:
-        assert w.getframerate() == SR and w.getnchannels() == 1 and w.getsampwidth() == 2, path
+        if (w.getframerate(), w.getnchannels(), w.getsampwidth()) != (SR, 1, 2):
+            raise ValueError(f"expected 16 kHz mono 16-bit wav, got {path}")
         return np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).copy()
 
 
 def _rms(x: np.ndarray) -> float:
-    return float(np.sqrt(np.mean(np.square(x.astype(np.float64))))) or 1.0
+    rms = float(np.sqrt(np.mean(np.square(x.astype(np.float64)))))
+    if rms <= 0.0:
+        raise ValueError("RMS is zero; cannot calibrate scenario levels")
+    return rms
 
 
 def _to_i16(x: np.ndarray) -> np.ndarray:
@@ -94,7 +98,8 @@ class OrtBackend:
             str(path), providers=["CPUExecutionProvider"], sess_options=opts
         )
         got = ({i.name for i in self.sess.get_inputs()}, [o.name for o in self.sess.get_outputs()])
-        assert got == ({"input", "state", "sr"}, ["output", "stateN"]), f"unexpected I/O {got}"
+        if got != ({"input", "state", "sr"}, ["output", "stateN"]):
+            raise ValueError(f"unexpected model I/O {got}")
 
     def probs(self, audio: np.ndarray) -> list[float]:
         ctx = np.zeros((1, CONTEXT), dtype=np.float32)
@@ -123,10 +128,11 @@ class NativeBackend:
     def __init__(self) -> None:
         from livekit.local_inference import VAD
 
-        self._cls = VAD
+        self._vad = VAD()
 
     def probs(self, audio: np.ndarray) -> list[float]:
-        vad = self._cls()
+        vad = self._vad
+        vad.reset()
         return [
             float(vad.predict(audio[i * WINDOW : (i + 1) * WINDOW]))
             for i in range(len(audio) // WINDOW)
@@ -193,12 +199,15 @@ def main() -> int:
         name, _, path = spec.partition("=")
         backends[f"ort-{name}"] = OrtBackend(Path(path))
 
+    ref_backend, _, ref_thr = args.reference.partition("@")
+    if ref_backend not in backends:
+        sys.exit(f"reference backend {ref_backend!r} not loaded; have: {sorted(backends) or 'none'}")
+
     probs = {
         (b, s): backend.probs(audio)
         for b, backend in backends.items()
         for s, audio in scenarios.items()
     }
-    ref_backend, _, ref_thr = args.reference.partition("@")
     ref = {s: segment(probs[(ref_backend, s)], float(ref_thr)) for s in scenarios}
 
     speech = [s for s in scenarios if not s.startswith("noise-only")]
