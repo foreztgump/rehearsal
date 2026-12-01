@@ -589,12 +589,12 @@ async def run_loop(args, env: dict[str, str], tier: str, turns: list[dict]) -> d
                [(clips[i % len(clips)], False) for i in range(args.turns)]
         measured_from = datetime.now(timezone.utc).isoformat()
         for idx, ((pcm, said), warm) in enumerate(plan):
-            if idx == args.warmup_turns:
-                measured_from = datetime.now(timezone.utc).isoformat()
             await asyncio.sleep(1.0)
             if not await wait_listening(60):
                 result["errors"].append(f"turn {idx}: agent not listening before turn")
                 continue
+            if idx == args.warmup_turns:
+                measured_from = datetime.now(timezone.utc).isoformat()
             t_end = await mic.say(pcm)
             t_think = await wait_state("thinking", t_end - 0.2, args.turn_timeout)
             t_speak = await wait_state("speaking", t_end - 0.2, args.turn_timeout)
@@ -626,6 +626,7 @@ async def run_loop(args, env: dict[str, str], tier: str, turns: list[dict]) -> d
         await room.disconnect()
         for t in tasks:
             t.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
     return result
 
 
@@ -791,12 +792,12 @@ async def main_async(args) -> int:
                     "markers": list(LEAK_MARKERS)}
     source_turns = (res.get("loop") or {}).get("turns", [])
     if source_turns:
-        source, rows = "voice loop", [(t["said"], t["reply"]) for t in source_turns
+        source, rows = f"voice loop, {args.turn_audio} audio", [(t["said"], t["reply"]) for t in source_turns
                                       if not t["warmup"]][:len(turns)]
     else:
         source, rows = "direct LLM (loop not measured)", [(t["user"], t["reply"]) for t in
                                                          (res.get("llm") or {}).get("turns", [])]
-    expects = {t["say"]: t.get("expect") for t in turns}
+    expects = {} if args.turn_audio == "fixtures" else {t["say"]: t.get("expect") for t in turns}
     ptn = [{"user": u, "reply": r, "flags": persona_flags(r, expects.get(u))} for u, r in rows]
     res["persona"] = {"source": source, "turns": ptn, "flagged_turns": sum(bool(t["flags"]) for t in ptn)}
     if "loop" in nm or "loop" in args.skip:
