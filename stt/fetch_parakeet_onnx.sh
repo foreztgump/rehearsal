@@ -2,6 +2,7 @@
 #
 # sherpa-onnx parakeet-unified-en-0.6b int8 offline bundle (NVIDIA Open Model License).
 # The `asr-models` release tag is mutable, so the sha256 below is the pin.
+# The GPU stt/Dockerfile also runs this script; its dir name still says v2 (TEE-1587).
 set -euo pipefail
 
 readonly BUNDLE_URL="https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming.tar.bz2"

@@ -14,7 +14,9 @@ All notable changes to Rehearsal are documented here. The format follows
   LibriSpeech test-clean (2620 utterances) / test-other (2939): v2 1.94% / 3.50% to
   unified 1.84% / 3.36%. Real-time factor is the same within noise (v2 0.067, unified 0.063 on a
   300-utterance test-clean sample). The 5-clip repo fixture is 1.39% to
-  2.78% (one word, under the 15% ceiling). The GPU image is unchanged.
+  2.78% (one word, under the 15% ceiling). The GPU NeMo model is unchanged, but the GPU
+  image runs the same fetch script, so its sherpa bundle becomes the unified one under
+  the old v2-named dir until the GPU image is updated (TEE-1587).
 - `stt` (CPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`).
 
 ### Fixed
