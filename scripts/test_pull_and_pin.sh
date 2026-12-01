@@ -176,5 +176,31 @@ else
   printf -- '--- env3 ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV3")" "$(cat "$WORK/pin.out")"
 fi
 
+# ---- Scenario 4: a PASSING gate that prints to stdout must not leak into the pinned tag --
+# resolve_tag's stdout is captured with $(...); the gate's PASS line must not reach it.
+BIN4="$WORK/bin4"; build_path "$BIN4"
+make_shim "$BIN4" docker "$(docker_stub_body)"
+make_shim "$BIN4" curl "$(curl_stub_body)"
+cat > "$WORK/verify-stub.sh" <<'VS'
+#!/usr/bin/env bash
+echo "PASS: $1 template sane + no reasoning-artifact leak (think=false)"
+exit 0
+VS
+chmod +x "$WORK/verify-stub.sh"
+ENV4="$WORK/env4"; : > "$ENV4"
+if run_pin "$BIN4" "$ENV4" \
+      INSTALL_MODELS="fast,better" \
+      PULL_FAIL_TAGS="" \
+      LIST_TAGS="evalengine/unbound-e2b:latest defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest" \
+      CREATE_LOG="$WORK/create4.log" \
+   && grep -q '^OLLAMA_MODEL_FAST=evalengine/unbound-e2b:latest$' "$ENV4" \
+   && grep -q '^OLLAMA_MODEL_BETTER=defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest$' "$ENV4" \
+   && ! grep -q 'PASS' "$ENV4"; then
+  ok "Scenario 4: gate PASS line on stdout does not pollute the pinned tag"
+else
+  bad "Scenario 4: gate stdout leaked into the pinned tag"
+  printf -- '--- env4 ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV4")" "$(cat "$WORK/pin.out")"
+fi
+
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

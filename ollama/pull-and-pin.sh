@@ -150,7 +150,8 @@ verify_or_skip() {
     return 0
   fi
   echo "verify: gating ${tag} via $(basename "${VERIFY_BUILD_SCRIPT}")..." >&2
-  if "${VERIFY_BUILD_SCRIPT}" "${tag}" "${stock}"; then
+  # >&2: resolve_tag's stdout is captured as the tag, so the gate's PASS line must not reach it.
+  if "${VERIFY_BUILD_SCRIPT}" "${tag}" "${stock}" >&2; then
     return 0
   fi
   echo "verify: ${tag} FAILED the behavioral gate — advancing to the next (stock) rung" >&2
