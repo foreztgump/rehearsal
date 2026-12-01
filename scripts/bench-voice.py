@@ -9,7 +9,7 @@ Measures, for one LLM tier and one STT runtime:
              loud agent audio frame, plus the agent's own per-stage metric lines
              (agent/metrics.py: eou, stt, llm_ttft, tts_ttfb, e2e) read from its logs.
   * stt      WER on tests/fixtures/asr over the live STT websocket (normalisation and
-             fixtures from scripts/stt-wer.py), and flush-to-final latency.
+             fixtures from scripts/stt-wer.py), and end-of-speech-to-final latency.
   * llm      TTFT over a multi-turn chat with the agent's real system prompt and options.
   * tts      first-audio latency of the agent's Kokoro request for reply-sized sentences.
   * vram     resident VRAM per container (nvidia-smi) and Ollama's own size_vram.
@@ -50,6 +50,8 @@ SCHEMA = 1
 TARGET_V2V_P50_MS = 1000  # README: voice-to-voice P50 < 1.0s
 STT_RATE = 16000
 FRAME_MS = 10
+STT_TAIL_S = 6.0  # max silence streamed after a clip while waiting for finals
+STT_QUIET_S = 1.2  # stop once the last final is this old
 LOUD_RMS = 200.0  # int16 RMS above which an agent audio frame counts as speech
 LEAK_MARKERS = (  # ollama/verify-build.sh markers plus the usual template leaks
     "<think>", "</think>", "<|channel|>", "<|analysis|>", "<|message|>", "<|start|>",
@@ -121,7 +123,7 @@ def compare(base: dict, new: dict) -> tuple[list[dict], bool]:
         ("v2v P50 ms", "results.loop.v2v_ms.p50", "lat"),
         ("v2v P95 ms", "results.loop.v2v_ms.p95", "lat"),
         ("agent e2e P50 ms", "results.loop.agent_stages.e2e_ms.p50", "lat"),
-        ("STT flush-to-final P50 ms", "results.stt.flush_ms.p50", "lat"),
+        ("STT end-of-speech-to-final P50 ms", "results.stt.final_ms.p50", "lat"),
         ("LLM TTFT P50 ms", "results.llm.ttft_ms.p50", "lat"),
         ("TTS first audio P50 ms", "results.tts.first_audio_ms.p50", "lat"),
         ("STT WER", "results.stt.wer", "wer"),
@@ -260,18 +262,16 @@ def load_stt_wer():
 
 
 async def stt_one(ws_url: str, pcm: bytes) -> dict[str, Any]:
-    """Stream one clip in real time, pad with VAD-style silence, flush like the agent plugin.
+    """Stream one clip in real time, then silence, as the agent does; collect the server's finals.
 
-    The server also finalizes on its own after STT_ENDPOINT_SILENCE_MS of silence, so one clip
-    can yield several finals; the transcript is all non-empty finals joined, in order.
+    The agent never sends a flush (agent/nemo_stt.py): the server finalizes on its own after
+    STT_ENDPOINT_SILENCE_MS of silence, and one clip can yield several finals, which the agent
+    concatenates. The transcript is every non-empty final, in order.
     """
     import websockets
 
     step = STT_RATE * 100 // 1000 * 2  # 100 ms of int16
-    pad = bytes(int(STT_RATE * 0.55) * 2)
-    finals: list[tuple[float, str, int]] = []
-    flush_final = asyncio.Event()  # set by the first final after the flush; later ones are ignored
-    flushed_at = 0.0
+    finals: list[tuple[float, str]] = []
     async with websockets.connect(ws_url, max_size=None) as ws:
         await ws.send(json.dumps({"type": "config", "language": "en"}))
         while json.loads(await asyncio.wait_for(ws.recv(), 60)).get("type") != "ready":
@@ -282,30 +282,27 @@ async def stt_one(ws_url: str, pcm: bytes) -> dict[str, Any]:
                 msg = json.loads(raw)
                 if msg.get("type") == "error":
                     raise RuntimeError(msg.get("message"))
-                if msg.get("type") == "final":
-                    finals.append((time.monotonic(), msg.get("text", ""), msg.get("dur_ms", 0)))
-                    if flushed_at:
-                        flush_final.set()
-                        return
+                if msg.get("type") == "final" and msg.get("text", "").strip():
+                    finals.append((time.monotonic(), msg["text"]))
 
         rx = asyncio.create_task(receive())
         start, sent = time.monotonic(), 0
         speech_end = start
-        for part, is_speech in ((pcm, True), (pad, False)):
-            for off in range(0, len(part), step):
-                await ws.send(part[off:off + step])
-                sent += 1
-                await asyncio.sleep(max(0.0, start + sent * 0.1 - time.monotonic()))
-            if is_speech:
-                speech_end = time.monotonic()
-        flushed_at = time.monotonic()
-        await ws.send(json.dumps({"type": "flush"}))
-        await asyncio.wait_for(flush_final.wait(), 60)
+        silence = bytes(step)
+        for off in range(0, len(pcm), step):
+            await ws.send(pcm[off:off + step])
+            sent += 1
+            await asyncio.sleep(max(0.0, start + sent * 0.1 - time.monotonic()))
+        speech_end = time.monotonic()
+        while time.monotonic() - speech_end < STT_TAIL_S and not (
+                finals and time.monotonic() - finals[-1][0] > STT_QUIET_S):
+            await ws.send(silence)
+            sent += 1
+            await asyncio.sleep(max(0.0, start + sent * 0.1 - time.monotonic()))
         rx.cancel()
-    spoken = [f for f in finals if f[1].strip()]
-    return {"text": " ".join(f[1] for f in spoken), "finals": len(spoken),
-            "final_ms": (spoken[-1][0] - speech_end) * 1000.0 if spoken else None,
-            "flush_ms": (finals[-1][0] - flushed_at) * 1000.0}
+    return {"text": " ".join(f[1] for f in finals), "finals": len(finals),
+            "final_ms": (finals[-1][0] - speech_end) * 1000.0 if finals else None,
+            "first_final_ms": (finals[0][0] - speech_end) * 1000.0 if finals else None}
 
 
 async def stt_offline(ws_url: str, wav_path: str) -> str:
@@ -327,14 +324,14 @@ async def run_stt(ws_url: str, reps: int) -> dict[str, Any]:
     fixtures = mod.load_fixtures()
     first = mod.read_wav_pcm(os.path.join(mod.FIXTURE_DIR, fixtures[0]["clip"]))
     await stt_one(ws_url, first)  # unmeasured: the first decode pays CUDA/ONNX warm-up
-    refs, hyps, offline, clips, latencies, flush_ms = [], [], [], [], [], []
+    refs, hyps, offline, clips, latencies, first_ms = [], [], [], [], [], []
     for fx in fixtures:
         wav = os.path.join(mod.FIXTURE_DIR, fx["clip"])
         pcm = mod.read_wav_pcm(wav)
         for rep in range(reps):
             r = await stt_one(ws_url, pcm)
             latencies.append(r["final_ms"])
-            flush_ms.append(r["flush_ms"])
+            first_ms.append(r["first_final_ms"])
             if rep == 0:
                 whole = await stt_offline(ws_url, wav)
                 refs.append(mod.normalize(fx["text"]))
@@ -346,12 +343,10 @@ async def run_stt(ws_url: str, reps: int) -> dict[str, Any]:
                               "hypothesis": r["text"]})
     return {"url": ws_url, "wer": round(jiwer.wer(refs, hyps), 4),
             "wer_offline": round(jiwer.wer(refs, offline), 4), "clips": clips,
-            "final_ms": percentiles(latencies), "flush_ms": percentiles(flush_ms),
+            "final_ms": percentiles(latencies), "first_final_ms": percentiles(first_ms),
             "note": "wer = streamed in real time through the websocket the agent uses, finals joined; "
-                    "wer_offline = whole-file POST on the same server. Audio is followed by 0.55 s of "
-                    "silence, then a flush, as the agent's VAD does. flush_ms = flush to its final "
-                    "(the agent's stt metric span); final_ms = end of speech to the last non-empty "
-                    "final, which includes that 0.55 s"}
+                    "wer_offline = whole-file POST on the same server. final_ms = end of speech to the "
+                    "last non-empty final (server-side endpointing, no flush, as the agent runs)"}
 
 
 # --- LLM + TTS probes -----------------------------------------------------------
@@ -681,8 +676,8 @@ def render_md(r: dict) -> str:
                         ("tts_ttfb_ms", "Agent TTS TTFB"), ("e2e_ms", "Agent e2e (excludes EOU delay)")):
             row(name, loop["agent_stages"][k])
     if stt:
-        row("STT flush to final (direct WS)", stt["flush_ms"])
-        row("STT end of speech to final (direct WS, includes 0.55 s VAD silence)", stt["final_ms"])
+        row("STT end of speech to last final (direct WS)", stt["final_ms"])
+        row("STT end of speech to first final (direct WS)", stt["first_final_ms"])
     if llm:
         row("LLM TTFT (direct /v1, agent prompt)", llm["ttft_ms"])
     if tts:
