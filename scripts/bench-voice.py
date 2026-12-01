@@ -192,7 +192,7 @@ def load_env(path: Path) -> dict[str, str]:
 
 
 def http_json(url: str, timeout: float = 10) -> Any:
-    with urllib.request.urlopen(url, timeout=timeout) as r:  # noqa: S310 (local stack URLs)
+    with urllib.request.urlopen(url, timeout=timeout) as r:
         return json.loads(r.read())
 
 
@@ -212,14 +212,14 @@ def capture_env(repo: Path, env: dict[str, str], ollama: str) -> dict[str, Any]:
     tags = {}
     try:
         listing = {m["name"]: m.get("digest") for m in http_json(f"{ollama}/api/tags")["models"]}
-    except Exception:  # noqa: BLE001 - env capture is best effort
+    except Exception:  # best effort
         listing = {}
     for tier in ("fast", "better"):
         tag = env.get(f"OLLAMA_MODEL_{tier.upper()}", "")
         tags[tier] = {"tag": tag, "digest": listing.get(tag)}
     try:
         ollama_version = http_json(f"{ollama}/api/version").get("version")
-    except Exception:  # noqa: BLE001
+    except Exception:
         ollama_version = None
     return {
         "git_sha": sh(["git", "-C", str(repo), "rev-parse", "HEAD"]),
@@ -781,7 +781,7 @@ async def main_async(args) -> int:
     async def section(name: str, coro):
         try:
             res[name] = await coro
-        except Exception as exc:  # noqa: BLE001 - a failed section is recorded, never invented
+        except Exception as exc:  # a failed section is recorded, never invented
             nm[name] = f"{type(exc).__name__}: {exc}"
             print(f"[bench] {name} FAILED: {nm[name]}", file=sys.stderr)
 
@@ -813,7 +813,7 @@ async def main_async(args) -> int:
         snap["peak_used_mb"] = peak[0] or None
         snap["ollama_ps"] = http_json(f"{ollama}/api/ps").get("models", [])
         res["vram"] = snap
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         nm["vram"] = f"{type(exc).__name__}: {exc}"
     replies = [t["reply"] for t in (res.get("llm") or {}).get("turns", [])] + \
               [t["reply"] for t in (res.get("loop") or {}).get("turns", [])]

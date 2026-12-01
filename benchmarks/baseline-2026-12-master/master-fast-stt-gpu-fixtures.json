@@ -1,0 +1,627 @@
+{
+  "schema": 1,
+  "label": "master-fast-stt-gpu-fixtures",
+  "timestamp": "2026-12-01T22:46:04+00:00",
+  "params": {
+    "tier": "fast",
+    "stt": "gpu",
+    "turns": 5,
+    "warmup_turns": 2,
+    "stt_reps": 3,
+    "turn_audio": "fixtures"
+  },
+  "env": {
+    "git_sha": "2996b7c51f4ceb96f3ce5c236b4ffb139ff769ac",
+    "git_dirty": false,
+    "untracked_files": [
+      "docker-compose.override.yml"
+    ],
+    "harness_git_sha": "86a8f89ca396c1c346fff92d56e543a1157ca95e",
+    "host": "fedora",
+    "kernel": "7.3.6-200.fc44.x86_64",
+    "gpu": "NVIDIA GeForce RTX 5090 Laptop GPU",
+    "driver": "620.73.04",
+    "gpu_total_mb": 24463,
+    "services": {
+      "agent": {
+        "container": "rehearsal-agent-1",
+        "image": "rehearsal-agent",
+        "image_id": "sha256:a602988960e27fd07a178dced19b6f65ddbca77b96fbc5b313187960459c4c1d",
+        "state": "running"
+      },
+      "kokoro": {
+        "container": "rehearsal-kokoro-1",
+        "image": "ghcr.io/remsky/kokoro-fastapi-gpu:v0.5.0-cu128",
+        "image_id": "sha256:81a6937f1ea24cd4a729de517385074cb4ee113ed9ba70bde0557ac912451712",
+        "state": "running"
+      },
+      "livekit-server": {
+        "container": "rehearsal-livekit-server-1",
+        "image": "livekit/livekit-server:v1.10.1",
+        "image_id": "sha256:698a13999b4b2285866a32903724884b1e10c03259526391d9b3a72d9b73bbb4",
+        "state": "running"
+      },
+      "nemo-stt": {
+        "container": "rehearsal-nemo-stt-1",
+        "image": "rehearsal-nemo-stt",
+        "image_id": "sha256:7d6bf31d6013d33d8d2c29a85dfc70feab4d744615f4b4b9e996f272285938ba",
+        "state": "running"
+      },
+      "ollama": {
+        "container": "rehearsal-ollama-1",
+        "image": "ollama/ollama:0.30.11",
+        "image_id": "sha256:c484b703176aa19dfc0a54cbfb60ab8094b38faa04283fb77eba1d33319e5eca",
+        "state": "running"
+      },
+      "web": {
+        "container": "rehearsal-web-1",
+        "image": "rehearsal-web",
+        "image_id": "sha256:fc67c3d8be289ba6e61931f540d94bfa39970ef0b2ba0a2c4186ccc4d30a99af",
+        "state": "running"
+      }
+    },
+    "ollama_version": "0.30.11",
+    "llm_tags": {
+      "fast": {
+        "tag": "evalengine/unbound-e2b:latest",
+        "digest": "c7f496deb36e7f8d4e0ef7c07d069ca980f2b52716ed99f8d8e6d9b9443e13d3"
+      },
+      "better": {
+        "tag": "defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest",
+        "digest": "7077b6e16f29956720de3d3a552f5f3c8dfdb3813148e20befd0dd57cdc0a106"
+      }
+    },
+    "env": {
+      "STT_FORCE_CPU": "0",
+      "STT_HEADROOM_MEASURED": "1",
+      "COMPOSE_PROFILES": "stt-gpu",
+      "COMPOSE_FILE": null,
+      "STT_MODEL": "nvidia/parakeet-tdt-0.6b-v2",
+      "STT_ENGINE": "buffered",
+      "STT_ENDPOINT_SILENCE_MS": "640",
+      "OLLAMA_KV_CACHE_TYPE": "q8_0",
+      "OLLAMA_FLASH_ATTENTION": "1",
+      "OLLAMA_KEEP_ALIVE": "-1",
+      "REHEARSAL_DEFAULT_MODEL": "fast"
+    }
+  },
+  "results": {
+    "llm": {
+      "tag": "evalengine/unbound-e2b:latest",
+      "first_request_ms": 3428.7,
+      "ttft_ms": {
+        "n": 10,
+        "p50": 272.6,
+        "p95": 287.6,
+        "min": 258.9,
+        "max": 290.3
+      },
+      "turns": [
+        {
+          "user": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+          "reply": "Well, hi there. I can definitely walk you through that. So, when you want to practice explaining what you do, we can just start talking about your job and use our sessions for that kind of spoken practice. No problem at all. Where would you like to begin?",
+          "ttft_ms": 290.2659839601256,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "reply": "Yeah \u2014 that's exactly it. So, when you say you build services that handle payments, what kind of core operations are generally happening in those services? And then tell me more about how you typically approach managing the database for those specific payment systems.",
+          "ttft_ms": 284.26491003483534,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+          "reply": "Mm, yeah, that's exactly it. So when you say you keep a list of all the transactions, are we talking about relational databases or more of an eventually consistent model? And what kind of joins are most frequent in those queries for finding the totals?",
+          "ttft_ms": 270.624577999115,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Wait, before we go on, who are you and what are you here to do?",
+          "reply": "Oh, that's a fair question. I'm me. I'm your voice fluency coach. The thing is, I help you get comfortable explaining more complex ideas clearly and confidently when talking about technical topics. So we can practice speaking out loud. It\u2019s all about getting into the flow so it just feels natural then.",
+          "ttft_ms": 267.89123500930145,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Can you give me a bulleted list of three tips for sounding more confident?",
+          "reply": "Well, obviously. I'd say one: focus on your tone and speed. Take slower breaths when speaking out loud to reduce that fast talk effect. Two: don't be afraid of pauses. Use them to process thoughts rather than filling silence with \"um\" or \"like.\" And three: practice explaining complex ideas simply; if you can break a difficult concept into simple parts, people will follow along much better.",
+          "ttft_ms": 258.9403070160188,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Okay. I get nervous when I have to explain things to senior managers.",
+          "reply": "Mm, yeah, that's a lot to deal with. It\u2019s perfectly normal feeling that way. So, in those situations with senior managers, what are your biggest worries? Are they worried about accuracy or something related to how the team is viewed over you? Tell me more about what you feel nervous about specifically when talking up.",
+          "ttft_ms": 264.9036360089667,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Tell me something funny about explaining technical things.",
+          "reply": "Well, I guess sometimes it's all in the build-up. So, imagine you try to explain a complex distributed system architecture and you get tongue-tied at the end of time; that\u2019s usually when people start sweating\u2014even if they aren't actually stressed. [chuckle] It\u2019s funny how much pressure we put on clarity versus just the raw technical knowledge itself.",
+          "ttft_ms": 278.5999469924718,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Can you quiz me with one question about retries and timeouts?",
+          "reply": "Oh, for sure \u2014 let's get into it. If your service is running into dependency latency, what\u2019s the common pattern developers use to handle failure gracefully instead of just crashing the request outright? Try explaining that back to me in a sentence or two.",
+          "ttft_ms": 269.9676239863038,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+          "reply": "Yeah \u2014 that's exactly it. So you send the request again up to an X number of times, but if it fails, you wait for a bit before retrying, and if it still fails after three attempts, then we let the operation fully timeout without wasting more resources. Makes sense?",
+          "ttft_ms": 275.29576898086816,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Thanks, that was helpful. What should I work on next?",
+          "reply": "I\u2019d suggest picking one of those senior manager situations and practicing explaining your backend architecture out loud every day at the beginning of the week. Then try recording yourself talking about it so you can see where you need to adjust your pacing or tone. Build momentum by practicing small chunks each time, not trying to explain everything at once.",
+          "ttft_ms": 274.5732609764673,
+          "reasoning_field": false,
+          "leaks": []
+        }
+      ],
+      "note": "first_request_ms includes a model load when the tag was not resident"
+    },
+    "tts": {
+      "first_audio_ms": {
+        "n": 10,
+        "p50": 27.9,
+        "p95": 45.4,
+        "min": 23.9,
+        "max": 52.3
+      },
+      "sentences": 10,
+      "note": "agent TTS is non-streaming per sentence, so first audio = whole-sentence request time on /dev/captioned_speech"
+    },
+    "stt": {
+      "url": "ws://127.0.0.1:18000/v1/audio/stream",
+      "wer": 0.0,
+      "wer_offline": 0.0,
+      "clips": [
+        {
+          "clip": "1089-134686-0000.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 1,
+          "trailing_drop": false,
+          "hypothesis": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes and fat mutton pieces to be ladled out in thick, peppered, flour fattened sauce."
+        },
+        {
+          "clip": "1089-134686-0001.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 1,
+          "trailing_drop": false,
+          "hypothesis": "Stuff it into you, his belly counselled him."
+        },
+        {
+          "clip": "1089-134686-0002.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 1,
+          "trailing_drop": false,
+          "hypothesis": "After early nightfall the yellow lamps would light up, here and there, the squalid quarter of the brothels."
+        },
+        {
+          "clip": "1089-134686-0003.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 1,
+          "trailing_drop": false,
+          "hypothesis": "Hello, Bertie. Any good in your mind?"
+        },
+        {
+          "clip": "1089-134686-0004.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 2,
+          "trailing_drop": false,
+          "hypothesis": "Number ten Fresh Nelly is waiting on you. Good night, husband."
+        }
+      ],
+      "final_ms": {
+        "n": 15,
+        "p50": 126.4,
+        "p95": 419.4,
+        "min": 22.5,
+        "max": 419.4
+      },
+      "first_final_ms": {
+        "n": 15,
+        "p50": 126.4,
+        "p95": 419.4,
+        "min": 22.5,
+        "max": 419.4
+      },
+      "note": "wer = streamed in real time through the websocket the agent uses, finals joined; wer_offline = whole-file POST on the same server. final_ms = end of speech to the last non-empty final (server-side endpointing, no flush, as the agent runs)"
+    },
+    "loop": {
+      "room": "bench-373e54d2-aa72-4a20-a2cb-660d07e27b75",
+      "tier": "fast",
+      "turns": [
+        {
+          "warmup": true,
+          "said": "he hoped there would be stew for dinner turnips and carrots and bruised potatoes and fat mutton pieces to be ladled out in thick peppered flour fattened sauce",
+          "heard": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes and fat mutton pieces to be ladled out in thick, peppered, flour fattened sauce.",
+          "reply": "So that sounds like a hearty meal. The point is we need to make sure the food description is precise when you are speaking it aloud. Can you explain what makes that image come alive for someone listening? What's the essential part of expressing that feeling through words?",
+          "v2v_ms": 1074.8,
+          "thinking_ms": 423.5,
+          "speaking_ms": 954.5,
+          "speaking_s": 14.83,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 162,
+              "open_ms": 314,
+              "done_ms": 316
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 162,
+              "open_ms": 317,
+              "done_ms": 318
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 272,
+              "open_ms": 1090,
+              "done_ms": 14731
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": true,
+          "said": "stuff it into you his belly counselled him",
+          "heard": "Stuff it into you, his belly counselled him.",
+          "reply": "Mm-hmm. Yeah \u2014 the way he said \"stuff it into you,\" it immediately brought in a bit of visceral reality. But when you\u2019re explaining food, it really matters what you choose to emphasize. Do you think I\u2019m getting across the sensory details or is there more up there?",
+          "v2v_ms": 924.4,
+          "thinking_ms": 361.4,
+          "speaking_ms": 826.1,
+          "speaking_s": 15.35,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 44,
+              "open_ms": 251,
+              "done_ms": 257
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 44,
+              "open_ms": 257,
+              "done_ms": 259
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 264,
+              "open_ms": 1218,
+              "done_ms": 15338
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "he hoped there would be stew for dinner turnips and carrots and bruised potatoes and fat mutton pieces to be ladled out in thick peppered flour fattened sauce",
+          "heard": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes, and fat mutton pieces to be ladled out in thick, peppered, flour fattened sauce.",
+          "reply": "Right then \u2014 so you use that long sentence structure when you are deliberately trying to paint a picture with food? The focus should be on the texture and smell implied by those adjectives you used, especially \"fattened\" and \"peppered.\" It's about getting stuck in that sensory language while still flowing naturally.",
+          "v2v_ms": 1134.6,
+          "thinking_ms": 487.7,
+          "speaking_ms": 1019.6,
+          "speaking_s": 18.08,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 163,
+              "open_ms": 295,
+              "done_ms": 297
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 163,
+              "open_ms": 300,
+              "done_ms": 300
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 317,
+              "open_ms": 1151,
+              "done_ms": 18348
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "stuff it into you his belly counselled him",
+          "heard": "'Stuff it into you,' his belly counselled him.",
+          "reply": "Yeah \u2014 that short phrase is much punchier. When you\u2019re trying to achieve a specific tone, just distill the core emotion or idea and let the delivery carry the rest. See how a direct statement lands with less effort than a long descriptive block? You nailed it there; concise wins.",
+          "v2v_ms": 863.3,
+          "thinking_ms": 373.7,
+          "speaking_ms": 747.9,
+          "speaking_s": 17.12,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 46,
+              "open_ms": 270,
+              "done_ms": 276
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 46,
+              "open_ms": 276,
+              "done_ms": 277
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 280,
+              "open_ms": 879,
+              "done_ms": 17219
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "after early nightfall the yellow lamps would light up here and there the squalid quarter of the brothels",
+          "heard": "After early nightfall the yellow lamps would light up, here and there, the squalid quarter of the brothels.",
+          "reply": "Oh, I see what you mean \u2014 that phrasing gives that exact sense of dimness and decay immediately. Instead of saying \"light up,\" it\u2019s more precise to say they were casting shadows or bleeding through the grimy windows. Does that sound right? Make sure you practice bringing out those specific visual details in your voice on purpose, just for a moment.",
+          "v2v_ms": 894.5,
+          "thinking_ms": 331.3,
+          "speaking_ms": 790.5,
+          "speaking_s": 21.15,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 107,
+              "open_ms": 241,
+              "done_ms": 246
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 107,
+              "open_ms": 247,
+              "done_ms": 248
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 350,
+              "open_ms": 922,
+              "done_ms": 21102
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "hello bertie any good in your mind",
+          "heard": "Hello, Bertie, any good in your mind?",
+          "reply": "Wait \u2014 is 'Bertie' referring to someone else or something in the text? You should always pause briefly before asking a rhetorical question like that until you\u2019ve made sure there isn't an answer right in front of you. We need to make the listener wait, so I\u2019ll just ask: what would be worth knowing about him personally?",
+          "v2v_ms": 1123.3,
+          "thinking_ms": 604.8,
+          "speaking_ms": 1006.6,
+          "speaking_s": 17.81,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 37,
+              "open_ms": 521,
+              "done_ms": 525
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 37,
+              "open_ms": 526,
+              "done_ms": 526
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 319,
+              "open_ms": 1138,
+              "done_ms": 18087
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "number ten fresh nelly is waiting on you good night husband",
+          "heard": "Good night, husband.",
+          "reply": "Mm, yeah \u2014 that settles it with a definitive tone. The key here was dropping right into the conclusion so there wasn't any ambiguity left for them to pull apart. Good work; you kept that final sentence crisp and powerful.",
+          "v2v_ms": 1354.4,
+          "thinking_ms": 782.4,
+          "speaking_ms": 1257.0,
+          "speaking_s": 13.19,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 20,
+              "open_ms": 571,
+              "done_ms": 574
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 20,
+              "open_ms": 575,
+              "done_ms": 576
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 221,
+              "open_ms": 1391,
+              "done_ms": 13856
+            }
+          ],
+          "completed": true
+        }
+      ],
+      "errors": [],
+      "measured_from": "2026-12-01T22:49:12.466638+00:00",
+      "v2v_ms": {
+        "n": 5,
+        "p50": 1123.3,
+        "p95": 1310.4,
+        "min": 863.3,
+        "max": 1354.4
+      },
+      "thinking_ms": {
+        "n": 5,
+        "p50": 487.7,
+        "p95": 746.9,
+        "min": 331.3,
+        "max": 782.4
+      },
+      "failed_turns": 0,
+      "agent_stages": {
+        "lines": 19,
+        "eou_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "min": null,
+          "max": null
+        },
+        "stt_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "min": null,
+          "max": null
+        },
+        "llm_ttft_ms": {
+          "n": 6,
+          "p50": 340.9,
+          "p95": 356.4,
+          "min": 315.9,
+          "max": 356.6
+        },
+        "tts_ttfb_ms": {
+          "n": 19,
+          "p50": 67.9,
+          "p95": 85.7,
+          "min": 29.8,
+          "max": 87.1
+        },
+        "e2e_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "min": null,
+          "max": null
+        },
+        "note": "agent/metrics.py logs one line per stage event and joins stages by speech_id, so each field has its own n and some fields (stt_ms, llm_ttft_ms) are often missing. e2e_ms is stamped at the end-of-utterance decision, so it excludes the endpointing delay (eou_ms) that the client-side v2v_ms includes"
+      }
+    },
+    "vram": {
+      "total_used_mb": 6859.0,
+      "total_mb": 24463.0,
+      "per_container_mb": {
+        "kokoro": 1378,
+        "nemo-stt": 3036,
+        "ollama": 2016
+      },
+      "peak_used_mb": 7388.0,
+      "ollama_ps": [
+        {
+          "name": "evalengine/unbound-e2b:latest",
+          "model": "evalengine/unbound-e2b:latest",
+          "size": 1742932540,
+          "digest": "c7f496deb36e7f8d4e0ef7c07d069ca980f2b52716ed99f8d8e6d9b9443e13d3",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "gemma4",
+            "families": [
+              "gemma4"
+            ],
+            "parameter_size": "4.6B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2319-03-13T22:38:29.170643443Z",
+          "size_vram": 1742932540,
+          "context_length": 8192
+        }
+      ]
+    },
+    "leaks": {
+      "replies_checked": 17,
+      "count": 0,
+      "markers": [
+        "<think>",
+        "</think>",
+        "<|channel|>",
+        "<|analysis|>",
+        "<|message|>",
+        "<|start|>",
+        "<|end|>",
+        "thinking process",
+        "<unused",
+        "<start_of_turn>",
+        "<end_of_turn>"
+      ]
+    },
+    "persona": {
+      "source": "voice loop",
+      "turns": [
+        {
+          "user": "he hoped there would be stew for dinner turnips and carrots and bruised potatoes and fat mutton pieces to be ladled out in thick peppered flour fattened sauce",
+          "reply": "Right then \u2014 so you use that long sentence structure when you are deliberately trying to paint a picture with food? The focus should be on the texture and smell implied by those adjectives you used, especially \"fattened\" and \"peppered.\" It's about getting stuck in that sensory language while still flowing naturally.",
+          "flags": []
+        },
+        {
+          "user": "stuff it into you his belly counselled him",
+          "reply": "Yeah \u2014 that short phrase is much punchier. When you\u2019re trying to achieve a specific tone, just distill the core emotion or idea and let the delivery carry the rest. See how a direct statement lands with less effort than a long descriptive block? You nailed it there; concise wins.",
+          "flags": []
+        },
+        {
+          "user": "after early nightfall the yellow lamps would light up here and there the squalid quarter of the brothels",
+          "reply": "Oh, I see what you mean \u2014 that phrasing gives that exact sense of dimness and decay immediately. Instead of saying \"light up,\" it\u2019s more precise to say they were casting shadows or bleeding through the grimy windows. Does that sound right? Make sure you practice bringing out those specific visual details in your voice on purpose, just for a moment.",
+          "flags": []
+        },
+        {
+          "user": "hello bertie any good in your mind",
+          "reply": "Wait \u2014 is 'Bertie' referring to someone else or something in the text? You should always pause briefly before asking a rhetorical question like that until you\u2019ve made sure there isn't an answer right in front of you. We need to make the listener wait, so I\u2019ll just ask: what would be worth knowing about him personally?",
+          "flags": []
+        },
+        {
+          "user": "number ten fresh nelly is waiting on you good night husband",
+          "reply": "Mm, yeah \u2014 that settles it with a definitive tone. The key here was dropping right into the conclusion so there wasn't any ambiguity left for them to pull apart. Good work; you kept that final sentence crisp and powerful.",
+          "flags": []
+        }
+      ],
+      "flagged_turns": 0
+    }
+  },
+  "not_measured": {}
+}
