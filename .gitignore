@@ -36,7 +36,11 @@ security/reports/
 
 # Local AI / planning workspaces
 .agents/
-.claude/
+# Public repo: of .claude/ only the verify skill is tracked; everything else stays local.
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/verify/
 .codex/
 .factory/
 .opencode/
@@ -44,8 +48,6 @@ security/reports/
 .planning/
 .superpowers/
 openspec/
-AGENTS.md
-CLAUDE.md
 CODE_PRINCIPLES.md
 PONYTAIL.md
 opencode.json
@@ -75,3 +77,6 @@ docker-compose.livetest-*.yml
 
 # my-factory-lite runtime state
 briefs/
+
+# Graphify code graph (local, rebuilt by its hook)
+graphify-out/
