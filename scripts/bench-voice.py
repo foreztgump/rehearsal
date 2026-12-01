@@ -121,7 +121,7 @@ def compare(base: dict, new: dict) -> tuple[list[dict], bool]:
         ("v2v P50 ms", "results.loop.v2v_ms.p50", "lat"),
         ("v2v P95 ms", "results.loop.v2v_ms.p95", "lat"),
         ("agent e2e P50 ms", "results.loop.agent_stages.e2e_ms.p50", "lat"),
-        ("STT end-of-speech-to-final P50 ms", "results.stt.final_ms.p50", "lat"),
+        ("STT flush-to-final P50 ms", "results.stt.flush_ms.p50", "lat"),
         ("LLM TTFT P50 ms", "results.llm.ttft_ms.p50", "lat"),
         ("TTS first audio P50 ms", "results.tts.first_audio_ms.p50", "lat"),
         ("STT WER", "results.stt.wer", "wer"),
@@ -270,7 +270,7 @@ async def stt_one(ws_url: str, pcm: bytes) -> dict[str, Any]:
     step = STT_RATE * 100 // 1000 * 2  # 100 ms of int16
     pad = bytes(int(STT_RATE * 0.55) * 2)
     finals: list[tuple[float, str, int]] = []
-    flush_final = asyncio.Event()
+    flush_final = asyncio.Event()  # set by the first final after the flush; later ones are ignored
     flushed_at = 0.0
     async with websockets.connect(ws_url, max_size=None) as ws:
         await ws.send(json.dumps({"type": "config", "language": "en"}))
@@ -286,6 +286,7 @@ async def stt_one(ws_url: str, pcm: bytes) -> dict[str, Any]:
                     finals.append((time.monotonic(), msg.get("text", ""), msg.get("dur_ms", 0)))
                     if flushed_at:
                         flush_final.set()
+                        return
 
         rx = asyncio.create_task(receive())
         start, sent = time.monotonic(), 0
@@ -304,7 +305,7 @@ async def stt_one(ws_url: str, pcm: bytes) -> dict[str, Any]:
     spoken = [f for f in finals if f[1].strip()]
     return {"text": " ".join(f[1] for f in spoken), "finals": len(spoken),
             "final_ms": (spoken[-1][0] - speech_end) * 1000.0 if spoken else None,
-            "server_dur_ms": spoken[-1][2] if spoken else None}
+            "flush_ms": (finals[-1][0] - flushed_at) * 1000.0}
 
 
 async def stt_offline(ws_url: str, wav_path: str) -> str:
@@ -326,14 +327,14 @@ async def run_stt(ws_url: str, reps: int) -> dict[str, Any]:
     fixtures = mod.load_fixtures()
     first = mod.read_wav_pcm(os.path.join(mod.FIXTURE_DIR, fixtures[0]["clip"]))
     await stt_one(ws_url, first)  # unmeasured: the first decode pays CUDA/ONNX warm-up
-    refs, hyps, offline, clips, latencies, server_ms = [], [], [], [], [], []
+    refs, hyps, offline, clips, latencies, flush_ms = [], [], [], [], [], []
     for fx in fixtures:
         wav = os.path.join(mod.FIXTURE_DIR, fx["clip"])
         pcm = mod.read_wav_pcm(wav)
         for rep in range(reps):
             r = await stt_one(ws_url, pcm)
             latencies.append(r["final_ms"])
-            server_ms.append(r["server_dur_ms"])
+            flush_ms.append(r["flush_ms"])
             if rep == 0:
                 whole = await stt_offline(ws_url, wav)
                 refs.append(mod.normalize(fx["text"]))
@@ -345,10 +346,12 @@ async def run_stt(ws_url: str, reps: int) -> dict[str, Any]:
                               "hypothesis": r["text"]})
     return {"url": ws_url, "wer": round(jiwer.wer(refs, hyps), 4),
             "wer_offline": round(jiwer.wer(refs, offline), 4), "clips": clips,
-            "final_ms": percentiles(latencies), "server_dur_ms": percentiles(server_ms),
+            "final_ms": percentiles(latencies), "flush_ms": percentiles(flush_ms),
             "note": "wer = streamed in real time through the websocket the agent uses, finals joined; "
-                    "wer_offline = whole-file POST on the same server. final_ms = end of speech to the "
-                    "last non-empty final, with 0.55 s trailing silence then a flush, as the agent sends"}
+                    "wer_offline = whole-file POST on the same server. Audio is followed by 0.55 s of "
+                    "silence, then a flush, as the agent's VAD does. flush_ms = flush to its final "
+                    "(the agent's stt metric span); final_ms = end of speech to the last non-empty "
+                    "final, which includes that 0.55 s"}
 
 
 # --- LLM + TTS probes -----------------------------------------------------------
@@ -678,8 +681,8 @@ def render_md(r: dict) -> str:
                         ("tts_ttfb_ms", "Agent TTS TTFB"), ("e2e_ms", "Agent e2e (excludes EOU delay)")):
             row(name, loop["agent_stages"][k])
     if stt:
-        row("STT end of speech to final (direct WS)", stt["final_ms"])
-        row("STT server decode dur_ms (direct WS)", stt["server_dur_ms"])
+        row("STT flush to final (direct WS)", stt["flush_ms"])
+        row("STT end of speech to final (direct WS, includes 0.55 s VAD silence)", stt["final_ms"])
     if llm:
         row("LLM TTFT (direct /v1, agent prompt)", llm["ttft_ms"])
     if tts:
