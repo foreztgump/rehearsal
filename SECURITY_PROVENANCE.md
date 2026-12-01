@@ -30,7 +30,7 @@ provenance scrutiny before public access.
 
 | Image | Where used | Upstream | Pin status | Notes |
 | --- | --- | --- | --- | --- |
-| `livekit/livekit-server:v1.10.1` | `docker-compose.yml` | https://hub.docker.com/r/livekit/livekit-server | tag-pinned | Self-hosted LiveKit server. |
+| `livekit/livekit-server:v1.13.11` | `docker-compose.yml` | https://hub.docker.com/r/livekit/livekit-server | tag-pinned | Self-hosted LiveKit server (Apache-2.0). v1.13.11 index digest `sha256:25cd902de7cacbd5f1f779f6a6ac1eae20ba8f56b0935934ce6b0ab80d1e3d20`, recorded 2026-12-01 for audit; compose pins the tag. |
 | `ollama/ollama:0.30.11` | `docker-compose.yml` | https://hub.docker.com/r/ollama/ollama | tag-pinned | Gemma 4 support; local model server. |
 | `ollama/ollama:0.30.11-rocm` | `docker-compose.amd.yml` | https://hub.docker.com/r/ollama/ollama | tag-pinned | AMD ROCm local model server override. |
 | `ghcr.io/remsky/kokoro-fastapi-gpu:v0.5.0-cu128` | `docker-compose.yml` | https://github.com/remsky/Kokoro-FastAPI | tag-pinned | NVIDIA CUDA 12.8 TTS image. |
@@ -39,7 +39,7 @@ provenance scrutiny before public access.
 | `ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:e5b65587…` | `agent/Dockerfile` | https://github.com/astral-sh/uv | digest-pinned | Agent base image (F34: pinned by @sha256 — the bare tag floats uv + the python patch). |
 | `nvcr.io/nvidia/nemo:25.11` | `stt/Dockerfile`, `stt/Dockerfile.cpu` export stage | https://catalog.ngc.nvidia.com/orgs/nvidia/containers/nemo | tag-pinned | NeMo/STT build and GPU runtime base. |
 | `python:3.11-slim` | `stt/Dockerfile.cpu` runtime stage | https://hub.docker.com/_/python | tag-pinned | CPU STT runtime base. |
-| `node:24-bookworm-slim` | `web/Dockerfile` | https://hub.docker.com/_/node | tag-pinned | Next.js build/runtime base. |
+| `node:24.23.0-bookworm-slim` | `web/Dockerfile` | https://hub.docker.com/_/node | tag-pinned | Next.js build/runtime base. |
 | `alpine:3.21` | `docker-compose.windows-amd.yml`, `docker-compose.macos.yml` | https://hub.docker.com/_/alpine | tag-pinned | Windows AMD / macOS no-op stub (Ollama, plus Kokoro on macOS). |
 | `caddy:2.11.4` | `docker-compose.proxy.yml` | https://hub.docker.com/_/caddy | tag-pinned | Optional LAN TLS reverse proxy (terminates the mkcert cert on 443/7443). |
 

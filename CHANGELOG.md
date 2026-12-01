@@ -7,6 +7,16 @@ All notable changes to Rehearsal are documented here. The format follows
 ## [Unreleased]
 
 ### Changed
+- `web`: Next.js 16.2.9 to 16.4.6, React and react-dom 19.2.7 to 19.3.1, `@types/react` 19.3.3,
+  `@types/node` 26.6.11. The `postcss` override is gone: Next 16.4.6 depends on `postcss` 8.5.23,
+  above the 8.5.10 security floor the override forced. The web base image is pinned to
+  `node:24.23.0-bookworm-slim`.
+- CI: Node 22 to 24 (matches the image), `actions/checkout`, `setup-python` and `setup-node` to v7,
+  pr-agent to 0.51.0 (digest-pinned), ruff 0.17.6, basedpyright 1.40.2.
+
+- LiveKit: server image v1.10.1 to v1.13.11, `livekit-client` 2.20.0 to 2.26.0,
+  `@livekit/components-react` 2.9.21 to 2.9.26, `livekit-server-sdk` `^2.15.5` to exact 2.20.1.
+  `livekit.yaml` needs no change: every key it sets is unchanged in the v1.13.11 config sample.
 - `stt` (CPU): the default CPU speech recogniser is now **parakeet-unified-en-0.6b**
   (sherpa-onnx int8 offline bundle, NVIDIA Open Model License) instead of
   parakeet-tdt-0.6b-v2, because it scored no worse on the full LibriSpeech sets. Word error
@@ -20,6 +30,9 @@ All notable changes to Rehearsal are documented here. The format follows
 - `stt` (CPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`).
 
 ### Fixed
+- `web`: the chosen theme survived a reload only by luck. Saving it from an effect keyed on the
+  theme id overwrote the stored choice with the default on mount, which React 19.3 dev Strict
+  Mode turned into a lost theme. The setter now persists it.
 - `stt` (CPU): the CPU image build failed its sha256 check because upstream re-uploaded
   the v2 bundle on the mutable `asr-models` tag. The new bundle is pinned by sha256 and a
   test guards the pin.
