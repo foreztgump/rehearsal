@@ -99,6 +99,7 @@ def test_gate_fails_the_recorded_leaker_reply_cut_off_at_the_cap(
 
 
 @pytest.mark.parametrize("opener", ["Okay, the user is asking for 17 plus 25. That is 42.",
+                                    "Okay, let's see. 17 plus 25 is 42.",
                                     "Let me think. 17 plus 25 is 42.",
                                     "The user wants a sum. 42"])
 def test_gate_fails_an_untagged_chain_of_thought_opener_even_when_it_stops(

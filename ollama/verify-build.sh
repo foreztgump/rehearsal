@@ -134,7 +134,7 @@ hit = [m for m in markers if m in out.lower()]
 if hit:
     sys.stderr.write("artifact markers present: " + ",".join(hit) + "\n")
     sys.exit(1)
-opener = re.match(r"\s*(okay,? (so )?(the user|let me|i need|i should)|let me (think|analy[sz]e|break|figure)"
+opener = re.match(r"\s*(okay,? (so )?(the user|let me|let.?s|i need|i should)|let me (think|analy[sz]e|break|figure)"
                   r"|the user (is|wants|asks|said)|first,? i (need|should|will)|analy[sz]e the (request|user))",
                   out, re.I)
 if opener:
