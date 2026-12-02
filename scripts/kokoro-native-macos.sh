@@ -27,8 +27,7 @@
 set -euo pipefail
 
 # --- constants ---------------------------------------------------------------
-KOKORO_TAG="v0.5.0"                       # pinned: highest real release tag, matches the
-                                          # Docker baseline image; voice parity verified.
+KOKORO_TAG="v0.10.0"
 KOKORO_REPO="https://github.com/remsky/Kokoro-FastAPI.git"
 KOKORO_DIR="${KOKORO_NATIVE_DIR:-$HOME/.rehearsal/kokoro-fastapi}"
 KOKORO_PORT=8880
@@ -75,6 +74,8 @@ fi
 # --- clone (pinned, idempotent) ---------------------------------------------
 if [ -d "$KOKORO_DIR/.git" ]; then
   log "Reusing existing Kokoro checkout at $KOKORO_DIR"
+  have_tag="$(git -C "$KOKORO_DIR" describe --tags --exact-match 2>/dev/null || echo unknown)"
+  [ "$have_tag" = "$KOKORO_TAG" ] || log "WARN: checkout is at $have_tag, not $KOKORO_TAG — remove $KOKORO_DIR and rerun to upgrade"
 else
   log "Cloning Kokoro-FastAPI $KOKORO_TAG into $KOKORO_DIR ..."
   mkdir -p "$(dirname "$KOKORO_DIR")"

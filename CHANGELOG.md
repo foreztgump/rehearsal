@@ -7,6 +7,16 @@ All notable changes to Rehearsal are documented here. The format follows
 ## [Unreleased]
 
 ### Changed
+- `tts`: Kokoro-FastAPI images v0.5.0 to v0.10.0 (GPU `v0.10.0-cu128`, CPU, ROCm) and the
+  tag the macOS native script clones. The agent's `/dev/captioned_speech` request and the reply it
+  parses (base64 24 kHz mono WAV plus `[{word,start_time,end_time}]`) are unchanged, and all 13
+  voice ids the app uses still exist (72 voices now, 67 before). Per-sentence TTS first audio on
+  the RTX 5090 is the same: P50 29.2 ms (v0.5.0) vs 29.4 ms (v0.10.0), P95 40.1 vs 39.9 ms, 8
+  sentences x 15 reps. On the merged head, two alternating full-loop runs per
+  version give voice-to-voice P50 1075 and 1051 ms (v0.10.0) vs 1027 and 1112 ms (v0.5.0). The GPU image is 5.18 GB to download (was 8.10 GB). The CPU and ROCm
+  images were checked for shape and boot (CPU) or manifest only (ROCm, no AMD host); the macOS
+  native clone is not tested on a Mac. The new websocket and `/v1/realtime` endpoints are not used
+  yet (TEE-1594).
 - Ollama image 0.30.11 to 0.40.19 (`-rocm` too). On the RTX 5090 test host, with the same stack
   otherwise, client voice-to-voice P50 went from 1552 to 1053-1072 ms (Fast) and 1634 to
   1222-1248 ms (Better); direct LLM time to first token P50 from 293 to 20 ms (Fast) and 302 to
@@ -35,6 +45,15 @@ All notable changes to Rehearsal are documented here. The format follows
   image runs the same fetch script, so its sherpa bundle becomes the unified one under
   the old v2-named dir until the GPU image is updated (TEE-1587).
 - `stt` (CPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`).
+- `agent`: `livekit-agents`, `livekit-plugins-openai` and `livekit-plugins-turn-detector` 1.6.4 to 1.9.0
+  (exact pins). The private `session.llm._opts.model` / `extra_body` surface the model swap and the
+  reply cap use is unchanged; the startup guard still checks it. Voice activity detection is now
+  `livekit.agents.inference.VAD` called directly, the same engine `silero.VAD.load()` delegated to on
+  1.6.4 with the same threshold (0.6) and 0.55 s silence, so turn-taking is unchanged;
+  `livekit-plugins-silero` (deprecated, onnxruntime only in 1.9.0) is no longer installed and
+  `livekit-local-inference` is pinned `==0.3.2`. The agent now logs `model.update applied` when the
+  picker swaps the model, and `transcript-debug nemo_final` for every final the speech-to-text
+  server sends.
 
 ### Removed
 - CI: the pr-agent automated code review workflow is retired. Pull requests are reviewed with

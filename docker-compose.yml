@@ -48,7 +48,7 @@ services:
 
   agent:
     # LiveKit agent worker (01-03): uv-installed livekit-agents + plugins with
-    # Silero VAD / MultilingualModel turn-detector weights baked at build time.
+    # MultilingualModel turn-detector weights baked at build time.
     # Constructs the AgentSession against the three local model endpoints, runs
     # the startup warmup, emits the one real metric, and registers as a worker.
     build: ./agent
@@ -294,7 +294,7 @@ services:
     # CUDA 12.8 build — required for Blackwell (RTX 50-series, sm_120). The
     # v0.2.4 image bundles PyTorch for sm_50..sm_90 only and crashes at startup
     # with "no kernel image is available for execution on the device".
-    image: ghcr.io/remsky/kokoro-fastapi-gpu:v0.5.0-cu128
+    image: ghcr.io/remsky/kokoro-fastapi-gpu:v0.10.0-cu128
     # 15a Item 3: the one free, zero-latency VRAM knob. Kokoro-82M weights are ~0.33GB;
     # the footprint is almost all CUDA context + PyTorch allocator reserve on cu128.
     # MEASURED on this stack (STACK.md:183): ~954 MiB warmed WITH expandable_segments

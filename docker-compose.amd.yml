@@ -19,7 +19,7 @@ services:
           devices: !reset []
 
   kokoro:
-    image: ghcr.io/remsky/kokoro-fastapi-rocm:v0.5.0
+    image: ghcr.io/remsky/kokoro-fastapi-rocm:v0.10.0
     devices:
       - /dev/kfd
       - /dev/dri
