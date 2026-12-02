@@ -1,3 +1,18 @@
+# TEE-1586 final gate: merged head (Ollama 0.40.19, livekit-agents 1.9), Kokoro v0.10.0 vs v0.5.0 control
+
+Two alternating pairs, same flags as below, files in `final/`. `--compare` against `baseline-2026-12-master/master-fast-stt-gpu.json`:
+
+| Run | v2v P50 | v2v P95 | agent e2e P50 | direct TTS first audio P50 | direct LLM TTFT P95 | `--compare` vs baseline |
+|---|---|---|---|---|---|---|
+| control v0.5.0 final1 | 1027.3 | 1142.8 | 107.9 | 40.4 | 660.9 | exit 1 (LLM TTFT P95 only) |
+| v0.10.0 final1 | 1075.5 | 1151.2 | 133.4 | 43.0 | 643.2 | exit 1 (LLM TTFT P95 only) |
+| control v0.5.0 final2 | 1111.5 | 1233.7 | 157.2 | 39.2 | 638.1 | exit 1 (LLM TTFT P95 only) |
+| v0.10.0 final2 | 1051.4 | 1131.4 | 115.7 | 36.9 | 639.3 | exit 1 (LLM TTFT P95 only) |
+
+The one failing metric is the 10-sample direct LLM TTFT P95 (about 640 ms vs 307 ms), one cold prompt-cache turn. It is identical with Kokoro v0.5.0 and in master's own Ollama 0.40.19 runs (`benchmarks/TEE-1585/`: 641 and 658 ms), so it is not from this change. Every other row passes, including v2v P50 and P95.
+
+The sections below are the earlier runs on the pre-merge base (Ollama 0.30.11), kept as the longer sample.
+
 # TEE-1586 regression runs: Kokoro-FastAPI v0.10.0 vs the v0.5.0 control
 
 Fast tier, GPU STT, 20 measured turns, 2 warmup, 3 STT reps, cached Kokoro turn audio: the baseline
