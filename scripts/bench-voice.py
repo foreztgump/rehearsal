@@ -224,7 +224,8 @@ def capture_env(repo: Path, env: dict[str, str], ollama: str) -> dict[str, Any]:
         "services": services, "ollama_version": ollama_version, "llm_tags": tags,
         "env": {k: env.get(k) for k in (
             "STT_FORCE_CPU", "STT_HEADROOM_MEASURED", "COMPOSE_PROFILES", "COMPOSE_FILE",
-            "STT_MODEL", "STT_ENGINE", "STT_ENDPOINT_SILENCE_MS", "OLLAMA_KV_CACHE_TYPE",
+            "STT_MODEL", "STT_MODEL_REVISION", "STT_ENGINE", "STT_GPU_ENGINE", "STT_UNIFIED_FINAL",
+            "STT_UNIFIED_DTYPE", "STT_ENDPOINT_SILENCE_MS", "OLLAMA_KV_CACHE_TYPE",
             "OLLAMA_FLASH_ATTENTION", "OLLAMA_KEEP_ALIVE", "REHEARSAL_DEFAULT_MODEL")},
     }
 
