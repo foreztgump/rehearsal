@@ -1,0 +1,20 @@
+  Model
+    architecture        gemma4             
+    parameters          7.5B               
+    context length      131072             
+    embedding length    2560               
+    quantization        Q4_K_M             
+    renderer            gemma4-small       
+    parser              gemma4             
+    template source     renderer_parser    
+
+  Capabilities
+    completion     
+    tools          
+    thinking       
+        levels     false, true    
+        default    true           
+
+  Parameters
+    stop    "<turn|>"    
+

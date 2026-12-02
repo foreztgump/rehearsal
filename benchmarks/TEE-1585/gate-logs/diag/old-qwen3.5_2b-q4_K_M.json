@@ -1,0 +1,17 @@
+{
+ "tag": "qwen3.5:2b-q4_K_M",
+ "v1_none": {
+  "content": "First I'll multiply 10 times each number to get 1980, and next add the remaining products. Let's see... actually simpler: 17 x 25 would be half of that since 26 is a bit too far; let's just do it directly!\n\n41.",
+  "has_close_think": false,
+  "reasoning_chars": 0
+ },
+ "v1_default": {
+  "content": "",
+  "has_close_think": false,
+  "reasoning_chars": 1569
+ },
+ "chat_think_false": {
+  "content": "Let's calculate that! First, I'll multiply the ones digits (which gives us 6), and since we're using borrowing from the tens place on the left end, this will give me a result where the second digit of my answer is actually... let me see if you understand how t",
+  "thinking_chars": 0
+ }
+}

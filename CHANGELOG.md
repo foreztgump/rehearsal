@@ -7,6 +7,14 @@ All notable changes to Rehearsal are documented here. The format follows
 ## [Unreleased]
 
 ### Changed
+- Ollama image 0.30.11 to 0.40.19 (`-rocm` too). On the RTX 5090 test host, with the same stack
+  otherwise, client voice-to-voice P50 went from 1552 to 1053-1072 ms (Fast) and 1634 to
+  1222-1248 ms (Better); direct LLM time to first token P50 from 293 to 20 ms (Fast) and 302 to
+  31 ms (Better). The engine now reuses the prompt cache between turns (inferred from its logs).
+  Ollama container VRAM changed by at most 80 MB (Fast -48, Better +78). The OpenAI-compatible
+  endpoint no longer substitutes temperature 1.0 when the client sends none; it uses the sampler
+  stored in the model file instead. For the Fast and Better GGUFs the engine log shows
+  temperature 1.0, top_p 0.95, top_k 64 on live requests. Evidence: `benchmarks/TEE-1585/`.
 - `web`: Next.js 16.2.9 to 16.4.6, React and react-dom 19.2.7 to 19.3.1, `@types/react` 19.3.3,
   `@types/node` 26.6.11. The `postcss` override is gone: Next 16.4.6 depends on `postcss` 8.5.23,
   above the 8.5.10 security floor the override forced. The web base image is pinned to

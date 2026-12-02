@@ -1,0 +1,28 @@
+ladder: attempting pull of hf.co/mradermacher/Huihui-Qwen3-4B-Instruct-2507-abliterated-GGUF:Q4_K_M
+removing unused layers 
+floor: grafting template via ollama/Modelfile.floor -> rehearsal-floor
+ rehearsal-ollama-1 Copying ollama/Modelfile.floor to rehearsal-ollama-1:/tmp/Modelfile.floor
+ rehearsal-ollama-1 Copied ollama/Modelfile.floor to rehearsal-ollama-1:/tmp/Modelfile.floor
+gathering model components 
+using existing layer sha256:b1324e2f1bd2e0610d591f54f93e38d90b187f69d1f215f4cace349eade678d7 
+using existing layer sha256:eade0a07cac7712787bbce23d12f9306adb4781d873d1df6e16f7840fa37afec 
+using existing layer sha256:0914c7781e001948488d937994217538375b4fd8c1466c5e7a625221abd3ea7a 
+WARN: could not read manifest digest for rehearsal-floor — OLLAMA_MODEL_FLOOR_DIGEST left unset
+ladder: attempting pull of evalengine/unbound-e2b:latest
+removing unused layers 
+verify: gating evalengine/unbound-e2b:latest via verify-build.sh...
+Check A: behavioral role-tracking probe for evalengine/unbound-e2b:latest (multi-turn /v1 recall)...
+Check A: (note) stock-template diff retired — see header; gemma4:e2b ignored.
+Check A: evalengine/unbound-e2b:latest role tracking OK (recalled the earlier-turn fact)
+Check B: thinking-off artifact scan for evalengine/unbound-e2b:latest...
+PASS: evalengine/unbound-e2b:latest template sane + no reasoning-artifact leak (think=false)
+recorded OLLAMA_MODEL_FAST_DIGEST=sha256:c7f496deb36e7f8d4e0ef7c07d069ca980f2b52716ed99f8d8e6d9b9443e13d3 in .env
+ladder: attempting pull of defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest
+removing unused layers 
+verify: gating defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest via verify-build.sh...
+Check A: behavioral role-tracking probe for defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest (multi-turn /v1 recall)...
+Check A: (note) stock-template diff retired — see header; gemma4:e4b ignored.
+Check A: defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest role tracking OK (recalled the earlier-turn fact)
+Check B: thinking-off artifact scan for defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest...
+PASS: defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest template sane + no reasoning-artifact leak (think=false)
+recorded OLLAMA_MODEL_BETTER_DIGEST=sha256:7077b6e16f29956720de3d3a552f5f3c8dfdb3813148e20befd0dd57cdc0a106 in .env
