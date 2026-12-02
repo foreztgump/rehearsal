@@ -20,8 +20,8 @@
 #     `docker compose build web`)
 services:
   proxy:
-    # Caddy is the LAN TLS terminator — keep it current (2.8 -> 2.11.4, 2026-06-03).
-    image: caddy:2.11.4
+    # Caddy is the LAN TLS terminator — keep it current (2.8 -> 2.11.9, 2026-12-02).
+    image: caddy:2.11.9@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
     volumes:
       - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./certs:/certs:ro

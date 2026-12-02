@@ -5,11 +5,11 @@
 # MultilingualModel turn-detector weights into the image at build time with
 # `download-files`, so the container starts fully offline-capable (no weight
 # download at runtime, no network egress — PERF-03 / DEPLOY-02).
-# F34: digest-pin the base (was the moving ghcr.io/astral-sh/uv:python3.12-bookworm-slim
-# tag, which floats uv + the python patch). The tag is kept in the comment for
-# readability; the @sha256 is the reproducible reference. Re-resolve with
-# `docker buildx imagetools inspect ghcr.io/astral-sh/uv:python3.12-bookworm-slim`.
-FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58
+# F34: digest-pin the base (the bare ghcr.io/astral-sh/uv:python3.12-* tag floats uv + the
+# python patch). The exact uv tag stays on the FROM line for readability; the @sha256 is the
+# reproducible reference. Re-resolve with
+# `docker buildx imagetools inspect ghcr.io/astral-sh/uv:0.13.12-python3.12-trixie-slim`.
+FROM ghcr.io/astral-sh/uv:0.13.12-python3.12-trixie-slim@sha256:e887a80d56c5de4f852a9e3af036fb659f5bdf8d630f78bbd946ebcaa56719e0
 
 WORKDIR /app
 

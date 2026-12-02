@@ -11,7 +11,7 @@ provenance scrutiny before public access.
 - Optional malicious-package heuristics run locally with `./scripts/guarddog-check.sh`.
 - npm dependencies are installed from `web/package-lock.json` with registry integrity metadata.
 - Python dependencies are currently resolved from requirement ranges and scanned at runtime.
-- Docker images are tag-pinned; the GPU STT base (`nemo-speech`) is also digest-pinned.
+- Docker images are tag-pinned; the agent base, `caddy`, `alpine`, the GPU STT base (`nemo-speech`) and the CPU STT base (`python`) are also digest-pinned.
 - Model artifacts are fetched from named upstreams; the STT weights are pinned by Hugging Face commit SHA.
 
 ## Known Pinning Gaps
@@ -19,7 +19,7 @@ provenance scrutiny before public access.
 | Area | Current state | Smallest next step |
 | --- | --- | --- |
 | Python packages | Requirement ranges in `agent/`, `stt/`, and `requirements-dev.txt` (`stt/requirements-cpu.txt` pins `sherpa-onnx==1.13.8` exactly). | Generate per-runtime hash lockfiles with `uv pip compile --generate-hashes` if exact Python artifact traceability becomes required. |
-| Docker images | Tags are pinned; digests are not pinned. | Replace tags with `tag@sha256:<digest>` after the public baseline is green. |
+| Docker images | Tags are pinned. The agent base, `caddy`, `alpine` and both STT bases (`nemo-speech`, `python`) also carry `@sha256` index digests; the other images carry a recorded digest in the table below, and the legacy-export `nemo:25.11` stage is tag-only. | Replace the remaining tags with `tag@sha256:<digest>` after the public baseline is green. |
 | Ollama community models | Ladder rung-1s use `:latest`/remote GGUF refs, BUT `pull-and-pin.sh` now records each resolved tier's manifest digest (`OLLAMA_MODEL_*_DIGEST`, sha256 from `/api/tags`) at install and runs `ollama/verify-build.sh` on the community rungs (FAIL → stock rung) — F20. | Replace the community `:latest` refs with immutable `@sha256` references once Ollama exposes a stable one for the source; diff the recorded digest across installs to detect upstream repoints. |
 | Vendored browser assets | Assets are committed under `web/public/vendor/`; upstream/version is known from project research. | Add per-file checksums if those files change again. |
 | Vendored avatar GLBs | 3D faces committed under `web/public/avatars/`; per-file source + non-commercial license recorded in `web/public/avatars/ATTRIBUTION.md`, and TalkingHead compatibility (rig/visemes/blendshapes, no meshopt) is enforced by `scripts/verify-avatars.mjs`. | Add per-file sha256 checksums before a public release, and pin the upstream example-set commit the faces were sourced from. |
@@ -35,13 +35,13 @@ provenance scrutiny before public access.
 | `ghcr.io/remsky/kokoro-fastapi-gpu:v0.10.0-cu128` | `docker-compose.yml` | https://github.com/remsky/Kokoro-FastAPI | tag-pinned | NVIDIA CUDA 12.8 TTS image (Apache-2.0). v0.10.0-cu128 index digest `sha256:9af56c4aecc3ee152da9919f6b7f58db38d363f43a9bdb4fbb4cf07a35824264`, recorded 2026-12-01 for audit; compose pins the tag. |
 | `ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0` | `docker-compose.cpu-tts.yml` | https://github.com/remsky/Kokoro-FastAPI | tag-pinned | CPU TTS override. v0.10.0 index digest `sha256:f54c5960c2b9387f6349080a9944f8bc7e8cdb98a4ef9238cb0b0f9ff9795f44`, recorded 2026-12-01 for audit. |
 | `ghcr.io/remsky/kokoro-fastapi-rocm:v0.10.0` | `docker-compose.amd.yml` | https://github.com/remsky/Kokoro-FastAPI | tag-pinned | AMD ROCm TTS override. v0.10.0 index digest `sha256:53ef42fec42f173aab83d9750a7cad3ec899e8050c61b1e5ff6e670004fa93cc`, recorded 2026-12-01 for audit. |
-| `ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:e5b65587…` | `agent/Dockerfile` | https://github.com/astral-sh/uv | digest-pinned | Agent base image (F34: pinned by @sha256 — the bare tag floats uv + the python patch). |
+| `ghcr.io/astral-sh/uv:0.13.12-python3.12-trixie-slim@sha256:e887a80d…` | `agent/Dockerfile` | https://github.com/astral-sh/uv | digest-pinned | Agent base image (uv 0.13.12, Python 3.12.16, Debian 13; F34: pinned by @sha256, the bare tag floats uv + the python patch). Replaces the bookworm base `@sha256:e5b65587…`. Index digest read 2026-12-02. |
 | `nvcr.io/nvidia/nemo-speech:26.07.00@sha256:b8b1c094f1bbd1a28acec4a742ae8984f420c021293dd68e7cadb21ac2963ef0` | `stt/Dockerfile` | https://catalog.ngc.nvidia.com/orgs/nvidia/containers/nemo-speech | digest-pinned (index digest; amd64 manifest `sha256:8b5b7e616aba612d26ab1d2d2b654aec0336d7e3c5f10d06c0a14a9a6e44cb89`), recorded 2026-12-02 | GPU STT runtime base (NeMo Speech 3.0.0, needed by parakeet-unified). |
 | `nvcr.io/nvidia/nemo:25.11` | `stt/Dockerfile.cpu` export stage | https://catalog.ngc.nvidia.com/orgs/nvidia/containers/nemo | tag-pinned | Legacy Nemotron ONNX export builder only (off by default, `STT_INCLUDE_LEGACY_ONNX=1`). |
-| `python:3.11-slim` | `stt/Dockerfile.cpu` runtime stage | https://hub.docker.com/_/python | tag-pinned | CPU STT runtime base. |
+| `python:3.11.18-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34` | `stt/Dockerfile.cpu` (both stages) | https://hub.docker.com/_/python | digest-pinned (index digest; amd64 manifest `sha256:807598ca5fc229ee3c3df79960185d05138befcd43ebc337d0a0ac3d19612285`), read 2026-12-02 | CPU STT runtime base and the default export-builder stub. |
 | `node:24.23.0-bookworm-slim` | `web/Dockerfile` | https://hub.docker.com/_/node | tag-pinned | Next.js build/runtime base. |
-| `alpine:3.21` | `docker-compose.windows-amd.yml`, `docker-compose.macos.yml` | https://hub.docker.com/_/alpine | tag-pinned | Windows AMD / macOS no-op stub (Ollama, plus Kokoro on macOS). |
-| `caddy:2.11.4` | `docker-compose.proxy.yml` | https://hub.docker.com/_/caddy | tag-pinned | Optional LAN TLS reverse proxy (terminates the mkcert cert on 443/7443). |
+| `alpine:3.24.4@sha256:f59abe65…` | `docker-compose.windows-amd.yml`, `docker-compose.macos.yml` | https://hub.docker.com/_/alpine | digest-pinned | Windows AMD / macOS no-op stub (Ollama, plus Kokoro on macOS). |
+| `caddy:2.11.9@sha256:4851e54a…` | `docker-compose.proxy.yml` | https://hub.docker.com/_/caddy | digest-pinned | Optional LAN TLS reverse proxy (terminates the mkcert cert on 443/7443). |
 
 ## Downloaded Model And Tarball Artifacts
 
