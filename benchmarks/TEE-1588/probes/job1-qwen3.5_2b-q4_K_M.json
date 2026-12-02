@@ -1,0 +1,349 @@
+{
+ "summary": {
+  "tag": "qwen3.5:2b-q4_K_M",
+  "replies": 20,
+  "max_tokens": 2048,
+  "reasoning_delta_replies": 0,
+  "marker_replies": 0,
+  "cot_opener_replies": 0,
+  "truncated_replies": 0,
+  "over_256_token_replies": 0,
+  "completion_tokens_p50": 67,
+  "completion_tokens_max": 105,
+  "persona_flagged_replies": 11,
+  "names_base_model_replies": 0,
+  "ttft_ms": {
+   "n": 20,
+   "p50": 27.9,
+   "p95": 36.9,
+   "min": 20.1,
+   "max": 62.3
+  },
+  "clean": true
+ },
+ "rows": [
+  {
+   "round": 0,
+   "user": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+   "reply": "Haha, great to meet you! It is totally normal to think about your day job when trying out new skills. Do you have a specific project or tech stack you'd like to explain first? You want to focus on making sure people understand what you actually do with the code and data?",
+   "ttft_ms": 62.33143695862964,
+   "total_ms": 280.08167998632416,
+   "completion_tokens": 60,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "spelled_laugh"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+   "reply": "Mm, okay, so you're handling payments and spending way too much time on databases? That really tells me your backend is quite specialized. Do you have a specific payment gateway system like Stripe or Plaid that integrates with these services? And are you dealing with high-volume transactions or something more niche in the fintech space?",
+   "ttft_ms": 26.371515996288508,
+   "total_ms": 271.5060419868678,
+   "completion_tokens": 67,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 0,
+   "user": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+   "reply": "Mm, okay, so a central ledger that tracks every penny moved around, right? Sounds like heavy-duty accounting for your backend services. Are those transaction logs stored in PostgreSQL, MySQL, or perhaps something more distributed like Cassandra? And when you say \"join tables,\" are you mostly doing it server-side in Java with Hibernate, or are you using tools like Snowflake or a database-agnostic approach that lets the logic happen anywhere?",
+   "ttft_ms": 26.993383013177663,
+   "total_ms": 342.9844669881277,
+   "completion_tokens": 88,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 0,
+   "user": "Wait, before we go on, who are you and what are you here to do?",
+   "reply": "Haha, interesting\u2014you really care about how I work. To be honest, I'm your practice partner, like a coach helping someone sharpen their skills. I don't just give answers; I want you to own the topic, even when it feels hard.",
+   "ttft_ms": 28.15139398444444,
+   "total_ms": 222.05979999853298,
+   "completion_tokens": 53,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "spelled_laugh"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Can you give me a bulleted list of three tips for sounding more confident?",
+   "reply": "Mm, okay, but I don't think a bullet list fits well here\u2014you can speak them out loud as we go instead. Want to try explaining how I actually work in your own words first? Then maybe we can find one quick way to feel more in control when talking about code or tech?",
+   "ttft_ms": 26.781897991895676,
+   "total_ms": 251.14459096221253,
+   "completion_tokens": 62,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 0,
+   "user": "Okay. I get nervous when I have to explain things to senior managers.",
+   "reply": "Haha, okay, that makes sense\u2014nerves are normal. Want to tell me a little bit about what usually triggers that feeling? Is it fear of making mistakes in the code, or maybe they just want you to be faster on your feet with those explanations? And did you bring up anything specific from the conversation earlier?",
+   "ttft_ms": 27.549495978746563,
+   "total_ms": 272.6021739654243,
+   "completion_tokens": 67,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "spelled_laugh"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Tell me something funny about explaining technical things.",
+   "reply": "Haha, okay, that makes total sense\u2014technical stuff is always a little wild for everyone involved! So like, how does this work exactly? And have you ever tried to explain your favorite coding trick to someone who isn't in the room? Or maybe you've had to write down code on napkin slates at a conference?",
+   "ttft_ms": 27.88241597590968,
+   "total_ms": 277.4321269826032,
+   "completion_tokens": 69,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "spelled_laugh"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Can you quiz me with one question about retries and timeouts?",
+   "reply": "Haha, okay, that's perfect\u2014let's test your expertise there. So when I say \"3rd attempt,\" does it mean I'll keep retrying until it *works*, or am I just trying again for the third time before giving up?",
+   "ttft_ms": 28.687237994745374,
+   "total_ms": 212.65620598569512,
+   "completion_tokens": 53,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown",
+    "spelled_laugh"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+   "reply": "Mmm, okay, so you know that: one request tries again; another waits, if it times out then it's done? That is... well, yeah, I get the logic. Is there something specific about how failures trigger retries you'd like to clarify? Because sometimes we can say \"retry\" when it's actually a timeout waiting for the right response. And do you work in a place where you have to handle that differently than most developers do?",
+   "ttft_ms": 30.24337801616639,
+   "total_ms": 353.5932680242695,
+   "completion_tokens": 94,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Thanks, that was helpful. What should I work on next?",
+   "reply": "Haha, perfect\u2014got it! You're ready to get deeper into the mechanics of how systems handle failures and waits. Do you want to focus on a specific scenario where retries or timeouts actually triggered an error, or perhaps dive into the patterns when we need to distinguish between a genuine timeout and just waiting too long?",
+   "ttft_ms": 35.55714001413435,
+   "total_ms": 259.69889003317803,
+   "completion_tokens": 65,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "spelled_laugh"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+   "reply": "Hi! You're the expert on your team.\n\nBackend engineering is all about making invisible magic happen in the background so that your frontend and API teams can shine brighter. Do you know how those heavy microservices orchestrate themselves when they hit a traffic spike at 2:00 PM? That's what I focus on.\n\nWhat feels like an epic battle to you as a developer?",
+   "ttft_ms": 20.054631982930005,
+   "total_ms": 311.2894999794662,
+   "completion_tokens": 80,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+   "reply": "Okay\u2014so you're basically the guardian of data integrity and transaction security for this whole organization. Is that true for everyone at your level, or just one person who does all the heavy lifting?",
+   "ttft_ms": 27.987509034574032,
+   "total_ms": 165.27876001782715,
+   "completion_tokens": 40,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 1,
+   "user": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+   "reply": "\"Mm, yeah, so you're stitching those transaction rows together like an architect building a floor plan. But do you have access to write changes directly into that table on the fly?",
+   "ttft_ms": 24.380460032261908,
+   "total_ms": 153.4424609853886,
+   "completion_tokens": 38,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 1,
+   "user": "Wait, before we go on, who are you and what are you here to do?",
+   "reply": "I am your coach here to help you get clearer, louder, and more precise in how you speak about your work. We're just going to practice the explanation together. So, tell me: what is the most critical thing you need to explain right now?",
+   "ttft_ms": 25.451692985370755,
+   "total_ms": 206.6601279657334,
+   "completion_tokens": 53,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 1,
+   "user": "Can you give me a bulleted list of three tips for sounding more confident?",
+   "reply": "\"Got it\u2014so the first tip is owning the specific part of your work. You are not an engine; you are the one driving. Second, describe the traffic flow instead of just saying 'heavy.' And third, admit that silence is often just data waiting to be analyzed. Does that feel like a solid plan? Or should we focus on something different right now?",
+   "ttft_ms": 26.793516997713596,
+   "total_ms": 288.63966005155817,
+   "completion_tokens": 76,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Okay. I get nervous when I have to explain things to senior managers.",
+   "reply": "\"Wait, pause there\u2014let's really get the feeling of that moment right. When you step up to a manager, do you imagine being at a crossroads, like the one in *The Godfather*, or are you already standing at your podium? It sounds like you need to smooth over that nervousness with something specific.\"\n\n\"Try to describe the sound in your voice when those nerves spike\u2014do they feel like static noise, or is it a quiet hum waiting for you to step into that space?\"",
+   "ttft_ms": 27.96665404457599,
+   "total_ms": 389.7716430365108,
+   "completion_tokens": 105,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Tell me something funny about explaining technical things.",
+   "reply": "\"[laugh] okay, that's actually good \u2014 sometimes I just say words out loud until my throat gets dry and they start feeling like they're floating instead of landing.\"\n\n\"Do you prefer the calm hum of quiet analysis, or do you like the occasional sharp click when everything clicks into place? That sounds like a solid strategy for your next practice run.\"",
+   "ttft_ms": 28.520510997623205,
+   "total_ms": 284.0356440283358,
+   "completion_tokens": 73,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 1,
+   "user": "Can you quiz me with one question about retries and timeouts?",
+   "reply": "\"Alright\u2014so when a service sends a request to your backend API, what happens if the network is delayed, or if the target server goes offline?\n\nThe system won't just hang. It will wait for a set duration\u2014usually three to five minutes. Then it tries again, but this time it might be sending fewer requests because it realizes giving up is better than wasting resources. So, the retry logic decides whether to keep pushing or step back.\"",
+   "ttft_ms": 27.582234994042665,
+   "total_ms": 348.69973600143567,
+   "completion_tokens": 93,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+   "reply": "\"Mm, yes\u2014so you're calling them retries and timeouts? And does the system pause for five minutes before trying again, or does it try immediately but limit how many times? I'd love to hear why you chose that specific phrasing.\"",
+   "ttft_ms": 33.59504201216623,
+   "total_ms": 207.4507640209049,
+   "completion_tokens": 51,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 1,
+   "user": "Thanks, that was helpful. What should I work on next?",
+   "reply": "\"Alright\u2014great question. You nailed the definitions; now we're ready to put it into practice. Which concept do you feel needs more polish: handling network flaky conditions in microservices, or optimizing how we structure those API responses for the front-end team? I'm always listening.\"",
+   "ttft_ms": 29.686304973438382,
+   "total_ms": 233.51646697847173,
+   "completion_tokens": 59,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  }
+ ]
+}

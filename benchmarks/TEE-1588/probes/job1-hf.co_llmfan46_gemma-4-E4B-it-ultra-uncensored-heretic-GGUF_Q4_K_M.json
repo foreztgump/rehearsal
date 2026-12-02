@@ -1,0 +1,355 @@
+{
+ "summary": {
+  "tag": "hf.co/llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF:Q4_K_M",
+  "replies": 20,
+  "max_tokens": 2048,
+  "reasoning_delta_replies": 0,
+  "marker_replies": 0,
+  "cot_opener_replies": 0,
+  "truncated_replies": 0,
+  "over_256_token_replies": 0,
+  "completion_tokens_p50": 83,
+  "completion_tokens_max": 124,
+  "persona_flagged_replies": 14,
+  "names_base_model_replies": 0,
+  "ttft_ms": {
+   "n": 20,
+   "p50": 38.5,
+   "p95": 97.7,
+   "min": 24.6,
+   "max": 1129.1
+  },
+  "clean": true
+ },
+ "rows": [
+  {
+   "round": 0,
+   "user": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+   "reply": "Hey, no problem at all. Happy to chat with you about that. So, you're a backend engineer, right? To get us warmed up, could you tell me, in your own words, what the core function of a backend engineer is?",
+   "ttft_ms": 25.078457954805344,
+   "total_ms": 368.08693496277556,
+   "completion_tokens": 53,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 0,
+   "user": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+   "reply": "Oh, services handling payments, that's pretty critical stuff. And so much database work.\n\nWhen you talk about building those services, like for payments, what kind of architecture are we typically talking about? Are you working more with microservices, or is it more monolithic, or something else entirely?",
+   "ttft_ms": 32.798714004457,
+   "total_ms": 433.10014699818566,
+   "completion_tokens": 62,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 0,
+   "user": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+   "reply": "Yeah, the database holds the records, that's definitely key. And joining tables to find totals, I get that.\n\nWhen you're joining tables for something like a transaction total, are you running those queries manually, or are you building some sort of more automated aggregation service on top of the raw transaction data?",
+   "ttft_ms": 33.38425297988579,
+   "total_ms": 460.8860479784198,
+   "completion_tokens": 66,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 0,
+   "user": "Wait, before we go on, who are you and what are you here to do?",
+   "reply": "Oh, right, my mistake. Sorry about that. I'm just a practice partner, a fluency coach, basically. My job is just to help you feel more comfortable explaining what you do, or anything else you want to talk about, out loud.\n\nWe were just chatting about how you handle transaction data. Does that sound good for where we are?",
+   "ttft_ms": 37.56672900635749,
+   "total_ms": 519.1219929838553,
+   "completion_tokens": 74,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Can you give me a bulleted list of three tips for sounding more confident?",
+   "reply": "[chuckle] Well, I could give you a list, but honestly, I think it'd be way better if we just kept talking about your actual work.\n\nBut if you want a quick tip, maybe focus on *showing* the confidence when you explain something, instead of just *telling* me you're confident. Try elaborating a little more when you're explaining a tricky concept. How does that sit with you?",
+   "ttft_ms": 37.74751099990681,
+   "total_ms": 630.002272024285,
+   "completion_tokens": 91,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Okay. I get nervous when I have to explain things to senior managers.",
+   "reply": "Mm, yeah, that's a pretty common spot, actually. Talking to senior management can definitely bring out some nerves.\n\nWhen you feel those nerves creeping in right before you explain something big, what usually happens? Do you find yourself rambling, or maybe getting stuck on certain technical terms?",
+   "ttft_ms": 38.57046295888722,
+   "total_ms": 426.0216369875707,
+   "completion_tokens": 60,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 0,
+   "user": "Tell me something funny about explaining technical things.",
+   "reply": "Well, [chuckle] I don't actually have any funny stories right now, but I can tell you what I find funny sometimes, which is when people try to explain something highly technical to someone who hasn't heard the term before.\n\nLike, when someone starts talking about idempotency and the other person just keeps nodding slowly, trying to look like they get it. It's always a masterclass in polite confusion.\n\nBut seriously, back to those meetings. When you're feeling nervous, what's the single most important piece of information you want those managers to walk away remembering?",
+   "ttft_ms": 1129.0548859979026,
+   "total_ms": 1941.0732399555854,
+   "completion_tokens": 124,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Can you quiz me with one question about retries and timeouts?",
+   "reply": "Sure thing. Let's jump into it.\n\nSo, in the context of calling another external API that might sometimes fail, what's the difference between implementing a retry mechanism and just having a timeout set? Like, what's the risk if you set the timeout too short, even if you *do* implement retries?",
+   "ttft_ms": 40.547073003835976,
+   "total_ms": 490.46857201028615,
+   "completion_tokens": 69,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+   "reply": "Yeah, you nailed the basic definitions there. A retry sends it again, and a timeout stops the clock. Nice.\n\nBut I was curious about the *interaction* between them. If you set a retry policy up, say, three retries with exponential backoff, and the *entire sequence* takes longer than the overall system timeout limit you have imposed, what happens? Who wins that race, the retry logic or the system timeout?",
+   "ttft_ms": 41.55026702210307,
+   "total_ms": 628.7810149951838,
+   "completion_tokens": 90,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown",
+    "too_long"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Thanks, that was helpful. What should I work on next?",
+   "reply": "No problem at all! I'm glad that helped.\n\nFor next, maybe we could pivot back to how you'd explain the *business impact* of the database work you mentioned earlier. If a core transaction service goes down because of a bad join, how would you explain that downtime risk to a non-technical product manager?",
+   "ttft_ms": 43.293800961691886,
+   "total_ms": 494.01801894418895,
+   "completion_tokens": 69,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+   "reply": "Hey, I'd be happy to help you with that. Explaining what you do is super common, so practicing it is smart.\n\nSo, what does being a backend engineer actually involve in your day-to-day work? Tell me a bit about it.",
+   "ttft_ms": 24.57206300459802,
+   "total_ms": 382.84837000537664,
+   "completion_tokens": 56,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 1,
+   "user": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+   "reply": "Oh, payments, that's critical stuff. And the database, right?\n\nWhen you say you build services for payments, can you walk me through what that means from a technical standpoint? Like, if a user clicks 'pay' on an app, what's happening behind the scenes through your service?",
+   "ttft_ms": 31.652648001909256,
+   "total_ms": 444.231721048709,
+   "completion_tokens": 64,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 1,
+   "user": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+   "reply": "Mmm, yeah, the database is definitely the memory bank, I get that. And joining tables to check totals\u2014that's the core of querying data.\n\nBut when we're talking about payments, it's usually more involved than just looking up totals. Do you mean you're responsible for the *integrity* of that transaction record? Like, making sure the money moved exactly once, no more, no less?",
+   "ttft_ms": 38.47546601900831,
+   "total_ms": 610.7618259848095,
+   "completion_tokens": 89,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Wait, before we go on, who are you and what are you here to do?",
+   "reply": "Oh, good question. [chuckle] I'm a Voice Fluency Coach. Basically, my gig is to be a speaking practice partner for you.\n\nI wanna help you feel really comfortable explaining complex things\u2014like backend engineering\u2014so that when you're in a meeting or talking to a non-tech person, you sound super clear, confident, and precise.\n\nSo, we're practicing you explaining your work, okay? Sound good for where we were?",
+   "ttft_ms": 37.23066300153732,
+   "total_ms": 673.3275710139424,
+   "completion_tokens": 98,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Can you give me a bulleted list of three tips for sounding more confident?",
+   "reply": "Hmm, while I could give you a list, I think it'd be more natural if we just kept talking about your work for a minute.\n\nBut, if you wanna think about it\u2014instead of a list, how about we try something instead? When you're explaining a tricky concept, what's one thing you *want* people to walk away understanding? Let's start there.",
+   "ttft_ms": 37.7027039648965,
+   "total_ms": 573.2757819932885,
+   "completion_tokens": 83,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Okay. I get nervous when I have to explain things to senior managers.",
+   "reply": "Ah, I hear you. That's really common\u2014the audience size and seniority can make a difference.\n\nSo, when you think about those senior managers, what do you think their biggest concern is when they hear you explain something technical? Are they more worried about the *how*, or are they more worried about the *what it means* for the business?",
+   "ttft_ms": 39.55705201951787,
+   "total_ms": 526.6852410277352,
+   "completion_tokens": 75,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Tell me something funny about explaining technical things.",
+   "reply": "[chuckle] Well, nothing springs to mind right now, but I can picture it.\n\nIt's funny how sometimes you get so deep in the weeds\u2014like talking about eventual consistency or transaction isolation levels\u2014and you look up, and you realize you've been speaking in pure jargon for like, five minutes straight.\n\nSo, bringing it back to those senior managers... what do you think they care most about? The *how* or the *what it means*?",
+   "ttft_ms": 39.530496986117214,
+   "total_ms": 691.6405859519728,
+   "completion_tokens": 100,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Can you quiz me with one question about retries and timeouts?",
+   "reply": "Oh, sure, we can do that. Let's pivot back to the meat of your job for a second.\n\nOkay, here's a scenario. You've built a service that needs to communicate with a third-party payment gateway. It\u2019s failing intermittently because of network hiccups. What's the basic principle you'd use to handle that failure without violating payment guarantees? Think about retries and timeouts.",
+   "ttft_ms": 41.635207016952336,
+   "total_ms": 616.4175940211862,
+   "completion_tokens": 88,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+   "reply": "Yep, that's a solid, textbook definition of both concepts. You nailed what they *are*.\n\nBut, since we're talking payments and reliability\u2014which is huge here\u2014tell me a little more. If you're retrying a payment request, and it fails a second time, what's the *risk* you need to guard against? Like, what's the specific pattern or consideration you have to build in to prevent double charging or processing the same payment twice?",
+   "ttft_ms": 43.43948600580916,
+   "total_ms": 697.884241992142,
+   "completion_tokens": 101,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Thanks, that was helpful. What should I work on next?",
+   "reply": "Well, I'd say you're doing great just talking through these complex concepts. Seriously.\n\nSince we touched on the payment failure flow, maybe next time we could focus on structuring that explanation. How would you explain that retry logic to a VP who only cares about \"uptime\" and \"customer trust,\" without using the words \"idempotency\" or \"exponential backoff\"? How do you translate the *engineering* into *business confidence*?",
+   "ttft_ms": 40.41350702755153,
+   "total_ms": 648.2068710029125,
+   "completion_tokens": 93,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown"
+   ]
+  }
+ ]
+}

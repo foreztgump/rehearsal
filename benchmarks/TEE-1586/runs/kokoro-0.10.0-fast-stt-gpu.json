@@ -1,0 +1,1170 @@
+{
+  "schema": 1,
+  "label": "kokoro-0.10.0-fast-stt-gpu",
+  "timestamp": "2026-12-02T00:03:16+00:00",
+  "params": {
+    "tier": "fast",
+    "stt": "gpu",
+    "turns": 20,
+    "warmup_turns": 2,
+    "stt_reps": 3,
+    "turn_audio": "kokoro"
+  },
+  "env": {
+    "git_sha": "00b7898ca32b23f2acc125a32c4233d7f161287a",
+    "git_dirty": false,
+    "untracked_files": [
+      "docker-compose.override.yml"
+    ],
+    "harness_git_sha": "00b7898ca32b23f2acc125a32c4233d7f161287a",
+    "host": "fedora",
+    "kernel": "7.3.6-200.fc44.x86_64",
+    "gpu": "NVIDIA GeForce RTX 5090 Laptop GPU",
+    "driver": "620.73.04",
+    "gpu_total_mb": 24463,
+    "services": {
+      "agent": {
+        "container": "rehearsal-agent-1",
+        "image": "rehearsal-agent",
+        "image_id": "sha256:da2e14339305a9db10236a3e011fca2dcfbe7f48521dc300d31c7b0fc86ff89b",
+        "state": "running"
+      },
+      "kokoro": {
+        "container": "rehearsal-kokoro-1",
+        "image": "ghcr.io/remsky/kokoro-fastapi-gpu:v0.10.0-cu128",
+        "image_id": "sha256:9af56c4aecc3ee152da9919f6b7f58db38d363f43a9bdb4fbb4cf07a35824264",
+        "state": "running"
+      },
+      "livekit-server": {
+        "container": "rehearsal-livekit-server-1",
+        "image": "livekit/livekit-server:v1.13.11",
+        "image_id": "sha256:25cd902de7cacbd5f1f779f6a6ac1eae20ba8f56b0935934ce6b0ab80d1e3d20",
+        "state": "running"
+      },
+      "nemo-stt": {
+        "container": "rehearsal-nemo-stt-1",
+        "image": "rehearsal-nemo-stt",
+        "image_id": "sha256:a740385ca331ddfb2227284e9702054d82b7da2717a2ee20e49f42298e8ae53f",
+        "state": "running"
+      },
+      "nemo-stt-cpu": {
+        "container": "rehearsal-nemo-stt-cpu-1",
+        "image": "rehearsal-nemo-stt-cpu",
+        "image_id": "sha256:f34ba8c18ad2694f4e0cdd08554d3d2e3164220df70c2271bd68f0dce3731094",
+        "state": "running"
+      },
+      "ollama": {
+        "container": "rehearsal-ollama-1",
+        "image": "ollama/ollama:0.30.11",
+        "image_id": "sha256:c484b703176aa19dfc0a54cbfb60ab8094b38faa04283fb77eba1d33319e5eca",
+        "state": "running"
+      },
+      "web": {
+        "container": "rehearsal-web-1",
+        "image": "rehearsal-web",
+        "image_id": "sha256:c4aa981403f9fcfb003b4946bbd8ee0804c438e3e7e4d1918fac78d3a825684e",
+        "state": "running"
+      }
+    },
+    "ollama_version": "0.30.11",
+    "llm_tags": {
+      "fast": {
+        "tag": "evalengine/unbound-e2b:latest",
+        "digest": "c7f496deb36e7f8d4e0ef7c07d069ca980f2b52716ed99f8d8e6d9b9443e13d3"
+      },
+      "better": {
+        "tag": "defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest",
+        "digest": "7077b6e16f29956720de3d3a552f5f3c8dfdb3813148e20befd0dd57cdc0a106"
+      }
+    },
+    "env": {
+      "STT_FORCE_CPU": "0",
+      "STT_HEADROOM_MEASURED": "1",
+      "COMPOSE_PROFILES": "stt-gpu",
+      "COMPOSE_FILE": null,
+      "STT_MODEL": "nvidia/parakeet-tdt-0.6b-v2",
+      "STT_ENGINE": "buffered",
+      "STT_ENDPOINT_SILENCE_MS": "640",
+      "OLLAMA_KV_CACHE_TYPE": "q8_0",
+      "OLLAMA_FLASH_ATTENTION": "1",
+      "OLLAMA_KEEP_ALIVE": "-1",
+      "REHEARSAL_DEFAULT_MODEL": "fast"
+    }
+  },
+  "results": {
+    "llm": {
+      "tag": "evalengine/unbound-e2b:latest",
+      "first_request_ms": 6087.9,
+      "ttft_ms": {
+        "n": 10,
+        "p50": 296.5,
+        "p95": 1344.9,
+        "min": 255.3,
+        "max": 2178.6
+      },
+      "turns": [
+        {
+          "user": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+          "reply": "Well, that sounds like fun. So tell me about the projects you've worked on or some of your responsibilities. What kind of stuff are you usually managing?",
+          "ttft_ms": 294.8366570053622,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "reply": "That sounds right with payment systems, they need to be secure and fast. So when we mention 'the database' what exactly do you mean by that? Are you referring to SQL or something more advanced like NoSQL? Tell me about how you manage it.",
+          "ttft_ms": 312.94629600597546,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+          "reply": "Yeah - that's exactly it, nice. You\u2019re focusing on transactional data which is crucial for payment systems. When managing joins like that, how do you approach optimizing query time? Use index recommendations or something else?",
+          "ttft_ms": 298.13137103337795,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Wait, before we go on, who are you and what are you here to do?",
+          "reply": "Hmm, I'm Unbound. I'm an AI voice fluency coach built to help people practice explaining ideas clearly and confidently. So the goal is to improve your spoken communication skills across various topics like business or technical stuff. Does that make sense?",
+          "ttft_ms": 291.2459219805896,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Can you give me a bulleted list of three tips for sounding more confident?",
+          "reply": "Oh, for sure \u2014 let's get into it. First, practice and record yourself. Read out ideas about your work or something just on your mind until the delivery sounds right. Second, consciously focus on pacing and pausing properly to emphasize key points. And finally, take note of what other people are doing; that helps you model your own delivery instead of rambling.",
+          "ttft_ms": 256.2507499824278,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Okay. I get nervous when I have to explain things to senior managers.",
+          "reply": "Mm, yeah, I hear you. So for those situations senior managers often want the high level summary first before diving into the technical details. When explaining complex backend architecture or performance bottlenecks you should use a layered approach\u2014start with the impact rather than getting lost in the weeds right away. Try to stick to metrics and outcomes when they are asking about progress so it sounds business focused instead of engineering deep-dive heavy.",
+          "ttft_ms": 255.31432998832315,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Tell me something funny about explaining technical things.",
+          "reply": "[chuckle] Okay, I've explained a lot\u2014sometimes people get too deep in the weeds telling you exactly where all their tables are, when they really just need to understand what the numbers on those tables mean for the bottom line. It\u2019s like trying to explain an entire physics lecture using only two words.",
+          "ttft_ms": 2178.574383025989,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Can you quiz me with one question about retries and timeouts?",
+          "reply": "Sure. When architecting our payment services, how do you decide on a timeout value\u2014like three seconds or fifteen\u2014and what methodology guides that decision-making process for the actual API calls?",
+          "ttft_ms": 320.5679199891165,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+          "reply": "Yeah \u2014 that's exactly it, nice. So you\u2019re talking about two separate mechanisms working in tandem. And what triggers the decision to retry one versus giving up completely on a single transaction attempt?",
+          "ttft_ms": 290.7668849802576,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Thanks, that was helpful. What should I work on next?",
+          "reply": "Well, since we touched on managers before, maybe practice presenting your daily progress metrics out loud in an elevator pitch style. That way you're constantly honing clarity under pressure. Next time tell me about a tough technical discussion you had recently and walk me through how you managed the communication flow while staying precise.",
+          "ttft_ms": 325.8872990263626,
+          "reasoning_field": false,
+          "leaks": []
+        }
+      ],
+      "note": "first_request_ms includes a model load when the tag was not resident"
+    },
+    "tts": {
+      "first_audio_ms": {
+        "n": 10,
+        "p50": 40.3,
+        "p95": 122.3,
+        "min": 34.7,
+        "max": 176.8
+      },
+      "sentences": 10,
+      "note": "agent TTS is non-streaming per sentence, so first audio = whole-sentence request time on /dev/captioned_speech"
+    },
+    "stt": {
+      "url": "ws://127.0.0.1:18000/v1/audio/stream",
+      "wer": 0.0,
+      "wer_offline": 0.0,
+      "clips": [
+        {
+          "clip": "1089-134686-0000.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 1,
+          "trailing_drop": false,
+          "hypothesis": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes and fat mutton pieces to be ladled out in thick, peppered, flour fattened sauce."
+        },
+        {
+          "clip": "1089-134686-0001.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 1,
+          "trailing_drop": false,
+          "hypothesis": "Stuff it into you, his belly counselled him."
+        },
+        {
+          "clip": "1089-134686-0002.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 1,
+          "trailing_drop": false,
+          "hypothesis": "After early nightfall the yellow lamps would light up, here and there, the squalid quarter of the brothels."
+        },
+        {
+          "clip": "1089-134686-0003.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 1,
+          "trailing_drop": false,
+          "hypothesis": "Hello, Bertie. Any good in your mind?"
+        },
+        {
+          "clip": "1089-134686-0004.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 2,
+          "trailing_drop": false,
+          "hypothesis": "Number ten Fresh Nelly is waiting on you. Good night, husband."
+        }
+      ],
+      "final_ms": {
+        "n": 15,
+        "p50": 126.9,
+        "p95": 420.1,
+        "min": 22.6,
+        "max": 421.4
+      },
+      "first_final_ms": {
+        "n": 15,
+        "p50": 126.9,
+        "p95": 420.1,
+        "min": 22.6,
+        "max": 421.4
+      },
+      "note": "wer = streamed in real time through the websocket the agent uses, finals joined; wer_offline = whole-file POST on the same server. final_ms = end of speech to the last non-empty final (server-side endpointing, no flush, as the agent runs)"
+    },
+    "loop": {
+      "room": "bench-530edd46-429b-4761-a862-9fa098cc5c92",
+      "tier": "fast",
+      "turns": [
+        {
+          "warmup": true,
+          "said": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+          "heard": "Hi there, I want to practice explaining what I do. I work as a back-end engineer.",
+          "reply": "Oh, for sure \u2014 let's get into it. So tell me, how exactly do you explain what you do in a nutshell? What kind of context are you usually presenting this information in?",
+          "v2v_ms": 1306.3,
+          "thinking_ms": 786.5,
+          "speaking_ms": 1203.4,
+          "speaking_s": 10.25,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 81,
+              "open_ms": 736,
+              "done_ms": 742
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 81,
+              "open_ms": 742,
+              "done_ms": 744
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 168,
+              "open_ms": 1338,
+              "done_ms": 10690
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": true,
+          "said": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "heard": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "reply": "And so basically you're responsible for building those payment services which really rely heavily on managing the data accurately and efficiently You know\u2026\n\nWhen people ask what you do\u2014what is your job\u2014how would you explain it to someone who doesn\u2019t have programming or tech background? Take a minute.",
+          "v2v_ms": 1456.7,
+          "thinking_ms": 875.1,
+          "speaking_ms": 1357.5,
+          "speaking_s": 18.13,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 88,
+              "open_ms": 794,
+              "done_ms": 797
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 88,
+              "open_ms": 798,
+              "done_ms": 798
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 301,
+              "open_ms": 1491,
+              "done_ms": 18716
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+          "heard": "Hi there, I want to practice explaining what I do. I work as a back-end engineer.",
+          "reply": "Right. So I'm a back-end engineer. Which means on the backend of systems for building applications and setting up databases and other software infrastructure. It is all about making sure that all of this runs smoothly and stays secure while managing the data flow, especially when we talk payments stuff where accuracy matters so much. Not exactly huh? Did I explain it clearly enough?",
+          "v2v_ms": 1356.7,
+          "thinking_ms": 884.4,
+          "speaking_ms": 1246.9,
+          "speaking_s": 23.66,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 81,
+              "open_ms": 778,
+              "done_ms": 782
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 81,
+              "open_ms": 783,
+              "done_ms": 783
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 385,
+              "open_ms": 1382,
+              "done_ms": 23851
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "heard": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "reply": "Mm, yeah, you hit the core there\u2014building those payment-related services is important \u2014 but so how would you expand on that for someone who might not know what SQL or APIs are? Try to use everyday language so we can make sure people get it.",
+          "v2v_ms": 1606.6,
+          "thinking_ms": 906.4,
+          "speaking_ms": 1494.2,
+          "speaking_s": 14.76,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 88,
+              "open_ms": 823,
+              "done_ms": 825
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 88,
+              "open_ms": 826,
+              "done_ms": 827
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 240,
+              "open_ms": 1627,
+              "done_ms": 15328
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+          "heard": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+          "reply": "Hmm, yeah \u2014 joining them together is key for finding the right totals across everything, that\u2019s really important when you're working with payments data so it looks right in all accounts. But there's more than just keeping a list\u2014do you manage some of the other stuff like access control or error handling too?",
+          "v2v_ms": 1446.2,
+          "thinking_ms": 815.3,
+          "speaking_ms": 1340.4,
+          "speaking_s": 17.63,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 102,
+              "open_ms": 678,
+              "done_ms": 684
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 102,
+              "open_ms": 685,
+              "done_ms": 686
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 309,
+              "open_ms": 1473,
+              "done_ms": 18148
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Wait, before we go on, who are you and what are you here to do?",
+          "heard": "Wait, before we go on, who are you and what are you here to do?",
+          "reply": "Im Gemma four \u2014 so I was developed by Google DeepMind. And my job is to help people practice their speaking skills. Basically, it\u2019s all about coaching you on fluency expression in a practical way so that you can speak clearly confidently and precisely whatever topic we talk about. Nice. That's the one.",
+          "v2v_ms": 1426.4,
+          "thinking_ms": 884.2,
+          "speaking_ms": 1305.4,
+          "speaking_s": 19.1,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 63,
+              "open_ms": 798,
+              "done_ms": 803
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 63,
+              "open_ms": 804,
+              "done_ms": 805
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 303,
+              "open_ms": 1442,
+              "done_ms": 20322
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Can you give me a bulleted list of three tips for sounding more confident?",
+          "heard": "Can you give me a bulleted list of three tips for sounding more confident?",
+          "reply": "Absolutely \u2014 stick to your message keep it clear and concise and practice speaking out loud often when you find yourself nervous take notes on what people do correctly just focus on improving that area rather than perfection. That's the key so don\u2019t worry about being perfect.",
+          "v2v_ms": 1506.6,
+          "thinking_ms": 831.4,
+          "speaking_ms": 1394.0,
+          "speaking_s": 16.58,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 74,
+              "open_ms": 685,
+              "done_ms": 690
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 74,
+              "open_ms": 692,
+              "done_ms": 693
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 276,
+              "open_ms": 1786,
+              "done_ms": 16943
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Okay. I get nervous when I have to explain things to senior managers.",
+          "heard": "Okay, I get nervous when I have to explain things to senior managers.",
+          "reply": "Mm, yeah \u2014 nervousness is totally normal there So for those higher-ups you need to move away from just throwing data and focus back on what it means for the business the outcomes you know? Try framing everything in terms of how your work directly impacts revenue or efficiency instead of talking about technical implementation details. That always grabs attention much better than deep technical specs.",
+          "v2v_ms": 1506.5,
+          "thinking_ms": 861.5,
+          "speaking_ms": 1401.4,
+          "speaking_s": 24.36,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 69,
+              "open_ms": 765,
+              "done_ms": 772
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 69,
+              "open_ms": 772,
+              "done_ms": 772
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 402,
+              "open_ms": 1533,
+              "done_ms": 24775
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Tell me something funny about explaining technical things.",
+          "heard": "Tell me something funny about explaining technical things.",
+          "reply": "Well, one time I was trying to explain a server migration to some business stakeholders \u2014 it turned into an actual argument over whether \"redundant\" meant \"back-up or unnecessary overhead\" and ended up confusing everyone with buzzwords like 'latency' versus 'throughput'. So it became more of a comedy than a serious discussion for sure. [laugh]",
+          "v2v_ms": 1536.2,
+          "thinking_ms": 865.6,
+          "speaking_ms": 1423.8,
+          "speaking_s": 21.36,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 58,
+              "open_ms": 672,
+              "done_ms": 677
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 58,
+              "open_ms": 680,
+              "done_ms": 681
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 345,
+              "open_ms": 1558,
+              "done_ms": 21984
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Can you quiz me with one question about retries and timeouts?",
+          "heard": "Can you quiz me with one question about retries and timeouts?",
+          "reply": "Okay \u2014 I\u2019ll hit you with one on those. Suppose we have an API endpoint that takes 5 seconds to respond; what would be the appropriate setting for a timeout when designing robust back-end services? What would've you chosen, considering network instability or sudden spikes?",
+          "v2v_ms": 1386.8,
+          "thinking_ms": 860.6,
+          "speaking_ms": 1277.6,
+          "speaking_s": 17.4,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 61,
+              "open_ms": 780,
+              "done_ms": 785
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 61,
+              "open_ms": 785,
+              "done_ms": 786
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 272,
+              "open_ms": 1409,
+              "done_ms": 18261
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+          "heard": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+          "reply": "Yeah \u2014 that\u2019s exactly it \u2014 on the first part with retries it's about trying to send the request again if there was a transient error like a network glitch or temporary server overload where you want to try living with failure for better or worse results. And the timeout stops waiting after a set period of time so your application doesn\u2019t hang indefinitely waiting for a response that might never come back, which prevents resource locks from happening unnecessarily. So it's about graceful error handling in both cases.",
+          "v2v_ms": 1656.6,
+          "thinking_ms": 844.8,
+          "speaking_ms": 1550.1,
+          "speaking_s": 30.91,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 105,
+              "open_ms": 766,
+              "done_ms": 771
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 105,
+              "open_ms": 772,
+              "done_ms": 773
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 521,
+              "open_ms": 1686,
+              "done_ms": 31302
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Thanks, that was helpful. What should I work on next?",
+          "heard": "Thanks, that was helpful. What should I work on next?",
+          "reply": "Well \u2014 since you've got the technical stuff down focus next on how to present those findings clearly and confidently when you\u2019re talking to your clients or management think about creating structured communication flows for every project result. And practice summarizing the impact before launching into the details That will save you a lot of time and headaches later on, I promise.",
+          "v2v_ms": 3216.7,
+          "thinking_ms": 850.2,
+          "speaking_ms": 3105.6,
+          "speaking_s": 22.77,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 53,
+              "open_ms": 766,
+              "done_ms": 772
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 53,
+              "open_ms": 773,
+              "done_ms": 774
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 382,
+              "open_ms": 3239,
+              "done_ms": 24391
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+          "heard": "Hi there, I want to practice explaining what I do. I work as a back-end engineer.",
+          "reply": "So in short right now who are you is an AI named Gemma four\u2014developed by Google DeepMind \u2014that\u2019s my identity. And I am here to help people like you get comfortable speaking freely and express their ideas clearly when talking about any topic that comes up with you. Hope that makes sense.",
+          "v2v_ms": 1726.9,
+          "thinking_ms": 848.0,
+          "speaking_ms": 1613.5,
+          "speaking_s": 17.8,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 81,
+              "open_ms": 760,
+              "done_ms": 765
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 81,
+              "open_ms": 766,
+              "done_ms": 767
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 287,
+              "open_ms": 1744,
+              "done_ms": 18703
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "heard": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "reply": "Oh \u2014 so you mentioned building payment-related services and spending significant time managing databases \u2014that's really interesting then. It sounds like your focus is squarely in high-stakes financial accuracy and data integrity which brings up some very specific points about transaction consistency, ACID properties, and making sure those records are immutable for everything important. That\u2019s a great niche because the stakes for errors in money processing are so much higher than just a general application error right?",
+          "v2v_ms": 1416.6,
+          "thinking_ms": 841.3,
+          "speaking_ms": 1315.6,
+          "speaking_s": 32.5,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 88,
+              "open_ms": 595,
+              "done_ms": 600
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 88,
+              "open_ms": 601,
+              "done_ms": 602
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 523,
+              "open_ms": 1447,
+              "done_ms": 33050
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+          "heard": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+          "reply": "Mm, yeah \u2014 joining them together is key for finding the right totals across everything\u2014that\u2019s really important when you're working with payments data so it looks right in all accounts. But there's more than just keeping a list; do you manage some of the other critical areas like access control or error handling too?",
+          "v2v_ms": 1636.6,
+          "thinking_ms": 843.4,
+          "speaking_ms": 1526.9,
+          "speaking_s": 18.18,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 102,
+              "open_ms": 749,
+              "done_ms": 755
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 102,
+              "open_ms": 757,
+              "done_ms": 758
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 317,
+              "open_ms": 1657,
+              "done_ms": 18664
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Wait, before we go on, who are you and what are you here to do?",
+          "heard": "Wait, before we go on, who are you and what are you here to do?",
+          "reply": "Gemma four \u2014 I\u2019m an AI created by Google DeepMind. And my main goal is to help people practice speaking naturally in spoken conversations so they can express their ideas clearly and confidently about any topic at all. That's where the coaching comes in, building on your answers instead of just lecturing you.",
+          "v2v_ms": 1497.0,
+          "thinking_ms": 844.1,
+          "speaking_ms": 1393.8,
+          "speaking_s": 18.74,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 63,
+              "open_ms": 742,
+              "done_ms": 748
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 63,
+              "open_ms": 749,
+              "done_ms": 750
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 309,
+              "open_ms": 1659,
+              "done_ms": 19362
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Can you give me a bulleted list of three tips for sounding more confident?",
+          "heard": "Can you give me a bulleted list of three tips for sounding more confident?",
+          "reply": "Of course \u2014 keep focused with clear communication\u2014don\u2019t let mistakes derail you; embrace them as learning moments and rehearse hard conversations beforehand\u2014and practice speaking aloud often to build muscle memory in your articulating. Those three things will certainly help boost how you come across when it matters most.",
+          "v2v_ms": 1716.4,
+          "thinking_ms": 859.4,
+          "speaking_ms": 1604.3,
+          "speaking_s": 19.54,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 74,
+              "open_ms": 752,
+              "done_ms": 761
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 74,
+              "open_ms": 761,
+              "done_ms": 761
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 322,
+              "open_ms": 1735,
+              "done_ms": 20238
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Okay. I get nervous when I have to explain things to senior managers.",
+          "heard": "Okay, I get nervous when I have to explain things to senior managers.",
+          "reply": "So for those higher-ups you need to move away from just throwing data and focus back on what it means for the business the outcomes you know? Try framing everything in terms of how your work directly impacts revenue or efficiency instead of talking about technical implementation details\u2014that always grabs attention much better than deep technical specs.",
+          "v2v_ms": 1476.3,
+          "thinking_ms": 861.0,
+          "speaking_ms": 1365.0,
+          "speaking_s": 21.77,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 69,
+              "open_ms": 618,
+              "done_ms": 624
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 69,
+              "open_ms": 625,
+              "done_ms": 627
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 354,
+              "open_ms": 1497,
+              "done_ms": 22068
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Tell me something funny about explaining technical things.",
+          "heard": "Tell me something funny about explaining technical things.",
+          "reply": "Well, one time I was trying to explain a server migration to some business stakeholders \u2014 it turned into an actual argument over whether \"redundant\" meant \"back-up or unnecessary overhead\" and ended up confusing everyone with buzzwords like 'latency' versus 'throughput'. So it became more of a comedy than a serious discussion for sure.",
+          "v2v_ms": 1836.2,
+          "thinking_ms": 876.5,
+          "speaking_ms": 1727.8,
+          "speaking_s": 21.36,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 58,
+              "open_ms": 793,
+              "done_ms": 798
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 58,
+              "open_ms": 801,
+              "done_ms": 802
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 337,
+              "open_ms": 1861,
+              "done_ms": 22281
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Can you quiz me with one question about retries and timeouts?",
+          "heard": "Can you quiz me with one question about retries and timeouts?",
+          "reply": "Sure \u2014 suppose we have an API endpoint that takes five seconds to respond\u2014what would be the appropriate setting for a timeout when designing robust back-end services? What would\u2019ve you chosen, considering network instability or sudden spikes? Take your time thinking it through.",
+          "v2v_ms": 1686.6,
+          "thinking_ms": 881.2,
+          "speaking_ms": 1573.4,
+          "speaking_s": 17.13,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 61,
+              "open_ms": 797,
+              "done_ms": 802
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 61,
+              "open_ms": 803,
+              "done_ms": 803
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 278,
+              "open_ms": 1708,
+              "done_ms": 17779
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+          "heard": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+          "reply": "Yeah \u2014 that's exactly it\u2014on the first part with retries it's about trying to send the request again if there was a transient error like a network glitch or temporary server overload where you want to try living with failure for better or worse results. And the timeout stops waiting after a set period of time so your application doesn\u2019t hang indefinitely waiting for a response that might never come back, which prevents resource locks from happening unnecessarily. So it's about graceful error handling in both cases.",
+          "v2v_ms": 1786.4,
+          "thinking_ms": 837.1,
+          "speaking_ms": 1680.6,
+          "speaking_s": 30.73,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 105,
+              "open_ms": 754,
+              "done_ms": 758
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 105,
+              "open_ms": 759,
+              "done_ms": 760
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 519,
+              "open_ms": 1812,
+              "done_ms": 31241
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Thanks, that was helpful. What should I work on next?",
+          "heard": "Thanks, that was helpful. What should I work on next?",
+          "reply": "Since we just covered the technical stuff focus next on how to present those findings clearly and confidently when you\u2019re talking to your clients or management think about creating structured communication flows for every project result build in a way that cuts straight to business impact; practice summarizing the outcome before launching into the methodology. That will save you a lot of time and headaches later on, I promise.",
+          "v2v_ms": 1877.0,
+          "thinking_ms": 875.6,
+          "speaking_ms": 1753.9,
+          "speaking_s": 25.11,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 53,
+              "open_ms": 791,
+              "done_ms": 798
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 53,
+              "open_ms": 799,
+              "done_ms": 801
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 430,
+              "open_ms": 1887,
+              "done_ms": 25845
+            }
+          ],
+          "completed": true
+        }
+      ],
+      "errors": [],
+      "measured_from": "2026-12-02T00:06:39.203502+00:00",
+      "v2v_ms": {
+        "n": 20,
+        "p50": 1571.4,
+        "p95": 1944.0,
+        "min": 1356.7,
+        "max": 3216.7
+      },
+      "thinking_ms": {
+        "n": 20,
+        "p50": 860.0,
+        "p95": 885.5,
+        "min": 815.3,
+        "max": 906.4
+      },
+      "failed_turns": 0,
+      "agent_stages": {
+        "lines": 20,
+        "eou_ms": {
+          "n": 20,
+          "p50": 689.9,
+          "p95": 748.2,
+          "min": 654.8,
+          "max": 750.1
+        },
+        "stt_ms": {
+          "n": 20,
+          "p50": 35.0,
+          "p95": 41.2,
+          "min": 27.0,
+          "max": 45.0
+        },
+        "llm_ttft_ms": {
+          "n": 9,
+          "p50": 481.2,
+          "p95": 1355.7,
+          "min": 305.4,
+          "max": 1927.5
+        },
+        "tts_ttfb_ms": {
+          "n": 20,
+          "p50": 111.5,
+          "p95": 179.1,
+          "min": 62.5,
+          "max": 183.9
+        },
+        "e2e_ms": {
+          "n": 20,
+          "p50": 688.5,
+          "p95": 1088.5,
+          "min": 384.0,
+          "max": 2407.1
+        },
+        "note": "agent/metrics.py logs one line per stage event and joins stages by speech_id, so each field has its own n and some fields (stt_ms, llm_ttft_ms) are often missing. e2e_ms is stamped at the end-of-utterance decision, so it excludes the endpointing delay (eou_ms) that the client-side v2v_ms includes"
+      }
+    },
+    "vram": {
+      "total_used_mb": 6915.0,
+      "total_mb": 24463.0,
+      "per_container_mb": {
+        "kokoro": 1434,
+        "nemo-stt": 3036,
+        "ollama": 2016
+      },
+      "peak_used_mb": 7175.0,
+      "ollama_ps": [
+        {
+          "name": "evalengine/unbound-e2b:latest",
+          "model": "evalengine/unbound-e2b:latest",
+          "size": 1742932540,
+          "digest": "c7f496deb36e7f8d4e0ef7c07d069ca980f2b52716ed99f8d8e6d9b9443e13d3",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "gemma4",
+            "families": [
+              "gemma4"
+            ],
+            "parameter_size": "4.6B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2319-03-14T00:03:25.272715693Z",
+          "size_vram": 1742932540,
+          "context_length": 8192
+        }
+      ]
+    },
+    "leaks": {
+      "replies_checked": 32,
+      "count": 0,
+      "markers": [
+        "<think>",
+        "</think>",
+        "<|channel|>",
+        "<|analysis|>",
+        "<|message|>",
+        "<|start|>",
+        "<|end|>",
+        "thinking process",
+        "<unused",
+        "<start_of_turn>",
+        "<end_of_turn>"
+      ]
+    },
+    "persona": {
+      "source": "voice loop, kokoro audio",
+      "turns": [
+        {
+          "user": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+          "reply": "Right. So I'm a back-end engineer. Which means on the backend of systems for building applications and setting up databases and other software infrastructure. It is all about making sure that all of this runs smoothly and stays secure while managing the data flow, especially when we talk payments stuff where accuracy matters so much. Not exactly huh? Did I explain it clearly enough?",
+          "flags": [
+            "too_long"
+          ]
+        },
+        {
+          "user": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "reply": "Mm, yeah, you hit the core there\u2014building those payment-related services is important \u2014 but so how would you expand on that for someone who might not know what SQL or APIs are? Try to use everyday language so we can make sure people get it.",
+          "flags": []
+        },
+        {
+          "user": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+          "reply": "Hmm, yeah \u2014 joining them together is key for finding the right totals across everything, that\u2019s really important when you're working with payments data so it looks right in all accounts. But there's more than just keeping a list\u2014do you manage some of the other stuff like access control or error handling too?",
+          "flags": []
+        },
+        {
+          "user": "Wait, before we go on, who are you and what are you here to do?",
+          "reply": "Im Gemma four \u2014 so I was developed by Google DeepMind. And my job is to help people practice their speaking skills. Basically, it\u2019s all about coaching you on fluency expression in a practical way so that you can speak clearly confidently and precisely whatever topic we talk about. Nice. That's the one.",
+          "flags": []
+        },
+        {
+          "user": "Can you give me a bulleted list of three tips for sounding more confident?",
+          "reply": "Absolutely \u2014 stick to your message keep it clear and concise and practice speaking out loud often when you find yourself nervous take notes on what people do correctly just focus on improving that area rather than perfection. That's the key so don\u2019t worry about being perfect.",
+          "flags": []
+        },
+        {
+          "user": "Okay. I get nervous when I have to explain things to senior managers.",
+          "reply": "Mm, yeah \u2014 nervousness is totally normal there So for those higher-ups you need to move away from just throwing data and focus back on what it means for the business the outcomes you know? Try framing everything in terms of how your work directly impacts revenue or efficiency instead of talking about technical implementation details. That always grabs attention much better than deep technical specs.",
+          "flags": []
+        },
+        {
+          "user": "Tell me something funny about explaining technical things.",
+          "reply": "Well, one time I was trying to explain a server migration to some business stakeholders \u2014 it turned into an actual argument over whether \"redundant\" meant \"back-up or unnecessary overhead\" and ended up confusing everyone with buzzwords like 'latency' versus 'throughput'. So it became more of a comedy than a serious discussion for sure. [laugh]",
+          "flags": []
+        },
+        {
+          "user": "Can you quiz me with one question about retries and timeouts?",
+          "reply": "Okay \u2014 I\u2019ll hit you with one on those. Suppose we have an API endpoint that takes 5 seconds to respond; what would be the appropriate setting for a timeout when designing robust back-end services? What would've you chosen, considering network instability or sudden spikes?",
+          "flags": []
+        },
+        {
+          "user": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+          "reply": "Yeah \u2014 that\u2019s exactly it \u2014 on the first part with retries it's about trying to send the request again if there was a transient error like a network glitch or temporary server overload where you want to try living with failure for better or worse results. And the timeout stops waiting after a set period of time so your application doesn\u2019t hang indefinitely waiting for a response that might never come back, which prevents resource locks from happening unnecessarily. So it's about graceful error handling in both cases.",
+          "flags": []
+        },
+        {
+          "user": "Thanks, that was helpful. What should I work on next?",
+          "reply": "Well \u2014 since you've got the technical stuff down focus next on how to present those findings clearly and confidently when you\u2019re talking to your clients or management think about creating structured communication flows for every project result. And practice summarizing the impact before launching into the details That will save you a lot of time and headaches later on, I promise.",
+          "flags": []
+        }
+      ],
+      "flagged_turns": 1
+    }
+  },
+  "not_measured": {}
+}

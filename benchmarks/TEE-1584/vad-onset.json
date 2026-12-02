@@ -1,0 +1,212 @@
+{
+  "native@0.5": {
+    "ms_per_window": 0.099,
+    "extra_starts": 4,
+    "starts_in_noise_only": 0,
+    "groups": {
+      "clean": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 88
+      },
+      "-20dB": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 168
+      },
+      "-30dB": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 120,
+        "p95_ms": 267
+      },
+      "snr10": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 168
+      }
+    }
+  },
+  "plugin@0.5": {
+    "ms_per_window": 0.195,
+    "extra_starts": 4,
+    "starts_in_noise_only": 0,
+    "groups": {
+      "clean": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 120
+      },
+      "-20dB": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 190
+      },
+      "-30dB": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 152,
+        "p95_ms": 267
+      },
+      "snr10": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 168
+      }
+    },
+    "vs_native_ms": {
+      "mean": 9.6,
+      "p50": 0.0,
+      "p95": 32.0,
+      "n": 60
+    }
+  },
+  "plugin+v6.3@0.5": {
+    "ms_per_window": 0.188,
+    "extra_starts": 4,
+    "starts_in_noise_only": 0,
+    "groups": {
+      "clean": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 56,
+        "p95_ms": 88
+      },
+      "-20dB": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 120
+      },
+      "-30dB": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 200
+      },
+      "snr10": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 168
+      }
+    },
+    "vs_native_ms": {
+      "mean": -12.3,
+      "p50": 0.0,
+      "p95": 0.0,
+      "n": 60
+    }
+  },
+  "native@0.6": {
+    "ms_per_window": 0.081,
+    "extra_starts": 4,
+    "starts_in_noise_only": 0,
+    "groups": {
+      "clean": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 98
+      },
+      "-20dB": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 190
+      },
+      "-30dB": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 120,
+        "p95_ms": 290
+      },
+      "snr10": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 168
+      }
+    }
+  },
+  "plugin@0.6": {
+    "ms_per_window": 0.225,
+    "extra_starts": 4,
+    "starts_in_noise_only": 0,
+    "groups": {
+      "clean": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 139
+      },
+      "-20dB": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 120,
+        "p95_ms": 190
+      },
+      "-30dB": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 152,
+        "p95_ms": 290
+      },
+      "snr10": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 168
+      }
+    },
+    "vs_native_ms": {
+      "mean": 16.5,
+      "p50": 0.0,
+      "p95": 32.0,
+      "n": 60
+    }
+  },
+  "plugin+v6.3@0.6": {
+    "ms_per_window": 0.215,
+    "extra_starts": 4,
+    "starts_in_noise_only": 0,
+    "groups": {
+      "clean": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 88
+      },
+      "-20dB": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 120
+      },
+      "-30dB": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 120,
+        "p95_ms": 200
+      },
+      "snr10": {
+        "turns": 15,
+        "missed": 0,
+        "onset_after_ref_p50_ms": 88,
+        "p95_ms": 168
+      }
+    },
+    "vs_native_ms": {
+      "mean": -9.6,
+      "p50": 0.0,
+      "p95": 32.0,
+      "n": 60
+    }
+  }
+}

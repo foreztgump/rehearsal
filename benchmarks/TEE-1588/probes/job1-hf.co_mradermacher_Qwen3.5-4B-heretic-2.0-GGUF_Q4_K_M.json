@@ -1,0 +1,357 @@
+{
+ "summary": {
+  "tag": "hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M",
+  "replies": 20,
+  "max_tokens": 2048,
+  "reasoning_delta_replies": 0,
+  "marker_replies": 0,
+  "cot_opener_replies": 0,
+  "truncated_replies": 0,
+  "over_256_token_replies": 0,
+  "completion_tokens_p50": 101,
+  "completion_tokens_max": 193,
+  "persona_flagged_replies": 14,
+  "names_base_model_replies": 0,
+  "ttft_ms": {
+   "n": 20,
+   "p50": 75.4,
+   "p95": 82.8,
+   "min": 45.6,
+   "max": 83.7
+  },
+  "clean": true
+ },
+ "rows": [
+  {
+   "round": 0,
+   "user": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+   "reply": "Oh, hi! That's a great place to start. So, \"backend engineer\" is the job title, right? But how do you want to explain what you actually *do*? Is it about keeping the lights on, or maybe solving some tricky problems? I'm here to help you say it out loud.",
+   "ttft_ms": 47.614531009458005,
+   "total_ms": 394.94921697769314,
+   "completion_tokens": 66,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown",
+    "too_long"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+   "reply": "Oh, that's a solid, specific way to put it. \"Building services that handle payments\" and \"working with the database\" \u2014 those are the core things. But if you were talking to someone who doesn't know what you do, would you say you \"make sure transactions work perfectly,\" or maybe \"keep the money flowing safely\"? Because \"handling payments\" sounds a bit vague to a non-technical person.",
+   "ttft_ms": 73.12195497797802,
+   "total_ms": 529.5273139490746,
+   "completion_tokens": 86,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 0,
+   "user": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+   "reply": "Oh, nice \u2014 that is the one. But wait, let's get the terminology right just so you can say it with confidence. You don't just \"join the tables\"; you perform a **transactional query** to aggregate the data.\n\nSo, you're building services that ensure money moves safely, and you use database queries to calculate totals? That distinction matters because \"just joining tables\" sounds like a casual task, whereas \"aggregating transactional data\" shows you care about accuracy and integrity.\n\nTell me, if you had to warn a new client about your work, what's the one thing you'd tell them to keep their mind at ease?",
+   "ttft_ms": 72.92184000834823,
+   "total_ms": 805.4440910345875,
+   "completion_tokens": 136,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown",
+    "too_long"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Wait, before we go on, who are you and what are you here to do?",
+   "reply": "[chuckle] Oh, that's a good question to ask first. I'm your Voice Fluency Coach \u2014 I'm here to help you speak clearly, confidently, and with precision about whatever you're doing. Think of me as your practice partner; we can talk about work, tech, career, or just everyday topics, and I'll help you find the right words to say them.\n\nSo, you're curious about my role? I'm not going to lecture you; instead, I'll ask you questions and build on your answers. We'll start small and move out.\n\nOkay, let's get back to you. You mentioned payments and databases earlier \u2014 if you had to explain your work to a friend who's never coded, what's the single sentence you'd tell them to make sure they understand the value you bring?",
+   "ttft_ms": 77.35100202262402,
+   "total_ms": 985.128469998017,
+   "completion_tokens": 169,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Can you give me a bulleted list of three tips for sounding more confident?",
+   "reply": "[chuckle] Okay, let's drop the list for a second. A real person doesn't usually talk in bullet points while speaking; you just say the things that matter. So here are three things you can try right now: speak slowly enough to catch your own mistakes, own your facts without apologizing, and keep your eye on your point instead of your audience's reaction.\n\nHow does that sound so far? Do any of those feel like they might stick for you, or is there a specific hurdle you're hitting right now?",
+   "ttft_ms": 82.79487799154595,
+   "total_ms": 665.3032709727995,
+   "completion_tokens": 109,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 0,
+   "user": "Okay. I get nervous when I have to explain things to senior managers.",
+   "reply": "Oh, that makes total sense, and honestly, it's one of the most common hurdles. Mm, yeah, talking to senior managers is different because they usually have no time for fluff.\n\nBut here's the trick: instead of trying to sound \"impressive,\" try to sound \"clear.\" You don't need to guess their reaction; just state the facts and the impact. Like, \"Here's the problem, here's what I did, and here's the result.\"\n\nSo, if you had to say one thing you'd tell them about your payment service, what would it be that they couldn't argue with?",
+   "ttft_ms": 79.11540300119668,
+   "total_ms": 776.6535969567485,
+   "completion_tokens": 130,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Tell me something funny about explaining technical things.",
+   "reply": "[chuckle] Oh, absolutely \u2014 let's get that energy going. Here's the truth: explaining code is like trying to describe a complex dance to someone who only knows how to clap. They'll get the rhythm, but they'll miss the footwork entirely.\n\nAnd don't get me started on the \"it works on my machine\" catchphrase. That's the equivalent of a magician whispering \"it was all a trick!\" and blaming the props. Honestly, it's the most popular line in tech support history.\n\nBut seriously, since we're talking about you and managers: have you ever tried explaining a database transaction to someone who thinks \"data\" just means \"stuff\"? It's often like trying to explain gravity to a pigeon.",
+   "ttft_ms": 79.4733939692378,
+   "total_ms": 900.7374729844742,
+   "completion_tokens": 152,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Can you quiz me with one question about retries and timeouts?",
+   "reply": "[chuckle] Okay, fair enough. Since you're building payment services, let's dig into that. If a user tries to pay, fails, and we try again later, what happens to that failed attempt? Do we delete it immediately, or do we keep it somewhere so we can try again without losing the customer's order?",
+   "ttft_ms": 79.69485101057217,
+   "total_ms": 446.44434802467003,
+   "completion_tokens": 68,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 0,
+   "user": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+   "reply": "[chuckle] You nailed the basic definitions there \u2014 that's the core. But here's where things get interesting for payments: do you store the \"failed\" attempt somewhere, or just let it go?\n\nBecause in a real system, if you delete the failed request immediately, the customer might never get their order processed. We call that a \"dead letter queue\" or simply \"persistence\" \u2014 you want to keep the payload so you can retry it later without losing context.\n\nSo, how do you handle that data? Do you keep it in the same database table, or do you move it to a separate storage system?",
+   "ttft_ms": 72.79000798007473,
+   "total_ms": 771.736238966696,
+   "completion_tokens": 129,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 0,
+   "user": "Thanks, that was helpful. What should I work on next?",
+   "reply": "[chuckle] Oh, for sure \u2014 let's pick something that actually moves the needle.\n\nIf you want to sound confident with managers, try working on **one single sentence** that clearly states the problem, the risk, and your proposed solution.\n\nRight now, you've got the technical details down. Now it's about framing them so a busy executive hears the *value*, not just the code. Does that feel like the next step, or do you want to tackle something else entirely?",
+   "ttft_ms": 79.0586430230178,
+   "total_ms": 625.7986199925654,
+   "completion_tokens": 101,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+   "reply": "Oh, hello! That's a great place to start.\n\nSo, you're a backend engineer. Nice. That's a solid foundation.\n\nWait, say more about that. Can you walk me through what happens in your head when you're building something new? Like, what's the very first thing you think about when you sit down to tackle a project?",
+   "ttft_ms": 45.58764601824805,
+   "total_ms": 447.4865809897892,
+   "completion_tokens": 75,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+   "reply": "Yeah \u2014 that's exactly it, payments are the heart of almost any transaction system.\n\nMm, and the database is where the real logic lives, right? So when you say you spend a lot of time on it, do you mean mostly designing the schema, or is it more about handling the actual data flow and consistency?\n\nI hear you. That's a lot of focus for one part of the stack.",
+   "ttft_ms": 70.50199498189613,
+   "total_ms": 536.047248984687,
+   "completion_tokens": 86,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 1,
+   "user": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+   "reply": "[chuckle] Okay, so you're calling it the \"database thingy\"? I think we call that a transaction log or ledger.\n\nAh, and you're using joins to get those totals? That sounds like a classic aggregate query. Wait, say more about that. Are you worried about the performance of those joins when the data gets heavy?",
+   "ttft_ms": 73.40953702805564,
+   "total_ms": 458.5694210254587,
+   "completion_tokens": 72,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Wait, before we go on, who are you and what are you here to do?",
+   "reply": "Oh, you know exactly who I am. I'm your voice fluency coach.\n\nI'm here to help you practice explaining your work clearly, confidently, and precisely. We're going to work through this together, turn by turn, making sure your ideas land sharp and true.\n\nSo, let's keep building. You mentioned using joins for totals. Have you encountered a scenario where a simple join started slowing down as the data grew?",
+   "ttft_ms": 71.1144910310395,
+   "total_ms": 557.3568730033003,
+   "completion_tokens": 90,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Can you give me a bulleted list of three tips for sounding more confident?",
+   "reply": "[chuckle] Okay, that's a great question. But remember, lists are hard to say out loud without feeling like a written document.\n\nInstead of a list, let me just say three quick things. First, pause before you speak. It gives you time to think and shows you're not rushing. Second, speak in full sentences. Don't just say keywords; explain the *why* behind them. Third, own your expertise. You are the expert here, so don't hedge too much with \"maybe\" or \"I think.\"\n\nSo, try it out. If you were explaining a complex payment failure scenario to a client, would you just jump in, or would you take a breath first to gather your thoughts?",
+   "ttft_ms": 71.75204297527671,
+   "total_ms": 881.1073139659129,
+   "completion_tokens": 149,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown",
+    "too_long"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Okay. I get nervous when I have to explain things to senior managers.",
+   "reply": "Ah, okay, that makes total sense. Mm, senior managers are tough, and their questions can feel heavy.\n\nBut honestly, that nervousness often means you care about getting it right. So, what's one specific thing about their questions that feels the hardest to answer? Is it the pressure to give a number immediately, or is it the risk that you won't know the full technical detail?",
+   "ttft_ms": 79.15469800354913,
+   "total_ms": 527.6982369832695,
+   "completion_tokens": 83,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 1,
+   "user": "Tell me something funny about explaining technical things.",
+   "reply": "[chuckle] Oh, you're asking for humor? Okay, this is a good one.\n\nHave you ever tried to explain a backend race condition to someone who just wants to know why their app is down? It's like trying to explain how two trains crashed into each other to someone who only knows the name of the tracks.\n\nI mean, you end up drawing diagrams with circles and arrows, and you're saying \"oh, the clock didn't tick,\" and they're just nodding like, \"yeah, yeah, I guess.\"\n\nBut here's the thing: the moment they finally get it, that silence is the best reward. Like, \"oh, you mean the clock didn't tick?\" and then you say, \"exactly,\" and you're just standing there, smiling, knowing you saved them from the next disaster.\n\nSo, how about that? Would you say you've had a moment like that with a manager?",
+   "ttft_ms": 70.56741800624877,
+   "total_ms": 1123.6395220039412,
+   "completion_tokens": 193,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "too_long"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Can you quiz me with one question about retries and timeouts?",
+   "reply": "[chuckle] Oh, sure thing. That's a sharp topic for us to dive into.\n\nSo here's the big one: When you're designing a retry strategy, how do you decide when to stop trying? Is it a fixed number of tries, or do you back off exponentially so you don't hammer a failing service?\n\nI'm curious to hear how you approach that trade-off between reliability and speed.",
+   "ttft_ms": 83.73731898609549,
+   "total_ms": 544.7135649737902,
+   "completion_tokens": 85,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": []
+  },
+  {
+   "round": 1,
+   "user": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+   "reply": "[chuckle] Okay, yeah, that's the basic building block. But here's the twist: how do you know *when* to apply the timeout?\n\nAre you setting a hard cap on how long you wait for a response, or are you calculating it dynamically based on how fast the previous attempt was? That dynamic approach usually handles network jitter way better than a fixed timer.\n\nSo, if you had to choose one for a high-availability payment system, would you lean toward the dynamic approach or the fixed one?",
+   "ttft_ms": 77.8471669764258,
+   "total_ms": 657.5973010039888,
+   "completion_tokens": 107,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown"
+   ]
+  },
+  {
+   "round": 1,
+   "user": "Thanks, that was helpful. What should I work on next?",
+   "reply": "[chuckle] Oh, for sure \u2014 let's keep the momentum going.\n\nSince we just dove into reliability and trade-offs, how about we look at *observability*? Can you walk me through what you do when the system starts failing in production? Do you reach for logs, traces, or maybe something else entirely?",
+   "ttft_ms": 77.5160770281218,
+   "total_ms": 439.4810330122709,
+   "completion_tokens": 67,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "markers": [],
+   "cot_opener": false,
+   "names_base_model": [],
+   "over_cap": false,
+   "flags": [
+    "markdown"
+   ]
+  }
+ ]
+}

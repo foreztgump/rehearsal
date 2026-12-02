@@ -1,0 +1,395 @@
+{
+ "label": "cpu-v0.10.0",
+ "voice": "af_bella",
+ "reps": 5,
+ "avatar_off": {
+  "content_type": "application/json",
+  "per_sentence": {
+   "That makes sense.": {
+    "chars": 17,
+    "p50": 512.1,
+    "p95": 630.7
+   },
+   "Tell me more about that.": {
+    "chars": 24,
+    "p50": 545.8,
+    "p95": 681.1
+   },
+   "I hear you, and that sounds really frustrating.": {
+    "chars": 47,
+    "p50": 723.3,
+    "p95": 940.5
+   },
+   "Let's try that one more time, a little slower.": {
+    "chars": 46,
+    "p50": 692.6,
+    "p95": 857.1
+   },
+   "What do you think the interviewer was really asking you there?": {
+    "chars": 62,
+    "p50": 813.3,
+    "p95": 1056.4
+   },
+   "Good start, but your answer ran long, so try opening with the result.": {
+    "chars": 69,
+    "p50": 970.1,
+    "p95": 1153.4
+   },
+   "Take a breath, then walk me through the situation and what you personally decided to do.": {
+    "chars": 88,
+    "p50": 1049.0,
+    "p95": 1073.5
+   },
+   "You said you led the project, so tell me about the hardest disagreement on the team and how it ended.": {
+    "chars": 101,
+    "p50": 1109.2,
+    "p95": 1127.2
+   }
+  },
+  "p50": 831.2,
+  "p95": 1119.0,
+  "n": 40
+ },
+ "avatar_on": {
+  "shape": {
+   "That makes sense.": {
+    "keys": [
+     "audio",
+     "audio_format",
+     "timestamps"
+    ],
+    "audio_format": "audio/wav",
+    "wav_rate": 24000,
+    "wav_channels": 1,
+    "wav_bytes": 56874,
+    "audio_s": 1.183,
+    "words": [
+     "That",
+     "makes",
+     "sense",
+     "."
+    ],
+    "spoken_words": 3,
+    "last_end_s": 1.241625,
+    "timestamp_keys": [
+     "end_time",
+     "start_time",
+     "word"
+    ]
+   },
+   "Tell me more about that.": {
+    "keys": [
+     "audio",
+     "audio_format",
+     "timestamps"
+    ],
+    "audio_format": "audio/wav",
+    "wav_rate": 24000,
+    "wav_channels": 1,
+    "wav_bytes": 68040,
+    "audio_s": 1.416,
+    "words": [
+     "Tell",
+     "me",
+     "more",
+     "about",
+     "that",
+     "."
+    ],
+    "spoken_words": 5,
+    "last_end_s": 1.4826666666666666,
+    "timestamp_keys": [
+     "end_time",
+     "start_time",
+     "word"
+    ]
+   },
+   "I hear you, and that sounds really frustrating.": {
+    "keys": [
+     "audio",
+     "audio_format",
+     "timestamps"
+    ],
+    "audio_format": "audio/wav",
+    "wav_rate": 24000,
+    "wav_channels": 1,
+    "wav_bytes": 137176,
+    "audio_s": 2.856,
+    "words": [
+     "I",
+     "hear",
+     "you",
+     ",",
+     "and",
+     "that",
+     "sounds",
+     "really",
+     "frustrating",
+     "."
+    ],
+    "spoken_words": 8,
+    "last_end_s": 2.965375,
+    "timestamp_keys": [
+     "end_time",
+     "start_time",
+     "word"
+    ]
+   },
+   "Let's try that one more time, a little slower.": {
+    "keys": [
+     "audio",
+     "audio_format",
+     "timestamps"
+    ],
+    "audio_format": "audio/wav",
+    "wav_rate": 24000,
+    "wav_channels": 1,
+    "wav_bytes": 130224,
+    "audio_s": 2.711,
+    "words": [
+     "Let's",
+     "try",
+     "that",
+     "one",
+     "more",
+     "time",
+     ",",
+     "a",
+     "little",
+     "slower",
+     "."
+    ],
+    "spoken_words": 9,
+    "last_end_s": 2.846,
+    "timestamp_keys": [
+     "end_time",
+     "start_time",
+     "word"
+    ]
+   },
+   "What do you think the interviewer was really asking you there?": {
+    "keys": [
+     "audio",
+     "audio_format",
+     "timestamps"
+    ],
+    "audio_format": "audio/wav",
+    "wav_rate": 24000,
+    "wav_channels": 1,
+    "wav_bytes": 141402,
+    "audio_s": 2.944,
+    "words": [
+     "What",
+     "do",
+     "you",
+     "think",
+     "the",
+     "interviewer",
+     "was",
+     "really",
+     "asking",
+     "you",
+     "there",
+     "?"
+    ],
+    "spoken_words": 11,
+    "last_end_s": 3.09275,
+    "timestamp_keys": [
+     "end_time",
+     "start_time",
+     "word"
+    ]
+   },
+   "Good start, but your answer ran long, so try opening with the result.": {
+    "keys": [
+     "audio",
+     "audio_format",
+     "timestamps"
+    ],
+    "audio_format": "audio/wav",
+    "wav_rate": 24000,
+    "wav_channels": 1,
+    "wav_bytes": 224364,
+    "audio_s": 4.673,
+    "words": [
+     "Good",
+     "start",
+     ",",
+     "but",
+     "your",
+     "answer",
+     "ran",
+     "long",
+     ",",
+     "so",
+     "try",
+     "opening",
+     "with",
+     "the",
+     "result",
+     "."
+    ],
+    "spoken_words": 13,
+    "last_end_s": 4.794291666666666,
+    "timestamp_keys": [
+     "end_time",
+     "start_time",
+     "word"
+    ]
+   },
+   "Take a breath, then walk me through the situation and what you personally decided to do.": {
+    "keys": [
+     "audio",
+     "audio_format",
+     "timestamps"
+    ],
+    "audio_format": "audio/wav",
+    "wav_rate": 24000,
+    "wav_channels": 1,
+    "wav_bytes": 254090,
+    "audio_s": 5.292,
+    "words": [
+     "Take",
+     "a",
+     "breath",
+     ",",
+     "then",
+     "walk",
+     "me",
+     "through",
+     "the",
+     "situation",
+     "and",
+     "what",
+     "you",
+     "personally",
+     "decided",
+     "to",
+     "do",
+     "."
+    ],
+    "spoken_words": 16,
+    "last_end_s": 5.424458333333334,
+    "timestamp_keys": [
+     "end_time",
+     "start_time",
+     "word"
+    ]
+   },
+   "You said you led the project, so tell me about the hardest disagreement on the team and how it ended.": {
+    "keys": [
+     "audio",
+     "audio_format",
+     "timestamps"
+    ],
+    "audio_format": "audio/wav",
+    "wav_rate": 24000,
+    "wav_channels": 1,
+    "wav_bytes": 276690,
+    "audio_s": 5.763,
+    "words": [
+     "You",
+     "said",
+     "you",
+     "led",
+     "the",
+     "project",
+     ",",
+     "so",
+     "tell",
+     "me",
+     "about",
+     "the",
+     "hardest",
+     "disagreement",
+     "on",
+     "the",
+     "team",
+     "and",
+     "how",
+     "it",
+     "ended",
+     "."
+    ],
+    "spoken_words": 20,
+    "last_end_s": 5.904625,
+    "timestamp_keys": [
+     "end_time",
+     "start_time",
+     "word"
+    ]
+   }
+  },
+  "per_sentence": {
+   "That makes sense.": {
+    "chars": 17,
+    "p50": 465.8,
+    "p95": 610.8
+   },
+   "Tell me more about that.": {
+    "chars": 24,
+    "p50": 557.9,
+    "p95": 661.0
+   },
+   "I hear you, and that sounds really frustrating.": {
+    "chars": 47,
+    "p50": 838.7,
+    "p95": 923.1
+   },
+   "Let's try that one more time, a little slower.": {
+    "chars": 46,
+    "p50": 837.6,
+    "p95": 956.4
+   },
+   "What do you think the interviewer was really asking you there?": {
+    "chars": 62,
+    "p50": 712.9,
+    "p95": 775.1
+   },
+   "Good start, but your answer ran long, so try opening with the result.": {
+    "chars": 69,
+    "p50": 1100.5,
+    "p95": 1200.8
+   },
+   "Take a breath, then walk me through the situation and what you personally decided to do.": {
+    "chars": 88,
+    "p50": 1014.3,
+    "p95": 1140.1
+   },
+   "You said you led the project, so tell me about the hardest disagreement on the team and how it ended.": {
+    "chars": 101,
+    "p50": 1096.3,
+    "p95": 1355.7
+   }
+  },
+  "p50": 838.2,
+  "p95": 1140.1,
+  "n": 40
+ },
+ "voices_total": 72,
+ "voices_missing": [],
+ "capture": {
+  "keys": [
+   "audio",
+   "audio_format",
+   "timestamps"
+  ],
+  "audio_format": "audio/wav",
+  "wav_rate": 24000,
+  "wav_channels": 1,
+  "wav_bytes": 44068,
+  "audio_s": 0.916,
+  "words": [
+   "Hi",
+   "there",
+   "."
+  ],
+  "spoken_words": 2,
+  "last_end_s": 1.0004583333333334,
+  "timestamp_keys": [
+   "end_time",
+   "start_time",
+   "word"
+  ]
+ }
+}
