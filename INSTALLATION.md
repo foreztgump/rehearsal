@@ -406,7 +406,8 @@ unpacks layers and keeps build cache, so on-disk usage is much larger.
 | `node:24.23.0-bookworm-slim` | 80 MB | Web build/runtime base. |
 | `python:3.11-slim` | 45 MB | CPU STT runtime stage. |
 | `alpine:3.21` | 4 MB | Windows AMD / macOS Ollama stub. |
-| `nvcr.io/nvidia/nemo:25.11` | 19.44 GB | GPU STT runtime and CPU STT export builder. |
+| `nvcr.io/nvidia/nemo-speech:26.07.00` | 30.19 GB unpacked | GPU STT runtime (the built `nemo-stt` image is 37.37 GB). |
+| `nvcr.io/nvidia/nemo:25.11` | 19.44 GB | CPU STT legacy-ONNX export builder only (`STT_INCLUDE_LEGACY_ONNX=1`). |
 | Sherpa ONNX parakeet-unified-en-0.6b int8 bundle | 501 MB | Baked into STT images. |
 
 Selected Ollama model downloads add more:

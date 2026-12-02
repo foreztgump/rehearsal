@@ -1171,6 +1171,21 @@ def _assert_unified_step_schedule() -> None:
     )
     proc = subprocess.run([sys.executable, "-c", offline], cwd=here, env=env, capture_output=True, text=True)
     assert proc.returncode == 0, f"unified offline final failed: {proc.stderr.strip()}"
+    keep = (
+        "import numpy as np, backend_parakeet_unified as b\n"
+        "sec = np.ones(16000, np.float32)\n"
+        "st = {'audio': [], 'text': ''}\n"
+        "for _ in range(10): b._keep_audio(st, sec)  # idle: no text yet\n"
+        "assert sum(len(a) for a in st['audio']) == 2 * 16000, 'idle audio must stay at the 2 s lead-in'\n"
+        "st['text'] = 'hello'\n"
+        "for _ in range(5): b._keep_audio(st, sec)  # speaking: keep everything\n"
+        "assert sum(len(a) for a in st['audio']) == 7 * 16000\n"
+        "for _ in range(60): b._keep_audio(st, sec)  # past BUFFERED_MAX_S: give up, streamed text stands\n"
+        "assert st['audio'] is None\n"
+        "b._keep_audio(st, sec); assert st['audio'] is None\n"
+    )
+    proc = subprocess.run([sys.executable, "-c", keep], cwd=here, env=env, capture_output=True, text=True)
+    assert proc.returncode == 0, f"unified audio keeping failed: {proc.stderr.strip()}"
     for knob, bad in (("STT_UNIFIED_CHUNK_MS", "100"), ("STT_UNIFIED_RIGHT_MS", "-80"),
                       ("STT_UNIFIED_LEFT_MS", "abc"), ("STT_UNIFIED_DTYPE", "int8"), ("STT_UNIFIED_FINAL", "x")):
         proc = subprocess.run(

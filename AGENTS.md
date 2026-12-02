@@ -30,6 +30,7 @@ CI (`.github/workflows/ci.yml`) runs every row marked CI, with no Docker build a
 - Every published port binds `${LAN_BIND_IP:-127.0.0.1}`: web 3000, LiveKit 7880 (7881/tcp, 7882/udp RTC), Ollama 11434, STT 8000/8001, Kokoro 8880, Chatterbox 8004. Never bind them to the WAN; LAN use goes through `docs/lan-exposure.md`.
 - Use Chromium or Chrome. Firefox blocks loopback WebRTC candidates, so the call never connects.
 - GPU STT (`STT_FORCE_CPU=0` + `STT_HEADROOM_MEASURED=1`) also needs `COMPOSE_PROFILES=stt-gpu`; without it the agent hangs on "Listening to you..." with `Connection error.`.
+- The GPU STT service reads `STT_GPU_ENGINE` (default `unified`); `STT_ENGINE` only drives the CPU service. NeMo 3's `from_pretrained` calls the Hub even with `HF_HUB_OFFLINE=1`, so the GPU image bakes the pinned `.nemo` and the backends restore `STT_MODEL_FILE`; `STT_MODEL_REVISION` must be a commit SHA of `STT_MODEL`.
 - `up.sh` passes args after `up`, so `--profile` cannot be passed; set `COMPOSE_PROFILES` instead. `SKIP_DOCTOR=1` skips the GPU preflight.
 - AMD and no-GPU Linux hosts run with `COMPOSE_FILE` layering `docker-compose.cpu-llm.yml` + `docker-compose.cpu-tts.yml`; they will not meet the voice-to-voice P50 < 1.0s target.
 - The full stack needs Docker and, for live latency, an NVIDIA GPU; the STT image base alone is ~19 GB. Don't build images in a sandbox to check a change.
@@ -38,7 +39,7 @@ CI (`.github/workflows/ci.yml`) runs every row marked CI, with no Docker build a
 ## Layout
 
 - `agent/` — LiveKit voice agent (Python): session wiring (`main.py`), personas, interview flow, endpointing, emotion, TTS adapters, local KB ingest (`kb/`, `kb_ingest.py`).
-- `stt/` — STT server (Python, WebSocket): Parakeet / Nemotron backends for GPU (NeMo) and CPU (ONNX via sherpa-onnx); `test_*.py` are self-check scripts, not pytest.
+- `stt/` — STT server (Python, WebSocket): streaming parakeet-unified (`STT_ENGINE=unified`, GPU) plus buffered Parakeet and legacy Nemotron backends for GPU (NeMo) and CPU (ONNX via sherpa-onnx); `test_*.py` are self-check scripts, not pytest.
 - `web/` — Next.js 16 / React 19 browser UI, LiveKit token route, TalkingHead 3D avatar (`web/public/avatars/`); tests are `web/app/*.test.mjs`.
 - `tests/` — pytest suite for `agent/` plus source-inspection guards on Dockerfiles, compose and pins.
 - `ollama/` — model pull, pin and verify scripts.

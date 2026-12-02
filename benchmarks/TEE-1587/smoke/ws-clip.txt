@@ -1,0 +1,7 @@
+Installed 1 package in 5ms
+deltas=8 finals=1 errors=[]
+delta (0.3, 'delta', '', None)
+delta (1.53, 'delta', 'stuff', None)
+delta (1.93, 'delta', 'stuff it into', None)
+delta (3.43, 'delta', 'stuff it into you his belly counselled him', None)
+final (3.45, 'final', 'Stuff it into you his belly counselled him', 23)

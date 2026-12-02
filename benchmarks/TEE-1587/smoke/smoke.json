@@ -1,0 +1,273 @@
+{
+  "schema": 1,
+  "label": "smoke",
+  "timestamp": "2026-12-02T19:25:59+00:00",
+  "params": {
+    "tier": "fast",
+    "stt": "gpu",
+    "turns": 1,
+    "warmup_turns": 0,
+    "stt_reps": 3,
+    "turn_audio": "kokoro"
+  },
+  "env": {
+    "git_sha": "441aaeccf3ff2665b4ebaff39bf9ac18b2c2e423",
+    "git_dirty": false,
+    "untracked_files": [
+      "docker-compose.override.yml"
+    ],
+    "harness_git_sha": "441aaeccf3ff2665b4ebaff39bf9ac18b2c2e423",
+    "host": "fedora",
+    "kernel": "7.3.6-200.fc44.x86_64",
+    "gpu": "NVIDIA GeForce RTX 5090 Laptop GPU",
+    "driver": "620.73.04",
+    "gpu_total_mb": 24463,
+    "services": {
+      "agent": {
+        "container": "rehearsal-agent-1",
+        "image": "rehearsal-agent",
+        "image_id": "sha256:ca0076caa28a712e3ef6ab151f7bfcf09550959ea4d81b2b7671a945a9d19d68",
+        "state": "running"
+      },
+      "kokoro": {
+        "container": "rehearsal-kokoro-1",
+        "image": "ghcr.io/remsky/kokoro-fastapi-gpu:v0.10.0-cu128",
+        "image_id": "sha256:9af56c4aecc3ee152da9919f6b7f58db38d363f43a9bdb4fbb4cf07a35824264",
+        "state": "running"
+      },
+      "livekit-server": {
+        "container": "rehearsal-livekit-server-1",
+        "image": "livekit/livekit-server:v1.13.11",
+        "image_id": "sha256:25cd902de7cacbd5f1f779f6a6ac1eae20ba8f56b0935934ce6b0ab80d1e3d20",
+        "state": "running"
+      },
+      "nemo-stt": {
+        "container": "rehearsal-nemo-stt-1",
+        "image": "rehearsal-nemo-stt:tee1587",
+        "image_id": "sha256:a4058f985c77b52a77b01dd13f02e6f3c5bb288b97dcf4bba1e20136f6f7e31c",
+        "state": "running"
+      },
+      "ollama": {
+        "container": "rehearsal-ollama-1",
+        "image": "ollama/ollama:0.40.19",
+        "image_id": "sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4",
+        "state": "running"
+      }
+    },
+    "ollama_version": "0.40.19",
+    "llm_tags": {
+      "fast": {
+        "tag": "evalengine/unbound-e2b:latest",
+        "digest": "c7f496deb36e7f8d4e0ef7c07d069ca980f2b52716ed99f8d8e6d9b9443e13d3"
+      },
+      "better": {
+        "tag": "defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest",
+        "digest": "7077b6e16f29956720de3d3a552f5f3c8dfdb3813148e20befd0dd57cdc0a106"
+      }
+    },
+    "env": {
+      "STT_FORCE_CPU": "0",
+      "STT_HEADROOM_MEASURED": "1",
+      "COMPOSE_PROFILES": "stt-gpu",
+      "COMPOSE_FILE": null,
+      "STT_MODEL": "nvidia/parakeet-unified-en-0.6b",
+      "STT_MODEL_REVISION": "fe53cd885760c96b6a5f51a0bfd362cb4584a98b",
+      "STT_ENGINE": "buffered",
+      "STT_GPU_ENGINE": "unified",
+      "STT_UNIFIED_FINAL": null,
+      "STT_UNIFIED_DTYPE": null,
+      "STT_ENDPOINT_SILENCE_MS": "640",
+      "OLLAMA_KV_CACHE_TYPE": "q8_0",
+      "OLLAMA_FLASH_ATTENTION": "1",
+      "OLLAMA_KEEP_ALIVE": "-1",
+      "REHEARSAL_DEFAULT_MODEL": "fast"
+    }
+  },
+  "results": {
+    "loop": {
+      "room": "bench-0ac28d84-1348-47a1-ba1a-40a5f3255f12",
+      "tier": "fast",
+      "turns": [
+        {
+          "warmup": false,
+          "said": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+          "heard": "Hi there, I want to practice explaining what I do. I work as a backend engineer",
+          "reply": "Oh, nice. Let's start there. Can you tell me in your own words what exactly you do as a backend engineer?",
+          "v2v_ms": 1009.7,
+          "thinking_ms": 800.1,
+          "speaking_ms": 906.5,
+          "speaking_s": 6.57,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 57,
+              "open_ms": -370,
+              "done_ms": -369
+            },
+            {
+              "who": "user",
+              "final": false,
+              "chars": 64,
+              "open_ms": -19,
+              "done_ms": -19
+            },
+            {
+              "who": "user",
+              "final": false,
+              "chars": 70,
+              "open_ms": 231,
+              "done_ms": 232
+            },
+            {
+              "who": "user",
+              "final": false,
+              "chars": 79,
+              "open_ms": 581,
+              "done_ms": 582
+            },
+            {
+              "who": "user",
+              "final": false,
+              "chars": 79,
+              "open_ms": 767,
+              "done_ms": 771
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 79,
+              "open_ms": 771,
+              "done_ms": 773
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 105,
+              "open_ms": 1038,
+              "done_ms": 6789
+            }
+          ],
+          "completed": true
+        }
+      ],
+      "errors": [],
+      "measured_from": "2026-12-02T19:26:05.444535+00:00",
+      "v2v_ms": {
+        "n": 1,
+        "p50": 1009.7,
+        "p95": 1009.7,
+        "min": 1009.7,
+        "max": 1009.7
+      },
+      "thinking_ms": {
+        "n": 1,
+        "p50": 800.1,
+        "p95": 800.1,
+        "min": 800.1,
+        "max": 800.1
+      },
+      "failed_turns": 0,
+      "agent_stages": {
+        "lines": 1,
+        "eou_ms": {
+          "n": 1,
+          "p50": 671.5,
+          "p95": 671.5,
+          "min": 671.5,
+          "max": 671.5
+        },
+        "stt_ms": {
+          "n": 1,
+          "p50": 37.0,
+          "p95": 37.0,
+          "min": 37.0,
+          "max": 37.0
+        },
+        "llm_ttft_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "min": null,
+          "max": null
+        },
+        "tts_ttfb_ms": {
+          "n": 1,
+          "p50": 68.0,
+          "p95": 68.0,
+          "min": 68.0,
+          "max": 68.0
+        },
+        "e2e_ms": {
+          "n": 1,
+          "p50": 114.4,
+          "p95": 114.4,
+          "min": 114.4,
+          "max": 114.4
+        },
+        "note": "agent/metrics.py logs one line per stage event and joins stages by speech_id, so each field has its own n and some fields (stt_ms, llm_ttft_ms) are often missing. e2e_ms is stamped at the end-of-utterance decision, so it excludes the endpointing delay (eou_ms) that the client-side v2v_ms includes"
+      }
+    },
+    "vram": {
+      "total_used_mb": 5377.0,
+      "total_mb": 24463.0,
+      "per_container_mb": {
+        "kokoro": 1198,
+        "nemo-stt": 1782,
+        "ollama": 1968
+      },
+      "peak_used_mb": 5637.0,
+      "ollama_ps": [
+        {
+          "name": "evalengine/unbound-e2b:latest",
+          "model": "evalengine/unbound-e2b:latest",
+          "size": 1667372153,
+          "digest": "c7f496deb36e7f8d4e0ef7c07d069ca980f2b52716ed99f8d8e6d9b9443e13d3",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "gemma4",
+            "families": [
+              "gemma4"
+            ],
+            "parameter_size": "4.6B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2319-03-14T19:13:27.985561448Z",
+          "size_vram": 1667372153,
+          "context_length": 8192,
+          "runner": "llamacpp"
+        }
+      ]
+    },
+    "leaks": {
+      "replies_checked": 1,
+      "count": 0,
+      "markers": [
+        "<think>",
+        "</think>",
+        "<|channel|>",
+        "<|analysis|>",
+        "<|message|>",
+        "<|start|>",
+        "<|end|>",
+        "thinking process",
+        "<unused",
+        "<start_of_turn>",
+        "<end_of_turn>"
+      ]
+    },
+    "persona": {
+      "source": "voice loop, kokoro audio",
+      "turns": [
+        {
+          "user": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+          "reply": "Oh, nice. Let's start there. Can you tell me in your own words what exactly you do as a backend engineer?",
+          "flags": []
+        }
+      ],
+      "flagged_turns": 0
+    }
+  },
+  "not_measured": {}
+}

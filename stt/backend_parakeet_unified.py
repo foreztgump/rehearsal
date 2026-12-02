@@ -1,18 +1,18 @@
 """backend_parakeet_unified — the STT_ENGINE=unified backend (GPU, NeMo).
 
-Streams parakeet-unified-en-0.6b with NeMo's buffered chunked RNNT loop (the same one
-as examples/asr/asr_chunked_inference/rnnt/speech_to_text_streaming_infer_rnnt.py):
-every step re-encodes a [left | chunk | right] audio window and greedy-decodes only the
-chunk's frames, carrying the decoder state forward. The model was trained for this, so
-WER stays near offline at 0.56 s latency (model card), unlike the offline-only v2 model.
+Streams parakeet-unified-en-0.6b with NeMo's buffered chunked RNNT loop (the one in
+examples/asr/asr_chunked_inference/rnnt/speech_to_text_streaming_infer_rnnt.py): every step
+re-encodes a [left | chunk | right] audio window and greedy-decodes only the chunk's frames,
+carrying the decoder state forward. That gives live partials at chunk + right latency.
 
-Same five-callable seam as backend_nemo: the server feeds 320 ms PCM chunks to
-decode_chunk (cumulative text out), calls finalize at end of turn, then reset_turn_state.
-The server's text-stall + silence endpointing fires the final; finalize flushes the audio
-still waiting for a full chunk as the last (right-context-free) step.
+The streamed text alone scores worse than v2's whole-turn decode, so by default (FINAL_MODE
+offline) finalize re-decodes the turn's audio once with full attention, the model's offline
+mode. benchmarks/TEE-1587 has the WER of both.
 
-Heavy imports (nemo, torch, numpy) live inside the functions so this module byte-compiles
-without the GPU stack. STT_MODEL is single-sourced like backend_nemo (no hardcoded tag).
+Same five-callable seam as backend_nemo: the server feeds 320 ms PCM chunks to decode_chunk
+(cumulative text out), its text-stall + silence endpointing calls finalize, then
+reset_turn_state. Heavy imports (nemo, torch, numpy) live inside the functions so this module
+byte-compiles without the GPU stack. STT_MODEL is single-sourced like backend_nemo.
 """
 from __future__ import annotations
 
@@ -61,6 +61,9 @@ FINAL_MODE = os.environ.get("STT_UNIFIED_FINAL", "offline")
 if FINAL_MODE not in ("stream", "offline"):
     raise SystemExit(f"STT_UNIFIED_FINAL must be stream|offline, got {FINAL_MODE!r}")
 _OFFLINE_ATT = [-1, -1, -1]  # chunked_limited_with_rc sentinel for full attention
+# Audio kept before any text has been decoded: speech onset to the first partial lags by the
+# chunk + right context, so 2 s covers it while idle mic audio never piles up.
+_LEAD_IN_SAMPLES = 2 * SAMPLE_RATE
 
 
 class Engine(NamedTuple):
@@ -140,7 +143,7 @@ def _turn_fields(model: Engine) -> dict:
         ),
         "pending": np.zeros(0, dtype=np.float32),  # PCM waiting for a full chunk (+ right context on step 1)
         "started": False,  # False until the first window is fed
-        "audio": [],  # the whole turn's samples, kept only for FINAL_MODE=offline
+        "audio": [],  # the turn's samples for FINAL_MODE=offline; None once it outgrows BUFFERED_MAX_S
         "hyps": None,
         "decoder_state": None,
         "text": "",
@@ -154,14 +157,28 @@ def decode_chunk(model: Engine, state: dict, pcm: bytes) -> str:
     samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / INT16_FULL_SCALE
     state["pending"] = np.concatenate((state["pending"], samples))
     if FINAL_MODE == "offline":
-        state["audio"].append(samples)
+        _keep_audio(state, samples)
     while len(state["pending"]) >= _step_samples(model, state):
         _advance(model, state, _take(state, _step_samples(model, state)), last=False)
     return state["text"]
 
 
+def _keep_audio(state: dict, samples: Any) -> None:
+    """Hold the turn's audio for the offline final: a short lead-in until text appears, nothing
+    once the turn outgrows BUFFERED_MAX_S (then the streamed text stands)."""
+    import numpy as np  # noqa: PLC0415
+
+    if state["audio"] is None:
+        return
+    state["audio"].append(samples)
+    if not state["text"]:
+        state["audio"] = [np.concatenate(state["audio"])[-_LEAD_IN_SAMPLES:]]
+    elif sum(len(chunk) for chunk in state["audio"]) > SAMPLE_RATE * BUFFERED_MAX_S:
+        state["audio"] = None
+
+
 def finalize(model: Engine, state: dict) -> str:
-    """Flush the audio still waiting for a full step as the last window; return the turn text."""
+    """Return the turn's text: the offline re-decode, else flush the audio still waiting for a step."""
     if FINAL_MODE == "offline" and state["audio"]:
         return _transcribe_offline(model, state)  # the streamed text is superseded; skip the flush
     if state["started"] or len(state["pending"]):
@@ -170,18 +187,14 @@ def finalize(model: Engine, state: dict) -> str:
 
 
 def _transcribe_offline(model: Engine, state: dict) -> str:
-    """Decode the whole turn once with full attention; a turn past BUFFERED_MAX_S keeps the streamed text.
+    """Decode the whole turn once with full attention.
 
     Not ASRModel.transcribe(): it resets the preprocessor's dither and pad_to afterwards, which
     corrupts every later streaming window."""
     import numpy as np  # noqa: PLC0415
     import torch  # noqa: PLC0415 - GPU-only dep
 
-    audio = np.concatenate(state["audio"])
-    if len(audio) > SAMPLE_RATE * BUFFERED_MAX_S:
-        _advance(model, state, _take(state, len(state["pending"])), last=True)
-        return state["text"]
-    signal = torch.from_numpy(audio).to(model.device).unsqueeze(0)
+    signal = torch.from_numpy(np.concatenate(state["audio"])).to(model.device).unsqueeze(0)
     length = torch.tensor([signal.shape[1]], device=model.device)
     model.asr.encoder.set_default_att_context_size(_OFFLINE_ATT)
     try:

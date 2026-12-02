@@ -1,0 +1,3 @@
+2643233, 1782 MiB, /opt/venv/bin/python
+2642923, 1198 MiB, python
+2644358, 1968 MiB, /usr/lib/ollama/llama-server
