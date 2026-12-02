@@ -24,6 +24,7 @@ rooms: list = []
 _room_init = rtc.Room.__init__
 _say = bv.Mic.say
 turns_spoken = 0
+swap_failed = False
 
 
 def _track_room(self, *a, **k):
@@ -32,7 +33,7 @@ def _track_room(self, *a, **k):
 
 
 async def say_with_swap(self, pcm):
-    global turns_spoken
+    global turns_spoken, swap_failed
     turns_spoken += 1
     if turns_spoken == 2:
         room = rooms[-1]
@@ -42,6 +43,7 @@ async def say_with_swap(self, pcm):
             destination_identity=agent.identity, method="model.update",
             payload=json.dumps({"choice": "better"}), response_timeout=15)
         if reply != "applied":
+            swap_failed = True
             raise RuntimeError(f"model.update(better) returned {reply!r}")
         print("[smoke] model.update better -> applied", flush=True)
     return await _say(self, pcm)
@@ -52,4 +54,6 @@ bv.Mic.say = say_with_swap
 
 if __name__ == "__main__":
     # The swap is keyed to spoken turns, so the turn counts are fixed here (argparse keeps the last value).
-    sys.exit(bv.main(sys.argv[1:] + ["--warmup-turns", "0", "--turns", "2"]))
+    # bench-voice's section() swallows the loop exception and exits 0, so surface a failed swap here.
+    rc = bv.main(sys.argv[1:] + ["--warmup-turns", "0", "--turns", "2"])
+    sys.exit(1 if swap_failed else rc)
