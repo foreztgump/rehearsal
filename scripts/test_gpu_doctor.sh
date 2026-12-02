@@ -204,11 +204,15 @@ FAKE_SMI_CUDA="12.8" FAKE_SMI_VRAM="8188" FAKE_DOCKER="ok" run_doctor ""
 assert_contains "engine-8gb-buffered"   "STT_ENGINE=buffered"
 assert_not_contains "engine-8gb-no-gpu-engine" "STT_GPU_ENGINE="
 
-# A 32 GB card whose toolkit probe failed must not be told to opt into GPU STT.
+# A 32 GB card that fails a GPU check (CUDA floor, then toolkit probe) must not be told to opt into GPU STT.
 reset_fake_amd_devices
 FAKE_SMI_CUDA="12.4" FAKE_SMI_VRAM="32607" FAKE_DOCKER="ok" run_doctor ""
 assert_contains "engine-32gb-degraded-buffered" "STT_ENGINE=buffered"
 assert_not_contains "engine-32gb-degraded-no-gpu-engine" "STT_GPU_ENGINE="
+reset_fake_amd_devices
+FAKE_SMI_CUDA="12.8" FAKE_SMI_VRAM="32607" FAKE_DOCKER="no-driver" run_doctor ""
+assert_contains "engine-32gb-toolkit-degraded-buffered" "STT_ENGINE=buffered"
+assert_not_contains "engine-32gb-toolkit-degraded-no-gpu-engine" "STT_GPU_ENGINE="
 
 reset_fake_amd_devices
 run_doctor "no-nvidia-smi"

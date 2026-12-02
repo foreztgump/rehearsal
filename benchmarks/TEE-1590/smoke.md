@@ -1,6 +1,8 @@
 # TEE-1590 release smoke (not a benchmark)
 
 Host: fedora RTX 5090 Laptop (24463 MiB), 2026-12-02, under `~/rehearsal-bench/.gpu.lock`.
+Note: after this run, `smoke-swap.py` gained a check that the swap reply is `applied` and fixed turn counts (2 turns, no warmup); that edit was not re-run on the host.
+
 Code: master `0b054f0` plus this PR's changes as a patch (the PR branch was not pushed at the time), in a fresh clone `~/rehearsal-bench/TEE-1590/`. The later doctor-advice fix commit is not in this run; it is a shell-only change covered by `scripts/test_gpu_doctor.sh`.
 
 Steps, in order:

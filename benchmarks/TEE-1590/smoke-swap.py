@@ -4,7 +4,7 @@ Reuses the client loop of scripts/bench-voice.py. Run through its uv pins:
 
     uv run --no-project --python 3.12 --with livekit==1.3.0 --with livekit-api==2.0.1 \
       --with websockets==17.4 --with httpx==0.29.0 --with jiwer==4.0.0 --with numpy==2.5.5 \
-      python3 benchmarks/TEE-1590/smoke-swap.py --repo . --tier fast --turns 2 --warmup-turns 0 \
+      python3 benchmarks/TEE-1590/smoke-swap.py --repo . --tier fast \
       --skip stt llm tts --label smoke --out <dir> [endpoint flags]
 """
 import importlib.util
@@ -41,7 +41,9 @@ async def say_with_swap(self, pcm):
         reply = await room.local_participant.perform_rpc(
             destination_identity=agent.identity, method="model.update",
             payload=json.dumps({"choice": "better"}), response_timeout=15)
-        print(f"[smoke] model.update better -> {reply}", flush=True)
+        if reply != "applied":
+            raise RuntimeError(f"model.update(better) returned {reply!r}")
+        print("[smoke] model.update better -> applied", flush=True)
     return await _say(self, pcm)
 
 
@@ -49,4 +51,5 @@ rtc.Room.__init__ = _track_room
 bv.Mic.say = say_with_swap
 
 if __name__ == "__main__":
-    sys.exit(bv.main(sys.argv[1:]))
+    # The swap is keyed to spoken turns, so the turn counts are fixed here (argparse keeps the last value).
+    sys.exit(bv.main(sys.argv[1:] + ["--warmup-turns", "0", "--turns", "2"]))
