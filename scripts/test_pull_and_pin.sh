@@ -45,6 +45,7 @@ WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 # A docker stub that fakes `docker compose exec -T ollama ollama <cmd>` + `compose cp`.
 # PULL_FAIL_TAGS (space list) → those tags fail `pull`. Present tags come from
 # LIST_TAGS. `create` appends the built model to a marker file; FAIL_CREATE=1 makes it fail.
+# `rm` appends the removed model to a marker file (RM_LOG, default /dev/null).
 docker_stub_body() {
   cat <<'STUB'
 # args look like: compose exec -T ollama ollama <cmd> ... | compose cp SRC DST | compose up ...
