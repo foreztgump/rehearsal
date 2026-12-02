@@ -11,8 +11,10 @@ Run: python3 -m pytest tests/test_verify_build_gate.py
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
+import re
 import stat
 import subprocess
 from pathlib import Path
@@ -68,7 +70,23 @@ def test_gate_passes_the_replies_the_good_tiers_produced(tmp_path: Path, name: s
 def test_gate_fails_floor2_reasoning_cut_off_at_the_token_cap(tmp_path: Path) -> None:
     r = _run_gate(tmp_path, _stream(_probe_content("floor2"), "length"))
     assert r.returncode != 0
-    assert "unclosed reasoning" in r.stderr
+    assert "did not finish" in r.stderr
+
+
+def test_gate_fails_a_stream_with_no_done_record(tmp_path: Path) -> None:
+    r = _run_gate(tmp_path, '{"error":"model failed to load"}\n')
+    assert r.returncode != 0
+    assert "did not finish" in r.stderr
+
+
+def test_gate_markers_match_the_benchmark_leak_markers() -> None:
+    spec = importlib.util.spec_from_file_location("bench_voice", ROOT / "scripts" / "bench-voice.py")
+    assert spec is not None and spec.loader is not None
+    bench = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bench)
+    block = re.search(r"markers = \[(.*?)\]", GATE.read_text(), re.S)
+    assert block is not None
+    assert re.findall(r'"([^"]+)"', block.group(1)) == list(bench.LEAK_MARKERS)
 
 
 @pytest.mark.parametrize("leak", ["<think>\nLet me see", "Let me see.\n</think>\n391",

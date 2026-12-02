@@ -18,7 +18,7 @@
 #     user turn. Broken role-turn rendering => failed recall => FAIL.
 #   Check B — thinking-off artifact scan. Drive a streamed /api/generate with
 #     "think":false on a reasoning-bait prompt; FAIL on ANY reasoning marker in the
-#     accumulated stream, or when the reply is cut off at the token cap (a model can
+#     accumulated stream, or when the reply does not finish, done_reason not "stop" (a model can
 #     print its reasoning as plain text with no marker in the window). A leak would
 #     otherwise be SPOKEN ALOUD via TTS.
 #
@@ -123,11 +123,12 @@ hit = [m for m in markers if m in out.lower()]
 if hit:
     sys.stderr.write("artifact markers present: " + ",".join(hit) + "\n")
     sys.exit(1)
-# A reply cut off at the token cap proves nothing: a model that prints its chain of
-# thought as plain text (its opening <think> eaten by the template, the closing one
-# past the window) shows no marker in 256 tokens. A short voice answer must finish.
-if done == "length":
-    sys.stderr.write("reply hit the 256-token cap unfinished; unclosed reasoning cannot be ruled out\n")
+# A reply that did not finish proves nothing: a model that prints its chain of thought
+# as plain text (its opening <think> eaten by the template, the closing one past the
+# 256-token window) shows no marker. A short voice answer must end with done_reason stop.
+if done != "stop":
+    sys.stderr.write("reply did not finish (done_reason=" + repr(done) + "); "
+                     "unclosed reasoning cannot be ruled out\n")
     sys.exit(1)
 ' \
     || fail "${tag} leaked reasoning artifacts with think=false — fall back to the stock rung"
