@@ -7,6 +7,15 @@ All notable changes to Rehearsal are documented here. The format follows
 ## [Unreleased]
 
 ### Changed
+- `tts`: Kokoro-FastAPI images v0.5.0 to v0.10.0 (GPU `v0.10.0-cu128`, CPU, ROCm) and the
+  tag the macOS native script clones. The agent's `/dev/captioned_speech` request and the reply it
+  parses (base64 24 kHz mono WAV plus `[{word,start_time,end_time}]`) are unchanged, and all 13
+  voice ids the app uses still exist (72 voices now, 67 before). Per-sentence TTS first audio on
+  the RTX 5090 is the same: P50 29.2 ms (v0.5.0) vs 29.4 ms (v0.10.0), P95 40.1 vs 39.9 ms, 8
+  sentences x 15 reps. The GPU image is 5.18 GB to download (was 8.10 GB). The CPU and ROCm
+  images were checked for shape and boot (CPU) or manifest only (ROCm, no AMD host); the macOS
+  native clone is not tested on a Mac. The new websocket and `/v1/realtime` endpoints are not used
+  yet (TEE-1594).
 - `web`: Next.js 16.2.9 to 16.4.6, React and react-dom 19.2.7 to 19.3.1, `@types/react` 19.3.3,
   `@types/node` 26.6.11. The `postcss` override is gone: Next 16.4.6 depends on `postcss` 8.5.23,
   above the 8.5.10 security floor the override forced. The web base image is pinned to
