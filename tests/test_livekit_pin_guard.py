@@ -2,10 +2,10 @@
 
 main.py mutates the private session.llm._opts.{model,extra_body} surface for the live
 generation cap and the model-swap handler. A floating `livekit-agents~=1.5` could
-resolve to a release that renames/drops that surface (re-checked against the 1.9.0 wheel
-source), silently breaking the hot path. Assert the exact pin and the startup tripwire by source
-inspection (main.py is livekit-coupled, so — like test_agent_session_options.py —
-its invariants are checked against source). Run: python3 -m pytest tests/test_livekit_pin_guard.py
+resolve to a release that renames/drops that surface, silently breaking the hot path.
+Assert the exact pin and the startup tripwire by source inspection (main.py is
+livekit-coupled, so — like test_agent_session_options.py — its invariants are checked
+against source). Run: python3 -m pytest tests/test_livekit_pin_guard.py
 """
 from __future__ import annotations
 
@@ -22,7 +22,6 @@ def test_livekit_agents_is_pinned_exactly() -> None:
 
 
 def test_all_livekit_plugins_share_the_exact_pin() -> None:
-    """The framework + both plugins move together on 1.9.0; the VAD model's wheel is pinned too."""
     reqs = (ROOT / "agent" / "requirements.txt").read_text(encoding="utf-8")
     for pkg in (
         "livekit-agents==1.9.0",
@@ -38,8 +37,6 @@ def test_all_livekit_plugins_share_the_exact_pin() -> None:
 
 
 def test_vad_is_the_native_inference_vad_with_the_agents_tuning() -> None:
-    """TEE-1584: prewarm builds inference.VAD with the threshold + the 0.55 s silence the
-    silero plugin used to forward on 1.6.4; the deprecated plugin is not imported."""
     src = (ROOT / "agent" / "main.py").read_text(encoding="utf-8")
     code = "\n".join(ln.split("#")[0] for ln in src.splitlines())
     assert "livekit.plugins import openai\n" in code and "silero." not in code, (

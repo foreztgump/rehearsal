@@ -4,11 +4,6 @@ nemo-stt websocket and check the events the framework sees.
 
 Run with the agent's pinned deps installed, from anywhere:
   python3 -I benchmarks/TEE-1584/check_nemo_stt_stream.py
-
-Checks: NemoSTT does not declare manual_flush (so the 1.9.0 turn-boundary flush is never sent to
-it); each server `final` surfaces as exactly one FINAL_TRANSCRIPT, in order, with no repeat, no drop
-and no final made from a delta; a dropped websocket is retried and later finals still arrive; the only flush the server sees
-is the one end_input() queues at session close.
 """
 
 import asyncio
@@ -60,7 +55,7 @@ async def main() -> int:
     await runner.setup()
     site = web.TCPSite(runner, "127.0.0.1", 0)
     await site.start()
-    port = site._server.sockets[0].getsockname()[1]  # type: ignore[union-attr]
+    port = site._server.sockets[0].getsockname()[1]
 
     engine = NemoSTT(ws_url=f"ws://127.0.0.1:{port}/ws")
     assert engine.capabilities.manual_flush is False, "NemoSTT must not opt into manual_flush"
@@ -79,7 +74,7 @@ async def main() -> int:
     print("connections:", app["connections"], "flushes seen by server:", app["flushes"])
     assert finals == FINALS, f"finals {finals!r} != {FINALS!r}"
     assert app["connections"] >= 2, "the dropped websocket was not retried"
-    # end_input() itself queues one flush (session close); nothing flushes at a turn boundary.
+    # RecognizeStream.end_input() queues one flush; manual_flush is False, so none at a turn boundary.
     assert app["flushes"] == 1, f"expected only the end_input flush, saw {app['flushes']}"
     print("ok: exactly one final per server final, in order, across a reconnect")
     return 0

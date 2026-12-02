@@ -278,11 +278,8 @@ def test_successful_correction_callback_is_awaited() -> None:
 
 
 def test_each_server_final_becomes_exactly_one_final_and_one_metric_in_order() -> None:
-    """TEE-1584: livekit-agents 1.9.0 flushes STT at turn boundaries only for a stream that
-    declares manual_flush, which NemoSTT does not. The plugin must therefore turn every server
-    `final` (including two in one turn: a pause inside an utterance) into exactly one
-    FINAL_TRANSCRIPT plus one STTMetrics, in order, with no repeat and no drop, and never turn
-    a delta into a final."""
+    """livekit-agents 1.9.0 flushes at turn boundaries only for streams that declare
+    manual_flush, which NemoSTT does not, so each server final maps to one FINAL_TRANSCRIPT."""
     stream = _make_stream()
     ws = _FakeWS([
         _Msg(aiohttp.WSMsgType.TEXT, json.dumps({"type": "delta", "text": "hello"})),

@@ -11,7 +11,7 @@ websocket frozen by Wave 1 (Plan 09-01):
   server → ``{"type":"ready"}``, ``{"type":"delta","text":<cumulative>}``,
            ``{"type":"final","text":...}``, ``{"type":"error","message":...}``
 
-End-of-utterance contract (verified against livekit-agents 1.6.4 and 1.9.0 source — an
+End-of-utterance contract (verified against livekit-agents 1.6.4 source — an
 EARLIER version of this module assumed the opposite and the agent never replied):
 AgentSession does NOT send a _FlushSentinel on turn end in VAD/dynamic mode. From
 1.8.9 the framework flushes at turn boundaries, but only a stream whose STT declares
@@ -224,9 +224,6 @@ class NemoSpeechStream(stt.RecognizeStream):
         is the finalize latency — agent's flush span when present (explicit flush
         path), else server-stamped dur_ms/1000 (autonomous buffered/hybrid path).
         """
-        # Content-safe receipt of every server final, comparable line for line with
-        # main.py's `user_input_transcribed final=True` log: a duplicate, lost or late
-        # final shows up as a mismatch between the two.
         logger.info("transcript-debug nemo_final chars=%d sha=%s", *text_debug_values(text))
         self._event_ch.send_nowait(
             stt.SpeechEvent(

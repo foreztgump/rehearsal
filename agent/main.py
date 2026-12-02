@@ -118,8 +118,6 @@ _MS_PER_SECOND = 1000.0
 # value) to recover dropped openings; operator A/B-tunes in 14-09. Headphones (the
 # recommended setup) make a lower bar safe.
 VAD_ACTIVATION_THRESHOLD: float = 0.6
-# Silence that ends a speech segment. inference.VAD defaults to 0.25 s; 0.55 s is what
-# silero.VAD.load always passed on to it on livekit-agents 1.6.4, so turn-taking is unchanged.
 VAD_MIN_SILENCE_S: float = 0.55
 
 # Barge-in gate (FEEL-02). min_duration = real speech required before cancelling
@@ -262,8 +260,7 @@ def build_session(vad: inference.VAD, transcript_correction_cb=None) -> AgentSes
         ),
         # Endpointing surface (Plan 02-03 BLOCKER — resolved by reading the real
         # AgentSession source across the whole ~=1.5 pin, NOT by guessing).
-        # Verified against livekit-agents@1.5.0, @1.5.17, @1.6.4 and @1.9.0
-        # (voice/agent_session.py + voice/turn.py): the TWO surfaces are NOT
+        # livekit-agents 1.9.0 (voice/agent_session.py + voice/turn.py): the TWO surfaces are NOT
         # mutually exclusive and the direct kwargs do NOT throw TypeError —
         #   * direct kwargs (min_endpointing_delay=..., min_interruption_duration=...)
         #     are present but DEPRECATED; __init__ migrates them via
@@ -292,8 +289,8 @@ def build_session(vad: inference.VAD, transcript_correction_cb=None) -> AgentSes
         #   min_interruption_duration   -> interruption["min_duration"]
         #   false_interruption_timeout  -> interruption["false_interruption_timeout"]
         #   resume_false_interruption   -> interruption["resume_false_interruption"]
-        # All three keys are verified present on InterruptionOptions across
-        # livekit-agents@1.5.0..@1.9.0 (voice/turn.py). min_duration is the named
+        # All three keys are present on InterruptionOptions (livekit-agents 1.9.0,
+        # voice/turn.py). min_duration is the named
         # INTERRUPT_MIN_DURATION_S (0.25s, retuned from 0.3 in 14-01) — enough real
         # speech to defend against the agent's own echo tail and "mm-hmm" backchannels
         # while still cutting TTS reliably. resume_false_interruption + the named
@@ -324,9 +321,7 @@ def prewarm(proc: JobProcess) -> None:
     """
     # Silero VAD speech-onset bar = VAD_ACTIVATION_THRESHOLD (FEEL-02, 14-01 retune):
     # named constant with tuning rationale at the top of this module (down from 0.65
-    # to recover swallowed openings). Native inference.VAD is what silero.VAD.load took on
-    # 1.6.4; the 1.9.0 plugin is deprecated and onnxruntime-only. TEE-1584: on real turns
-    # neither misses an onset and plugin + Silero v6.3 is within one 32 ms window of native.
+    # to recover swallowed openings).
     proc.userdata["vad"] = inference.VAD(
         model="silero",
         activation_threshold=VAD_ACTIVATION_THRESHOLD,

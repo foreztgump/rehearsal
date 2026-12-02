@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""AC2: one live session, a spoken turn on Fast, the picker's `model.update` RPC to Better, a
-second spoken turn. Prints, per turn, what the browser would get over `lk.transcription` text
-streams (the user's final and the agent's reply) and which model Ollama has resident.
+"""One live session: a spoken turn on Fast, the picker's `model.update` RPC to Better, a second
+spoken turn. Prints per turn the `lk.transcription` finals and agent reply, and the model Ollama
+has resident.
 
-Reuses the bench harness's mic, token and text-stream handling. Run through its uv wrapper
-deps (see scripts/bench-voice.sh), from the repo root of a running stack:
+Run from the repo root of a running stack:
 
   uv run --no-project --python 3.12 --with livekit==1.3.0 --with livekit-api==2.0.1 \
     --with websockets==17.4 --with httpx==0.29.0 --with jiwer==4.0.0 --with numpy==2.5.5 \

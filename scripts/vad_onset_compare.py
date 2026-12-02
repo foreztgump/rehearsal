@@ -1,12 +1,6 @@
 #!/usr/bin/env python3
 """Compare speech-onset timing of the VAD backends the agent could run on livekit-agents 1.9.0.
 
-Replays real turns (the cached bench turn audio plus the LibriSpeech ASR fixtures) through each
-backend's own `stream()` and reads the START_OF_SPEECH events, so the segmentation state machine
-is the framework's, not a re-implementation. Audio is fed as fast as possible and an onset is the
-audio position of the event (`samples_index`), so the numbers are model/state-machine timing, not
-wall-clock. Per-window inference cost is timed separately.
-
   native            livekit.agents.inference.VAD(model="silero")  (livekit-local-inference)
   plugin            livekit.plugins.silero.VAD.load()             (onnxruntime, bundled model)
   plugin+<name>     the same plugin with onnx_file_path=<name>.onnx   (--onnx NAME=PATH)
@@ -37,8 +31,8 @@ from livekit.plugins import silero
 ROOT = Path(__file__).resolve().parents[1]
 SR = 16000
 FRAME = 160  # 10 ms
-THRESHOLD = 0.6  # agent/main.py VAD_ACTIVATION_THRESHOLD
-MIN_SILENCE_S = 0.55  # the plugin default the agent has always run with
+THRESHOLD = 0.6
+MIN_SILENCE_S = 0.55
 WIN = 512
 
 

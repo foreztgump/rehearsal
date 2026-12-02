@@ -7,8 +7,8 @@
 Reads the content-safe `transcript-debug` lines (length + sha, never text):
   nemo_final chars=C sha=S                      agent/nemo_stt.py, one per server `final`
   user_input_transcribed final=True chars=C sha=S   agent/main.py, one per final the session emitted
-A duplicate, lost or reordered final makes the two sequences differ. Also counts the framework
-warnings that mean a final arrived late or never. Exit 1 on any mismatch.
+Also counts livekit-agents' late/lost-final log lines (voice/audio_recognition.py).
+Exit 1 on any mismatch.
 """
 
 import argparse
@@ -31,7 +31,6 @@ def main() -> int:
     nemo = [m.groups() for ln in lines if (m := NEMO.search(ln))]
     session = [m.groups() for ln in lines if (m := SESSION.search(ln))]
     late = [ln for ln in lines if any(k in ln for k in LATE)]
-    # An empty final (chars=0) is the server's reply to a failed finalize; it is not a transcript.
     nemo_text = [x for x in nemo if x[0] != "0"]
     session_text = [x for x in session if x[0] != "0"]
     print(f"server finals received by NemoSTT: {len(nemo)} ({len(nemo_text)} non-empty)")

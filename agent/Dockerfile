@@ -4,8 +4,7 @@
 # pip — AGENTS.md mandates the Python agent runs via uv) and bakes the
 # MultilingualModel turn-detector weights into the image at build time with
 # `download-files`, so the container starts fully offline-capable (no weight
-# download at runtime, no network egress — PERF-03 / DEPLOY-02). Silero VAD needs no
-# download: livekit-local-inference ships it inside its wheel.
+# download at runtime, no network egress — PERF-03 / DEPLOY-02).
 # F34: digest-pin the base (was the moving ghcr.io/astral-sh/uv:python3.12-bookworm-slim
 # tag, which floats uv + the python patch). The tag is kept in the comment for
 # readability; the @sha256 is the reproducible reference. Re-resolve with
@@ -35,8 +34,8 @@ COPY requirements.txt ./
 RUN uv venv /app/.venv \
     && uv pip install --no-cache --python /app/.venv/bin/python -r requirements.txt
 
-# Pre-fetch the turn-detector weights into the image (offline-capable). The openai plugin
-# has nothing to fetch; Silero VAD is inside the livekit-local-inference wheel.
+# download-files fetches only the turn-detector weights (openai has none; Silero VAD ships in
+# livekit-local-inference).
 RUN python -m livekit.agents download-files
 
 # Worker entrypoint + metrics scaffold (main.py reuses the warmup logic inline).

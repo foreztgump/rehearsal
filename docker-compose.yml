@@ -48,8 +48,7 @@ services:
 
   agent:
     # LiveKit agent worker (01-03): uv-installed livekit-agents + plugins with
-    # MultilingualModel turn-detector weights baked at build time (Silero VAD is in
-    # livekit-local-inference).
+    # MultilingualModel turn-detector weights baked at build time.
     # Constructs the AgentSession against the three local model endpoints, runs
     # the startup warmup, emits the one real metric, and registers as a worker.
     build: ./agent
