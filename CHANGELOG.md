@@ -90,7 +90,9 @@ All notable changes to Rehearsal are documented here. The format follows
 - `stt` (GPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`), numpy `~=2.4.4` (was `~=1.26`), and the
   baked sherpa bundle dir is `/models/parakeet-unified-en-0.6b-onnx-int8` (it held the unified
   content under a v2 name since TEE-1583). `docker-compose.yml` selects the GPU engine with
-  `STT_GPU_ENGINE`; `STT_ENGINE` now only drives the CPU STT.
+  `STT_GPU_ENGINE`; `STT_ENGINE` now only drives the CPU STT. An existing `.env` that pins
+  `STT_MODEL=nvidia/parakeet-tdt-0.6b-v2` must also set `STT_GPU_ENGINE=buffered` and the v2 revision, or
+  the GPU STT refuses to start (it needs a parakeet-unified model for `unified`).
 - `stt` (both images): `fastapi` 0.115 to 0.165.0, `uvicorn[standard]` 0.34 to 0.55.0, `idna` 3.20,
   `python-multipart` 0.0.34, `soundfile` 0.14.0 (GPU), `onnxruntime` 1.32.0 and `sentencepiece` 0.2.3
   (CPU). The CPU base is now `python:3.11.18-slim` pinned by index digest, in both stages.

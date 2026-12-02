@@ -84,8 +84,12 @@ def load_model() -> Engine:
     frame_samples = SAMPLE_RATE * _FRAME_MS // 1000
     frames = ContextSize(left=LEFT_MS // _FRAME_MS, chunk=CHUNK_MS // _FRAME_MS, right=RIGHT_MS // _FRAME_MS)
     streaming_att = [frames.left, frames.chunk, frames.right]
-    if asr.cfg.encoder.att_context_style == "chunked_limited_with_rc":
-        asr.encoder.set_default_att_context_size(streaming_att)
+    if asr.cfg.encoder.att_context_style != "chunked_limited_with_rc":
+        raise SystemExit(
+            f"STT_ENGINE=unified needs a parakeet-unified STT_MODEL, {MODEL_NAME} is not one; "
+            "for parakeet-tdt-0.6b-v2 set STT_GPU_ENGINE=buffered"
+        )
+    asr.encoder.set_default_att_context_size(streaming_att)
     context = ContextSize(
         left=frames.left * frame_samples, chunk=frames.chunk * frame_samples, right=frames.right * frame_samples
     )
@@ -104,7 +108,10 @@ def _warm_up(engine: Engine) -> None:
     setup, covering the first, steady and last window shapes."""
     state = new_stream_state(engine)
     decode_chunk(engine, state, b"\x00\x00" * (SAMPLE_RATE * 2))
-    finalize(engine, state)
+    audio, state["audio"] = state["audio"], []
+    finalize(engine, state)  # the streaming last window
+    state["audio"] = audio
+    finalize(engine, state)  # the offline re-decode, when enabled
 
 
 def new_stream_state(model: Engine) -> dict:

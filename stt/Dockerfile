@@ -32,7 +32,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # documented `revision` arg; NeMo's from_pretrained does not). NeMo 3's from_pretrained
 # asks the Hub for `main` even offline (and a SHA snapshot has no `main` ref), so the
 # backends restore from STT_MODEL_FILE instead.
-RUN python -c "import glob, os; from huggingface_hub import snapshot_download; p = snapshot_download(repo_id='${STT_MODEL}', revision='${STT_MODEL_REVISION}'); os.makedirs('/models', exist_ok=True); os.symlink(glob.glob(p + '/*.nemo')[0], '/models/stt.nemo'); print('baked snapshot commit dir:', p)"
+RUN python -c "import glob, os; from huggingface_hub import snapshot_download; p = snapshot_download(repo_id='${STT_MODEL}', revision='${STT_MODEL_REVISION}'); found = glob.glob(p + '/*.nemo'); assert len(found) == 1, found; os.makedirs('/models', exist_ok=True); os.symlink(found[0], '/models/stt.nemo'); print('baked', found[0])"
 ENV STT_MODEL_FILE=/models/stt.nemo
 RUN HF_HUB_OFFLINE=1 python -c "from nemo.collections.asr.models import ASRModel; ASRModel.restore_from('${STT_MODEL_FILE}')"
 
