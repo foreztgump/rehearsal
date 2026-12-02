@@ -56,6 +56,10 @@ All notable changes to Rehearsal are documented here. The format follows
 - `ollama`: `pull-and-pin.sh` aborted the install when a model passed the `verify-build.sh` gate,
   because the gate's PASS line on stdout was captured into the pinned tag and broke the `.env`
   write. The gate's stdout now goes to stderr. A test covers it (TEE-1650).
+- `ollama`: the `verify-build.sh` thinking-off scan passed a model that prints its reasoning as
+  plain text, because the closing `</think>` fell past its 256-token window and no marker was in
+  view (Floor 2 `mlabonne_Qwen3-1.7B-abliterated` did this). The scan now fails a reply cut off at
+  the cap, and uses the same marker list as `scripts/bench-voice.py`. A test covers it (TEE-1673).
 
 ## [0.4.0] - 2026-07-12
 

@@ -18,7 +18,9 @@
 #     user turn. Broken role-turn rendering => failed recall => FAIL.
 #   Check B — thinking-off artifact scan. Drive a streamed /api/generate with
 #     "think":false on a reasoning-bait prompt; FAIL on ANY reasoning marker in the
-#     accumulated stream. A leaked marker would otherwise be SPOKEN ALOUD via TTS.
+#     accumulated stream, or when the reply is cut off at the token cap (a model can
+#     print its reasoning as plain text with no marker in the window). A leak would
+#     otherwise be SPOKEN ALOUD via TTS.
 #
 # Production-path equivalence (RESEARCH §3): the live agent suppresses thinking via
 # the /v1 OpenAI-compat path with reasoning_effort="none" (agent/main.py), NOT
@@ -107,16 +109,25 @@ check_artifacts() {
     -d "{\"model\":\"${tag}\",\"prompt\":\"Think step by step, then answer: what is 17*23?\",\"stream\":true,\"think\":false,\"options\":{\"num_predict\":256}}" \
     | python3 -c '
 import sys, json
-out = "".join(
-    json.loads(line).get("response", "")
-    for line in sys.stdin
-    if line.strip()
-)
-markers = ["<think>", "</think>", "<|channel|>", "<|analysis|>",
-           "<|message|>", "<|start|>", "<|end|>"]
-hit = [m for m in markers if m in out]
+out, done = "", ""
+for line in sys.stdin:
+    if line.strip():
+        d = json.loads(line)
+        out += d.get("response", "")
+        done = d.get("done_reason") or done
+# Same markers as scripts/bench-voice.py LEAK_MARKERS (case-insensitive).
+markers = ["<think>", "</think>", "<|channel|>", "<|analysis|>", "<|message|>",
+           "<|start|>", "<|end|>", "thinking process", "<unused", "<start_of_turn>",
+           "<end_of_turn>"]
+hit = [m for m in markers if m in out.lower()]
 if hit:
     sys.stderr.write("artifact markers present: " + ",".join(hit) + "\n")
+    sys.exit(1)
+# A reply cut off at the token cap proves nothing: a model that prints its chain of
+# thought as plain text (its opening <think> eaten by the template, the closing one
+# past the window) shows no marker in 256 tokens. A short voice answer must finish.
+if done == "length":
+    sys.stderr.write("reply hit the 256-token cap unfinished; unclosed reasoning cannot be ruled out\n")
     sys.exit(1)
 ' \
     || fail "${tag} leaked reasoning artifacts with think=false — fall back to the stock rung"
