@@ -106,7 +106,8 @@ check "stt-gpu: nemo-stt-cpu STT_BUFFERED_DEVICE=cpu" \
 # The agent label reports the engine of each placement, not just the CPU one.
 check "default: agent label names the GPU and CPU engines" \
   "$([ "$(printf '%s' "${DEFAULT_JSON}" | python3 -c 'import json,sys
-print(json.load(sys.stdin)["services"]["agent"]["labels"].get("com.rehearsal.stt_engine",""))')" = "gpu:unified,cpu:buffered" ] && echo true || echo false)"
+c=json.load(sys.stdin).get("services",{}).get("agent",{}).get("labels",{})
+print(c.get("com.rehearsal.stt_engine",""))')" = "gpu:unified,cpu:buffered" ] && echo true || echo false)"
 
 build_arg() {
   printf '%s' "$1" | python3 -c 'import json,sys

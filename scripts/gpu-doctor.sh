@@ -202,9 +202,13 @@ recommend_stt_profile() {
       printf '  STT_BUFFERED_DEVICE=cpu\n'
       return ;;
   esac
-  if [ "${vram}" -ge "${VRAM_FLOOR_MB}" ]; then
+  if [ "${vram}" -ge "${VRAM_FLOOR_MB}" ] && [ "${DEGRADED}" -eq 0 ]; then
     printf '  STT_GPU_ENGINE=unified       # >=16GB -> streaming Parakeet unified on GPU\n'
-    printf '  # (GPU STT also needs STT_FORCE_CPU=0, STT_HEADROOM_MEASURED=1, COMPOSE_PROFILES=stt-gpu)\n'
+    printf '  # (GPU STT also needs STT_FORCE_CPU=0, STT_HEADROOM_MEASURED=1, COMPOSE_PROFILES=stt-gpu;\n'
+    printf '  #  for the parakeet-tdt-0.6b-v2 fallback model use STT_GPU_ENGINE=buffered instead)\n'
+  elif [ "${vram}" -ge "${VRAM_FLOOR_MB}" ]; then
+    printf '  STT_ENGINE=buffered          # >=16GB but a GPU check failed above -> CPU Parakeet\n'
+    printf '  STT_BUFFERED_DEVICE=cpu\n'
   elif [ "${vram}" -ge "${VRAM_HYBRID_MB}" ]; then
     printf '  STT_ENGINE=buffered          # 12-16GB -> Parakeet final on CPU (frees VRAM)\n'
     printf '  STT_BUFFERED_DEVICE=cpu\n'

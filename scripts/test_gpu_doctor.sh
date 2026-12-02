@@ -197,14 +197,23 @@ reset_fake_amd_devices
 FAKE_SMI_CUDA="12.8" FAKE_SMI_VRAM="12288" FAKE_DOCKER="ok" run_doctor ""
 assert_contains "engine-12gb-buffered"  "STT_ENGINE=buffered"
 assert_contains "engine-12gb-cpu-dev"   "STT_BUFFERED_DEVICE=cpu"
+assert_not_contains "engine-12gb-no-gpu-engine" "STT_GPU_ENGINE="
 
 reset_fake_amd_devices
 FAKE_SMI_CUDA="12.8" FAKE_SMI_VRAM="8188" FAKE_DOCKER="ok" run_doctor ""
 assert_contains "engine-8gb-buffered"   "STT_ENGINE=buffered"
+assert_not_contains "engine-8gb-no-gpu-engine" "STT_GPU_ENGINE="
+
+# A 32 GB card whose toolkit probe failed must not be told to opt into GPU STT.
+reset_fake_amd_devices
+FAKE_SMI_CUDA="12.4" FAKE_SMI_VRAM="32607" FAKE_DOCKER="ok" run_doctor ""
+assert_contains "engine-32gb-degraded-buffered" "STT_ENGINE=buffered"
+assert_not_contains "engine-32gb-degraded-no-gpu-engine" "STT_GPU_ENGINE="
 
 reset_fake_amd_devices
 run_doctor "no-nvidia-smi"
 assert_contains "engine-nogpu-buffered" "STT_ENGINE=buffered"
+assert_not_contains "engine-nogpu-no-gpu-engine" "STT_GPU_ENGINE="
 
 # --- F21: the Windows/WSL2 PowerShell doctor must give the CORRECT toolkit remedy --
 # gpu-doctor.ps1 runs on Docker Desktop + WSL2, where GPU support ships WITH Docker

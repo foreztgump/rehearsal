@@ -137,7 +137,7 @@ Before you upgrade, read the speech-recogniser note under Changed: an existing `
   The plugin now reports the engine of the STT it was placed on, and the label lists both
   (`gpu:unified,cpu:buffered` by default).
 - `install`: `scripts/gpu-doctor.sh` advised `STT_ENGINE=buffered` for GPU hosts with 16 GB or
-  more. It now advises `STT_GPU_ENGINE=unified` and the three settings the GPU STT also needs.
+  more. When every check passes it now advises `STT_GPU_ENGINE=unified` and the three settings the GPU STT also needs.
 - `web`: the chosen theme survived a reload only by luck. Saving it from an effect keyed on the
   theme id overwrote the stored choice with the default on mount, which React 19.3 dev Strict
   Mode turned into a lost theme. The setter now persists it.
