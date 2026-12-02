@@ -6,38 +6,60 @@ All notable changes to Rehearsal are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-02
+
+Every framework, image and model in the stack is now current. On the RTX 5090 test host the
+Ollama upgrade alone took client voice-to-voice P50 from 1552 to 1053-1072 ms (Fast) and from
+1634 to 1222-1248 ms (Better). The GPU speech recogniser is now streaming Parakeet unified, with
+live partial transcripts and less VRAM (1688 against 3036 MB). The speech-recogniser change was not
+benchmarked voice-to-voice against v2, because benchmarking was stopped; evidence per change is
+in `benchmarks/`.
+
+Before you upgrade, read the speech-recogniser note under Changed: an existing `.env` that pins
+`STT_MODEL=nvidia/parakeet-tdt-0.6b-v2` must also set `STT_GPU_ENGINE=buffered` and the v2 revision.
+
+### Added
+- `stt` (GPU): live partial transcripts. The new `STT_GPU_ENGINE=unified` streams text while you
+  speak; the v2 engine gave none. The final re-decodes the whole turn once with full attention.
+- `agent`: logs `model.update applied` when the picker swaps the model, `transcript-debug nemo_final`
+  for every final the speech-to-text server sends, and `stt placement=... engine=...` once per session.
+
 ### Changed
-- Better and Floor model ladders, chosen by A/B on the RTX 5090 test host (Ollama 0.40.19, 20-turn
-  voice loop, two runs each; evidence in `benchmarks/TEE-1588/`).
-  - Better: Gemma 4 E4B Heretic stays the default, now pulled from the documented
-    `llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF` (Heretic v1.2.0, 3/100 refusals). It is
-    the same weights file (sha256 `f9dbbe3b...`) as the old `defyma85/...` tag, whose model card was
-    empty. Voice-to-voice P50 1238 ms before, 1240-1254 ms after; agent e2e 304 ms before,
-    265-288 ms after; Ollama VRAM 3602 MB both. Qwen3.5-4B Heretic 2.0 did not beat it (v2v +4%,
-    agent e2e +11-17%) and is an opt-in rung: `BETTER_FIRST_RUNG=hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M ./ollama/pull-and-pin.sh`.
-  - Floor: Qwen3.5-4B Heretic 2.0 is the new top rung. Against the Qwen3-4B-2507 rung: v2v P50 1308 ms
-    to 1286-1294 ms, agent e2e 382 ms to 337-356 ms, Ollama VRAM 3466 MB to 3238 MB, persona-flagged
-    turns 9 to 4-6 of 10. The old rung writes replies of 161-165 words (median) with markdown, and 4 to 6 of 20
-    exceeded the 256-token live cap. Huihui Qwen3.5-2B abliterated is rung 2 and was the fastest
-    model measured (v2v 1031-1076 ms, agent e2e 98-158 ms, VRAM 1700 MB, 1 flagged turn);
-    `FLOOR_FIRST_RUNG=hf.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF:Q4_K_M` makes it the default.
-  - Removed `bartowski/mlabonne_Qwen3-1.7B-abliterated-GGUF` from the Floor ladder: it prints its chain
-    of thought into every reply (20 of 20 over `/v1` with thinking off), which `verify-build.sh` misses.
-  - `ollama/pull-and-pin.sh` now rebuilds each Qwen3.5 and Gemma rung from its weights file with the
-    engine's renderer and parser (`ollama/Modelfile.qwen35`, `.qwen35-2b`, `.gemma-better`), pins the
-    built model (`rehearsal-better`, `rehearsal-floor`), gates it as built, and rejects a GGUF whose
-    sha256 differs from the pinned one. Building from the weights file drops the vision projector the
-    `hf.co` tag also pulls (Gemma +1094 MB, Qwen3.5-4B +574 MB of Ollama VRAM).
-- `tts`: Kokoro-FastAPI images v0.5.0 to v0.10.0 (GPU `v0.10.0-cu128`, CPU, ROCm) and the
-  tag the macOS native script clones. The agent's `/dev/captioned_speech` request and the reply it
-  parses (base64 24 kHz mono WAV plus `[{word,start_time,end_time}]`) are unchanged, and all 13
-  voice ids the app uses still exist (72 voices now, 67 before). Per-sentence TTS first audio on
-  the RTX 5090 is the same: P50 29.2 ms (v0.5.0) vs 29.4 ms (v0.10.0), P95 40.1 vs 39.9 ms, 8
-  sentences x 15 reps. On the merged head, two alternating full-loop runs per
-  version give voice-to-voice P50 1075 and 1051 ms (v0.10.0) vs 1027 and 1112 ms (v0.5.0). The GPU image is 5.18 GB to download (was 8.10 GB). The CPU and ROCm
-  images were checked for shape and boot (CPU) or manifest only (ROCm, no AMD host); the macOS
-  native clone is not tested on a Mac. The new websocket and `/v1/realtime` endpoints are not used
-  yet (TEE-1594).
+- `stt` (GPU): the GPU recogniser is **parakeet-unified-en-0.6b** (NVIDIA Open Model License,
+  accepted for this project) on `nvcr.io/nvidia/nemo-speech:26.07.00` (NeMo Speech 3.0.0,
+  Python 3.13, torch 2.12, numpy 2), pinned by tag and digest, replacing `parakeet-tdt-0.6b-v2`
+  on `nemo:25.11`. Word error rate on 464 LibriSpeech utterances (test-clean / test-other, every
+  12th): v2 1.72% / 3.28% to 1.63% / 3.05% (bf16, the default). Using the streamed text as the
+  final scored 2.06% / 3.77%, worse than v2, so it is not the default. The final decode takes
+  about 32-35 ms against v2's 22-24 ms. STT container VRAM in the stack: 1688 MiB (bf16) against
+  3036 MB for v2 in the committed baseline. The image boots and transcribes on the RTX 5090
+  Laptop (sm_120). Voice-to-voice latency was not benchmarked against v2; one smoke turn read
+  1046 ms. Evidence: `benchmarks/TEE-1587/`. To go back: `STT_GPU_ENGINE=buffered`,
+  `STT_MODEL=nvidia/parakeet-tdt-0.6b-v2` and its `STT_MODEL_REVISION` (both pinned in
+  `.env.example`), then rebuild `nemo-stt`.
+- `stt` (GPU/CPU split): `docker-compose.yml` selects the GPU engine with `STT_GPU_ENGINE`
+  (default `unified`); `STT_ENGINE` now only drives the CPU STT. A `.env` that pins the v2 model
+  without `STT_GPU_ENGINE=buffered` makes the GPU STT refuse to start (`unified` needs a
+  parakeet-unified model).
+- `stt` (CPU): the default CPU recogniser is **parakeet-unified-en-0.6b** (sherpa-onnx int8
+  offline bundle, NVIDIA Open Model License) instead of parakeet-tdt-0.6b-v2, because it scored
+  no worse on the full LibriSpeech sets. WER with the repo's own engine and normaliser,
+  sherpa-onnx 1.13.8, 2 threads, test-clean (2620 utterances) / test-other (2939): v2 1.94% /
+  3.50% to unified 1.84% / 3.36%. Real-time factor is the same within noise (v2 0.067, unified
+  0.063 on a 300-utterance test-clean sample). The 5-clip repo fixture is 1.39% to 2.78% (one
+  word, under the 15% ceiling).
+- `stt`: every baked Hugging Face model is pinned by commit SHA, not `main`: GPU
+  `STT_MODEL_REVISION` (unified `fe53cd88...`, v2 `c00e3877...`) and the CPU legacy Nemotron
+  export `STT_ONNX_SOURCE_MODEL_REVISION` (`ebe59e5a...`). NeMo 3's `from_pretrained` asks the Hub
+  for `main` even offline, so the GPU image bakes the pinned `.nemo` at `/models/stt.nemo` and the
+  backends restore it by path (`STT_MODEL_FILE`).
+- `stt`: dependencies. Both images: `fastapi` 0.115 to 0.165.0, `uvicorn[standard]` 0.34 to 0.55.0,
+  `idna` 3.20, `python-multipart` 0.0.34. GPU: `sherpa-onnx` `==1.13.8` (was `~=1.13`), numpy
+  `~=2.4.4` (was `~=1.26`), `soundfile` 0.14.0. CPU: `sherpa-onnx` `==1.13.8`, `onnxruntime`
+  1.32.0, `sentencepiece` 0.2.3. The baked sherpa bundle dir is now
+  `/models/parakeet-unified-en-0.6b-onnx-int8` (it held the unified content under a v2 name).
+  The CPU base is `python:3.11.18-slim` pinned by index digest in both stages, and the legacy
+  export stage's `nvcr.io/nvidia/nemo:25.11` is digest-pinned too.
 - Ollama image 0.30.11 to 0.40.19 (`-rocm` too). On the RTX 5090 test host, with the same stack
   otherwise, client voice-to-voice P50 went from 1552 to 1053-1072 ms (Fast) and 1634 to
   1222-1248 ms (Better); direct LLM time to first token P50 from 293 to 20 ms (Fast) and 302 to
@@ -46,98 +68,93 @@ All notable changes to Rehearsal are documented here. The format follows
   endpoint no longer substitutes temperature 1.0 when the client sends none; it uses the sampler
   stored in the model file instead. For the Fast and Better GGUFs the engine log shows
   temperature 1.0, top_p 0.95, top_k 64 on live requests. Evidence: `benchmarks/TEE-1585/`.
+- Better and Floor model ladders, chosen by A/B on the RTX 5090 test host (Ollama 0.40.19,
+  20-turn voice loop, two runs each; evidence in `benchmarks/TEE-1588/`).
+  - Better: Gemma 4 E4B Heretic stays the default, now pulled from the documented
+    `llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF` (Heretic v1.2.0, 3/100 refusals). It is
+    the same weights file (sha256 `f9dbbe3b...`) as the old `defyma85/...` tag, whose model card was
+    empty. Voice-to-voice P50 1238 ms before, 1240-1254 ms after; agent e2e 304 ms before,
+    265-288 ms after; Ollama VRAM 3602 MB both. Qwen3.5-4B Heretic 2.0 did not beat it (v2v +4%,
+    agent e2e +11-17%) and is an opt-in rung: `BETTER_FIRST_RUNG=hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M ./ollama/pull-and-pin.sh`.
+  - Floor: Qwen3.5-4B Heretic 2.0 is the new top rung. Against the Qwen3-4B-2507 rung: v2v P50
+    1308 ms to 1286-1294 ms, agent e2e 382 ms to 337-356 ms, Ollama VRAM 3466 MB to 3238 MB,
+    persona-flagged turns 9 to 4-6 of 10. The old rung writes replies of 161-165 words (median)
+    with markdown, and 4 to 6 of 20 exceeded the 256-token live cap. Huihui Qwen3.5-2B abliterated
+    is rung 2 and was the fastest model measured (v2v 1031-1076 ms, agent e2e 98-158 ms, VRAM
+    1700 MB, 1 flagged turn); `FLOOR_FIRST_RUNG=hf.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF:Q4_K_M`
+    makes it the default.
+  - `ollama/pull-and-pin.sh` rebuilds each Qwen3.5 and Gemma rung from its weights file with the
+    engine's renderer and parser (`ollama/Modelfile.qwen35`, `.qwen35-2b`, `.gemma-better`), pins
+    the built model (`rehearsal-better`, `rehearsal-floor`), gates it as built, and rejects a GGUF
+    whose sha256 differs from the pinned one. Building from the weights file drops the vision
+    projector the `hf.co` tag also pulls (Gemma +1094 MB, Qwen3.5-4B +574 MB of Ollama VRAM).
+- `tts`: Kokoro-FastAPI images v0.5.0 to v0.10.0 (GPU `v0.10.0-cu128`, CPU, ROCm) and the tag the
+  macOS native script clones. The agent's `/dev/captioned_speech` request and the reply it parses
+  are unchanged, and all 13 voice ids the app uses still exist (72 voices now, 67 before).
+  Per-sentence TTS first audio on the RTX 5090 is the same: P50 29.2 ms (v0.5.0) vs 29.4 ms
+  (v0.10.0), P95 40.1 vs 39.9 ms, 8 sentences x 15 reps. Two alternating full-loop runs per
+  version give voice-to-voice P50 1075 and 1051 ms (v0.10.0) vs 1027 and 1112 ms (v0.5.0). The GPU
+  image is 5.18 GB to download (was 8.10 GB). The CPU and ROCm images were checked for shape and
+  boot (CPU) or manifest only (ROCm, no AMD host); the macOS native clone is not tested on a Mac.
+  The new websocket and `/v1/realtime` endpoints are not used yet (TEE-1594).
+- `agent`: `livekit-agents`, `livekit-plugins-openai` and `livekit-plugins-turn-detector` 1.6.4 to
+  1.9.0 (exact pins). The private `session.llm._opts.model` / `extra_body` surface the model swap
+  and the reply cap use is unchanged; the startup guard still checks it. Voice activity detection
+  is now `livekit.agents.inference.VAD` called directly, the same engine `silero.VAD.load()`
+  delegated to on 1.6.4 with the same threshold (0.6) and 0.55 s silence, so turn-taking is
+  unchanged. `livekit-plugins-silero` (deprecated) is no longer installed and
+  `livekit-local-inference` is pinned `==0.3.2`.
+- `agent` image: base `ghcr.io/astral-sh/uv:0.13.12-python3.12-trixie-slim` (Debian 13, Python
+  3.12.16), digest-pinned, replacing the bookworm base. Python deps: `httpx` 0.29.0, `aiohttp`
+  3.14.5, `pymupdf` and `pymupdf4llm` 1.28.2, `python-docx` 1.2. `caddy` 2.11.4 to 2.11.9 and the
+  `alpine` stubs 3.21 to 3.24.4 are now digest-pinned too.
 - `web`: Next.js 16.2.9 to 16.4.6, React and react-dom 19.2.7 to 19.3.1, `@types/react` 19.3.3,
-  `@types/node` 26.6.11. The `postcss` override is gone: Next 16.4.6 depends on `postcss` 8.5.23,
-  above the 8.5.10 security floor the override forced. The web base image is pinned to
-  `node:24.23.0-bookworm-slim`.
+  `@types/node` 26.6.11, `livekit-client` 2.20.0 to 2.26.2, `@livekit/components-react` 2.9.21 to
+  2.9.26, `livekit-server-sdk` `^2.15.5` to exact 2.20.1. The `postcss` override is gone: Next
+  16.4.6 depends on `postcss` 8.5.23, above the 8.5.10 security floor the override forced. The web
+  base image is pinned to `node:24.23.0-bookworm-slim`.
+- LiveKit server image v1.10.1 to v1.13.11. `livekit.yaml` needs no change: every key it sets is
+  unchanged in the v1.13.11 config sample.
 - CI: Node 22 to 24 (matches the image), `actions/checkout`, `setup-python` and `setup-node` to v7,
   ruff 0.17.6, basedpyright 1.40.2.
-- LiveKit: server image v1.10.1 to v1.13.11, `livekit-client` 2.20.0 to 2.26.0,
-  `@livekit/components-react` 2.9.21 to 2.9.26, `livekit-server-sdk` `^2.15.5` to exact 2.20.1.
-  `livekit.yaml` needs no change: every key it sets is unchanged in the v1.13.11 config sample.
-- Agent image base: `ghcr.io/astral-sh/uv:0.13.12-python3.12-trixie-slim` (Debian 13, Python 3.12.16),
-  digest-pinned, replacing the bookworm base. Agent Python deps: `httpx` 0.29.0, `aiohttp` 3.14.5,
-  `pymupdf` and `pymupdf4llm` 1.28.2, `python-docx` 1.2. `caddy` 2.11.4 to 2.11.9 and the `alpine`
-  stubs 3.21 to 3.24.4 are now digest-pinned too. Web: `livekit-client` 2.26.2.
-- `stt` (CPU): the default CPU speech recogniser is now **parakeet-unified-en-0.6b**
-  (sherpa-onnx int8 offline bundle, NVIDIA Open Model License) instead of
-  parakeet-tdt-0.6b-v2, because it scored no worse on the full LibriSpeech sets. Word error
-  rate with the repo's own engine and normaliser, sherpa-onnx 1.13.8, 2 threads,
-  LibriSpeech test-clean (2620 utterances) / test-other (2939): v2 1.94% / 3.50% to
-  unified 1.84% / 3.36%. Real-time factor is the same within noise (v2 0.067, unified 0.063 on a
-  300-utterance test-clean sample). The 5-clip repo fixture is 1.39% to
-  2.78% (one word, under the 15% ceiling).
-- `stt` (CPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`).
-- `stt` (GPU): the GPU speech recogniser is now **parakeet-unified-en-0.6b** (NVIDIA Open Model
-  License, accepted for this project) on `nvcr.io/nvidia/nemo-speech:26.07.00` (NeMo Speech 3.0.0,
-  Python 3.13, torch 2.12, numpy 2), pinned by tag and digest, replacing
-  `parakeet-tdt-0.6b-v2` on `nemo:25.11`. It runs the new `STT_GPU_ENGINE=unified`: live partial
-  transcripts (v2 gave none), and a final that re-decodes the whole turn once with full attention.
-  Before and after on 464 LibriSpeech utterances (test-clean / test-other, every 12th), WER:
-  v2 1.72% / 3.28% to 1.63% / 3.05% (bf16, the default). Using the streamed text as the final
-  instead scored 2.06% / 3.77%, worse than v2, so it is not the default. The final decode takes
-  about 32-35 ms against v2's 22-24 ms. STT container VRAM in the stack: 1688 MiB (bf16),
-  against 3036 MB for v2 in the committed baseline. The image boots and transcribes on the
-  RTX 5090 Laptop (sm_120). **Voice-to-voice latency was not benchmarked against v2** (the run was
-  stopped); one smoke turn read 1046 ms. Evidence: `benchmarks/TEE-1587/`. To go back:
-  `STT_GPU_ENGINE=buffered`, `STT_MODEL=nvidia/parakeet-tdt-0.6b-v2` and its
-  `STT_MODEL_REVISION` (both pinned in `.env.example`), then rebuild `nemo-stt`.
-- `stt`: every baked Hugging Face model is pinned by commit SHA, not `main`: GPU
-  `STT_MODEL_REVISION` (unified `fe53cd88...`, v2 `c00e3877...`) and the CPU legacy Nemotron export
-  `STT_ONNX_SOURCE_MODEL_REVISION` (`ebe59e5a...`). NeMo 3's `from_pretrained` asks the Hub for
-  `main` even offline, so the GPU image bakes the pinned `.nemo` at `/models/stt.nemo` and the
-  backends restore it by path (`STT_MODEL_FILE`).
-- `stt` (GPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`), numpy `~=2.4.4` (was `~=1.26`), and the
-  baked sherpa bundle dir is `/models/parakeet-unified-en-0.6b-onnx-int8` (it held the unified
-  content under a v2 name since TEE-1583). `docker-compose.yml` selects the GPU engine with
-  `STT_GPU_ENGINE`; `STT_ENGINE` now only drives the CPU STT. An existing `.env` that pins
-  `STT_MODEL=nvidia/parakeet-tdt-0.6b-v2` must also set `STT_GPU_ENGINE=buffered` and the v2 revision, or
-  the GPU STT refuses to start (it needs a parakeet-unified model for `unified`).
-- `stt` (both images): `fastapi` 0.115 to 0.165.0, `uvicorn[standard]` 0.34 to 0.55.0, `idna` 3.20,
-  `python-multipart` 0.0.34, `soundfile` 0.14.0 (GPU), `onnxruntime` 1.32.0 and `sentencepiece` 0.2.3
-  (CPU). The CPU base is now `python:3.11.18-slim` pinned by index digest, in both stages.
-- `agent`: `livekit-agents`, `livekit-plugins-openai` and `livekit-plugins-turn-detector` 1.6.4 to 1.9.0
-  (exact pins). The private `session.llm._opts.model` / `extra_body` surface the model swap and the
-  reply cap use is unchanged; the startup guard still checks it. Voice activity detection is now
-  `livekit.agents.inference.VAD` called directly, the same engine `silero.VAD.load()` delegated to on
-  1.6.4 with the same threshold (0.6) and 0.55 s silence, so turn-taking is unchanged;
-  `livekit-plugins-silero` (deprecated, onnxruntime only in 1.9.0) is no longer installed and
-  `livekit-local-inference` is pinned `==0.3.2`. The agent now logs `model.update applied` when the
-  picker swaps the model, and `transcript-debug nemo_final` for every final the speech-to-text
-  server sends.
 
 ### Removed
+- `ollama`: `bartowski/mlabonne_Qwen3-1.7B-abliterated-GGUF` is gone from the Floor ladder. It
+  prints its chain of thought into every reply (20 of 20 over `/v1` with thinking off).
+- `agent`: the `livekit-plugins-silero` dependency (see the agent entry under Changed).
 - CI: the pr-agent automated code review workflow is retired. Pull requests are reviewed with
-  Open Code Review (the `ocr-review` status) instead, so the `PR_AGENT_*` repository secrets
-  are no longer read.
+  Open Code Review (the `ocr-review` status) instead, so the `PR_AGENT_*` repository secrets are
+  no longer read.
 
 ### Fixed
 - `agent`: per-turn metrics lost `eou_ms`/`e2e_ms` (and nearly all `stt_ms`) in longer sessions.
   `agent/metrics.py` read LLM and TTS metrics from the plugin event, which can fire before
-  livekit stamps the turn's `speech_id`, so a turn was split across buffers. It now reads
-  every stage from the session `metrics_collected` event, after the stamp, and `stt_ms` is
-  joined to the turn's end-of-utterance record. Every spoken turn logs eou, e2e and stt.
+  livekit stamps the turn's `speech_id`, so a turn was split across buffers. It now reads every
+  stage from the session `metrics_collected` event, after the stamp, and `stt_ms` is joined to the
+  turn's end-of-utterance record. Every spoken turn logs eou, e2e and stt (TEE-1649).
+- `agent`/`compose`: the STT plugin model name and the agent container's `com.rehearsal.stt_engine`
+  label read `STT_ENGINE`, the CPU setting, so they said "buffered" while the GPU served unified.
+  The plugin now reports the engine of the STT it was placed on, and the label lists both
+  (`gpu:unified,cpu:buffered` by default).
+- `install`: `scripts/gpu-doctor.sh` advised `STT_ENGINE=buffered` for GPU hosts with 16 GB or
+  more. When every check passes it now advises `STT_GPU_ENGINE=unified` and the three settings the GPU STT also needs.
 - `web`: the chosen theme survived a reload only by luck. Saving it from an effect keyed on the
   theme id overwrote the stored choice with the default on mount, which React 19.3 dev Strict
   Mode turned into a lost theme. The setter now persists it.
-- `stt` (CPU): the CPU image build failed its sha256 check because upstream re-uploaded
-  the v2 bundle on the mutable `asr-models` tag. The new bundle is pinned by sha256 and a
-  test guards the pin.
+- `stt` (CPU): the CPU image build failed its sha256 check because upstream re-uploaded the v2
+  bundle on the mutable `asr-models` tag. The new bundle is pinned by sha256 and a test guards
+  the pin.
 - `ollama`: `pull-and-pin.sh` aborted the install when a model passed the `verify-build.sh` gate,
   because the gate's PASS line on stdout was captured into the pinned tag and broke the `.env`
-  write. The gate's stdout now goes to stderr. A test covers it (TEE-1650).
+  write. The gate's stdout now goes to stderr (TEE-1650).
 - `ollama`: the `verify-build.sh` thinking-off scan passed a model that prints its reasoning as
-  plain text (Floor 2 `mlabonne_Qwen3-1.7B-abliterated` did), because its closing `</think>` fell
-  past the 256-token window. Check B now asks "What is 17 + 25? Reply with only the number." at
-  temperature 0 and fails on a reasoning marker (the `scripts/bench-voice.py` `LEAK_MARKERS`
-  list, a bare `</think>` included), on an untagged chain-of-thought opener ("Okay, the user ...",
-  "Okay, let's ..."), or on a `done_reason` other than `stop`. A clean model answers in three
-  tokens and stops, while the leaker runs to the cap. The first version of this fix asked
-  "Think step by step" and required `stop`, which failed every clean verbose model (gemma4:e4b, the
-  Gemma and Qwen3.5 Better builds) and sent each gated rung to the stock last rung. On the
-  RTX 5090 host (Ollama 0.40.19), 3 runs per tag: Fast, Better, Floor builds and stock tags pass
-  3 of 3, the leaker fails 3 of 3, and `pull-and-pin.sh` pins the first rung of each ladder
-  (`benchmarks/TEE-1673/`). A test covers it (TEE-1673).
+  plain text, because its closing `</think>` fell past the 256-token window. Check B now asks
+  "What is 17 + 25? Reply with only the number." at temperature 0 and fails on a reasoning marker,
+  on an untagged chain-of-thought opener, or on a `done_reason` other than `stop`. A clean model
+  answers in three tokens and stops, while a leaker runs to the cap. On the RTX 5090 host
+  (Ollama 0.40.19), 3 runs per tag: Fast, Better, Floor builds and stock tags pass 3 of 3, the
+  leaker fails 3 of 3, and `pull-and-pin.sh` pins the first rung of each ladder
+  (`benchmarks/TEE-1673/`, TEE-1673).
 
 ## [0.4.0] - 2026-07-12
 

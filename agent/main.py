@@ -48,7 +48,7 @@ from expressive_mode_tts import ExpressiveModeTTS
 from expressive_tts import ExpressiveTTS
 from nemo_stt import NemoSTT
 from models import MODEL_CHOICES, default_model_choice, resolved_model_tag
-from placement import resolve_stt_placement
+from placement import resolve_stt_engine, resolve_stt_placement
 from kb import KB_AGGREGATE_MAX_TOKENS, KB_MAX_RAW_BYTES, KbParseError, ParsedDoc
 from kb import distill as kb_distill
 from kb import kb_aggregate_is_full
@@ -216,10 +216,17 @@ def build_session(vad: inference.VAD, transcript_correction_cb=None) -> AgentSes
     # what makes a later swap safe — the resolver need not see the live current_model).
     placement = resolve_stt_placement(DEFAULT_MODEL_CHOICE, os.environ)
     stt_url = NEMO_STT_URL if placement == "gpu" else NEMO_STT_CPU_URL
+    stt_engine = resolve_stt_engine(placement, os.environ)
+    logger.info("stt placement=%s engine=%s", placement, stt_engine)
     return AgentSession(
         aec_warmup_duration=AEC_WARMUP_DURATION_S,
         vad=vad,
-        stt=NemoSTT(ws_url=stt_url, language="en", correction_cb=transcript_correction_cb),
+        stt=NemoSTT(
+            ws_url=stt_url,
+            language="en",
+            engine=stt_engine,
+            correction_cb=transcript_correction_cb,
+        ),
         # Thinking-OFF on the hot path (a <think> preamble destroys TTFT and
         # breaks first-sentence TTS). with_ollama connects over Ollama's
         # OpenAI-compat /v1 endpoint, which IGNORES the native `think` field but

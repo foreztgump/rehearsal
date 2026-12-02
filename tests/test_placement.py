@@ -139,6 +139,15 @@ def test_floor_does_not_change_worst_case() -> None:
         "better must remain the worst-case LLM after adding floor"
 
 
+def test_stt_engine_follows_the_placed_service() -> None:
+    """GPU placement reports STT_GPU_ENGINE (default unified), CPU reports STT_ENGINE (default buffered)."""
+    assert placement.resolve_stt_engine("gpu", {}) == "unified"
+    assert placement.resolve_stt_engine("gpu", {"STT_GPU_ENGINE": "buffered", "STT_ENGINE": "x"}) == "buffered"
+    assert placement.resolve_stt_engine("cpu", {}) == "buffered"
+    assert placement.resolve_stt_engine("cpu", {"STT_ENGINE": "streaming", "STT_GPU_ENGINE": "unified"}) == "streaming"
+    assert placement.resolve_stt_engine("cpu", {"STT_ENGINE": ""}) == "buffered"
+
+
 def _run_all() -> None:
     test_force_cpu_first_beats_measured()
     test_default_cpu_when_unmeasured()
@@ -151,6 +160,7 @@ def _run_all() -> None:
     test_no_exception_return_membership_invariant()
     test_floor_choice_resolves_cpu_by_default()
     test_floor_does_not_change_worst_case()
+    test_stt_engine_follows_the_placed_service()
     print("test_placement OK — full llm_choice × STT_FORCE_CPU × STT_HEADROOM_MEASURED matrix",
           file=sys.stderr)
 

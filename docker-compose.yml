@@ -60,10 +60,11 @@ services:
     # the agent must use the in-network service DNS name instead of localhost.
     environment:
       - LIVEKIT_URL=${LIVEKIT_URL:-ws://livekit-server:7880}
-    # STT_ENGINE already reaches the agent via env_file; this label exposes the active
-    # engine config to `docker inspect` without grepping the container environment.
+    # The engine depends on the STT placement the agent resolves per session: the GPU
+    # service runs STT_GPU_ENGINE, the CPU service STT_ENGINE. The label shows both for
+    # `docker inspect`; the agent logs the one in use ("stt placement=... engine=...").
     labels:
-      - "com.rehearsal.stt_engine=${STT_ENGINE:-buffered}"
+      - "com.rehearsal.stt_engine=gpu:${STT_GPU_ENGINE:-unified},cpu:${STT_ENGINE:-buffered}"
     networks:
       - rehearsal
     # depends_on gates the agent on the other services STARTING (Phase 10 change):

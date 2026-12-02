@@ -71,6 +71,16 @@ def test_proxy_and_stub_images_are_digest_pinned() -> None:
         assert all(pinned.match(ln) for ln in lines), f"{name}: {image} must be tag@sha256 pinned"
 
 
+def test_stt_images_are_digest_pinned() -> None:
+    """Every FROM in the GPU and CPU STT Dockerfiles carries a sha256 digest."""
+    for name in ("Dockerfile", "Dockerfile.cpu"):
+        text = (ROOT / "stt" / name).read_text(encoding="utf-8")
+        # A FROM that names a build stage (`export-builder-${...}`) has no registry image to pin.
+        from_lines = [ln for ln in text.splitlines() if ln.startswith("FROM ") and "export-builder" not in ln.split()[1]]
+        assert from_lines, f"stt/{name} must have a FROM line"
+        assert all("@sha256:" in ln for ln in from_lines), f"stt/{name}: every FROM must carry a digest"
+
+
 if __name__ == "__main__":
     test_agent_base_is_digest_pinned()
     test_agent_runs_as_non_root()
@@ -78,4 +88,5 @@ if __name__ == "__main__":
     test_web_runs_as_non_root()
     test_web_has_healthcheck()
     test_proxy_and_stub_images_are_digest_pinned()
+    test_stt_images_are_digest_pinned()
     print("ok: Dockerfile hardening (F34)")

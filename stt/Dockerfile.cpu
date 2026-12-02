@@ -30,7 +30,7 @@ WORKDIR /build
 RUN mkdir -p /build/onnx
 
 # Opt-in (STT_ENGINE=streaming on CPU): the real exporter. Only built when selected.
-FROM nvcr.io/nvidia/nemo:25.11 AS export-builder-1
+FROM nvcr.io/nvidia/nemo:25.11@sha256:0adfd600a7e5d62bb71c751fa3fb712cf3ced38e9b6e4718ed609eae404e223b AS export-builder-1
 WORKDIR /build
 # Single-sourced tags (no hardcoded literal in this Dockerfile body — Compose
 # build.args supply them from env). STT_MODEL = source .nemo; STT_ONNX_MODEL = export
