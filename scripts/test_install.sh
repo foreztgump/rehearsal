@@ -218,5 +218,20 @@ else
   printf -- '------ install output ------\n%s\n----------------------------\n' "$(cat "$WORK/h.out")"
 fi
 
+# --- Scenario I: down.sh removes orphans and passes args through ------------
+# A stack started with an extra -f override (docker-compose.proxy.yml adds `proxy`)
+# leaves that container and the network behind on a plain `docker compose down`.
+BIN_I="$WORK/bin_i"; build_path "$BIN_I"
+make_shim "$BIN_I" docker 'echo "docker $*" >> "$PWD/down.log"; exit 0'
+( cd "$WORK" && env -i PATH="$BIN_I" bash down.sh -v >i.out 2>&1 ) && rci=0 || rci=$?
+if [ "${rci:-1}" -eq 0 ] \
+   && grep -qx 'docker compose down --remove-orphans -v' "$WORK/down.log" 2>/dev/null; then
+  ok "Scenario I: down.sh removes orphans and passes args through"
+else
+  bad "Scenario I: down.sh call wrong (rc=$rci): $(cat "$WORK/down.log" 2>/dev/null)"
+fi
+grep -q 'docker compose down --remove-orphans @args' down.ps1 \
+  && ok "down.ps1 removes orphans" || bad "down.ps1 does not pass --remove-orphans"
+
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
