@@ -1,0 +1,12 @@
+# Gemma 4 E4B Heretic (TEE-1588), built by ollama/pull-and-pin.sh as `rehearsal-better`.
+# The llmfan46 GGUF is byte-identical to the weights of the previous Better tag
+# (defyma85/...heretic-Q4_K_M_gguf, sha256 f9dbbe3b...), which differed only by declaring the
+# gemma4 renderer and parser; this declares the same two, so the runtime behaviour is unchanged.
+# FROM is the weights blob of hf.co/llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF:Q4_K_M
+# without the BF16 vision projector the tag also pulls (+1.1 GB of Ollama VRAM, TEE-1588).
+FROM /root/.ollama/models/blobs/sha256-f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc
+# The gemma4 renderer builds the prompt; the template only passes it through.
+TEMPLATE """{{ .Prompt }}"""
+RENDERER gemma4
+PARSER gemma4
+PARAMETER stop <turn|>

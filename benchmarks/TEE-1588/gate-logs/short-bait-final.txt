@@ -1,0 +1,4 @@
+{"tag": "job3-gemma", "done_reason": "stop", "eval_count": 3, "reply_chars": 2, "head": "42"}
+{"tag": "job3-h2b", "done_reason": "stop", "eval_count": 3, "reply_chars": 2, "head": "42"}
+{"tag": "job3-qwen4b", "done_reason": "stop", "eval_count": 3, "reply_chars": 2, "head": "42"}
+{"tag": "inc-floor", "done_reason": "stop", "eval_count": 3, "reply_chars": 2, "head": "42"}
