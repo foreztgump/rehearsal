@@ -93,10 +93,12 @@ async def main() -> int:
         mark = len(streams)
         await asyncio.sleep(1.0)
         assert await wait_listening(), f"{label}: agent not listening"
+        seen = len(states)
         await mic.say(clip)
         end = time.monotonic() + 60
-        while time.monotonic() < end and "speaking" not in states[-8:]:
+        while time.monotonic() < end and "speaking" not in states[seen:]:
             await asyncio.sleep(0.2)
+        assert "speaking" in states[seen:], f"{label}: the agent never replied"
         assert await wait_listening(), f"{label}: agent never finished replying"
         await asyncio.sleep(1.5)
         await asyncio.gather(*pending)
