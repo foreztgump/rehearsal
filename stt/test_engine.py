@@ -1094,6 +1094,74 @@ def _assert_buffered_raw_silence_endpoint_is_not_chunk_quantized() -> None:
     assert final["text"].startswith("buffered:"), "final must come from the buffered backend"
 
 
+def _assert_unified_step_schedule() -> None:
+    """parakeet-unified backend: the first NeMo window waits for chunk + right context, later
+    ones for one chunk; finalize flushes the leftover as the last window; a turn reset starts
+    over; bad window knobs fail at import. The model itself (torch/NeMo) is stubbed out."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    code = (
+        "import types, numpy as np\n"
+        "import backend_parakeet_unified as b\n"
+        "assert b.STREAMS is True and (b.LEFT_MS, b.CHUNK_MS, b.RIGHT_MS) == (5600, 160, 400)\n"
+        "ms = 16  # samples per ms\n"
+        "model = b.Engine(None, None, types.SimpleNamespace(chunk=160 * ms, right=400 * ms), 1280, None)\n"
+        "windows = []\n"
+        "def advance(m, st, window, *, last):\n"
+        "    windows.append((len(window) // ms, last)); st['text'] = f'steps={len(windows)}'\n"
+        "b._advance = advance\n"
+        "b._turn_fields = lambda m: {'pending': np.zeros(0, np.float32), 'started': False, 'text': ''}\n"
+        "state = b.new_stream_state(model)\n"
+        "pcm = lambda n: b'\\x01\\x00' * (n * ms)  # n ms of int16\n"
+        "assert b.decode_chunk(model, state, pcm(320)) == ''  # 320 < 560: no window yet\n"
+        "assert b.decode_chunk(model, state, pcm(320)) == 'steps=1'  # 640: first window 560\n"
+        "assert windows == [(560, False)]\n"
+        "assert b.decode_chunk(model, state, pcm(320)) == 'steps=3'  # 80 + 320 pending: two chunks\n"
+        "assert windows[1:] == [(160, False), (160, False)]\n"
+        "assert b.finalize(model, state) == 'steps=4' and windows[-1] == (80, True)\n"
+        "b.reset_turn_state(state); windows.clear()\n"
+        "assert state['text'] == '' and state['started'] is False\n"
+        "assert b.finalize(model, state) == '' and windows == []  # nothing fed: no step\n"
+        "b.decode_chunk(model, state, pcm(100)); assert b.finalize(model, state) == 'steps=1'\n"
+        "assert windows == [(100, True)]  # short turn: one last window\n"
+    )
+    env = {k: v for k, v in os.environ.items() if not k.startswith("STT_UNIFIED")} | {"STT_MODEL": "x"}
+    proc = subprocess.run([sys.executable, "-c", code], cwd=here, env=env, capture_output=True, text=True)
+    assert proc.returncode == 0, f"unified step schedule failed: {proc.stderr.strip()}"
+    for knob, bad in (("STT_UNIFIED_CHUNK_MS", "100"), ("STT_UNIFIED_RIGHT_MS", "-80"),
+                      ("STT_UNIFIED_LEFT_MS", "abc"), ("STT_UNIFIED_DTYPE", "int8")):
+        proc = subprocess.run(
+            [sys.executable, "-c", "import backend_parakeet_unified"], cwd=here,
+            env=env | {knob: bad}, capture_output=True, text=True)
+        assert proc.returncode != 0 and knob in proc.stderr, f"{knob}={bad} must fail fast: {proc.stderr}"
+
+
+def _assert_unified_engine_dispatch() -> None:
+    """STT_ENGINE=unified runs the unified backend as BOTH primary and final (streaming
+    semantics: no server-owned PCM buffer), and the CPU runtime refuses it."""
+    import importlib, types
+    from test_dispatch import _install_fastapi_stub
+
+    stub = types.ModuleType("backend_parakeet_unified")
+    stub.STREAMS = True
+    for name in ("load_model", "new_stream_state", "decode_chunk", "finalize", "reset_turn_state"):
+        setattr(stub, name, lambda *a, **k: None)
+    sys.modules["backend_parakeet_unified"] = stub
+    _install_fastapi_stub()
+    os.environ["STT_ENGINE"] = "unified"; os.environ["STT_RUNTIME"] = "gpu"
+    sys.modules.pop("server", None)
+    server = importlib.import_module("server")
+    assert server._primary is stub and server._final is stub
+    assert server._ACCUMULATE_PCM is False and server._PRIMARY_STREAMS is True
+    os.environ["STT_RUNTIME"] = "cpu"
+    sys.modules.pop("server", None)
+    try:
+        importlib.import_module("server")
+    except SystemExit as exc:
+        assert "unified" in str(exc)
+    else:
+        raise AssertionError("STT_ENGINE=unified on the cpu runtime must SystemExit")
+
+
 def _self_check() -> None:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     _assert_parakeet_imports_without_ort()
@@ -1126,6 +1194,8 @@ def _self_check() -> None:
     _assert_config_handshake_is_guarded()
     _assert_raw_silence_endpoint_is_not_chunk_quantized()
     _assert_buffered_raw_silence_endpoint_is_not_chunk_quantized()
+    _assert_unified_step_schedule()
+    _assert_unified_engine_dispatch()
     print("engine _self_check OK — seam, GPU buffered Parakeet, hybrid, voiced-stall EOU, trimmed PCM, debug WAV, I1 finalize-boundary, M2 reset-pcm, F2 streaming-dur-ms, raw-silence EOU, O7 buffered-raw-silence EOU, F7 buffered-silence-trim, F8 offline-lock+size+wav-validation",
           file=sys.stderr)
 

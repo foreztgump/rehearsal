@@ -65,19 +65,25 @@ logger.propagate = False
 
 # --- Engine + backend dispatch (validate-or-SystemExit) ---------------------
 # STT_RUNTIME selects the DEVICE for STT (gpu→NeMo Parakeet, cpu→sherpa Parakeet).
-# STT_ENGINE selects the MODE: buffered (default Parakeet final), streaming (legacy
-# Nemotron/ONNX streaming), hybrid (legacy Nemotron partials + Parakeet correction).
-# The server composes a `_primary` backend (deltas + EOU) and a `_final` backend
-# (authoritative transcript); they are the SAME module for streaming/buffered.
+# STT_ENGINE selects the MODE: unified (GPU default: streaming parakeet-unified, partials
+# plus a final that needs no second decode), buffered (Parakeet final only, the fallback),
+# streaming (legacy Nemotron/ONNX streaming), hybrid (legacy Nemotron partials + Parakeet
+# correction). The server composes a `_primary` backend (deltas + EOU) and a `_final`
+# backend (authoritative transcript); they are the SAME module for unified/streaming/buffered.
 RUNTIME = os.environ.get("STT_RUNTIME", "gpu")
 if RUNTIME not in ("gpu", "cpu"):
     raise SystemExit(f"STT_RUNTIME must be gpu|cpu, got {RUNTIME!r}")
 ENGINE = os.environ.get("STT_ENGINE", "buffered")
-if ENGINE not in ("streaming", "buffered", "hybrid"):
-    raise SystemExit(f"STT_ENGINE must be streaming|buffered|hybrid, got {ENGINE!r}")
+if ENGINE not in ("unified", "streaming", "buffered", "hybrid"):
+    raise SystemExit(f"STT_ENGINE must be unified|streaming|buffered|hybrid, got {ENGINE!r}")
+if ENGINE == "unified" and RUNTIME != "gpu":
+    raise SystemExit("STT_ENGINE=unified needs STT_RUNTIME=gpu (NeMo); the CPU runtime is buffered")
 
 # ponytail: dispatch-derivation intermediates — runtime logic uses _primary/_final, not these.
-_STREAMING_BACKEND = "backend_nemo" if RUNTIME == "gpu" else "backend_onnx"
+_STREAMING_BACKEND = (
+    "backend_parakeet_unified" if ENGINE == "unified"
+    else "backend_nemo" if RUNTIME == "gpu" else "backend_onnx"
+)
 _BUFFERED_BACKEND = "backend_parakeet_nemo" if RUNTIME == "gpu" else "backend_parakeet"
 _PRIMARY_BACKEND = _BUFFERED_BACKEND if ENGINE == "buffered" else _STREAMING_BACKEND
 _FINAL_BACKEND = _BUFFERED_BACKEND if ENGINE == "buffered" else (
@@ -106,7 +112,8 @@ _CLIP_INT16 = 32700
 STREAM_CHUNK_MS = int(os.environ.get("STT_STREAM_CHUNK_MS", "320"))
 _STREAM_CHUNK_BYTES = (SAMPLE_RATE * STREAM_CHUNK_MS // 1000) * _BYTES_PER_SAMPLE
 
-# Autonomous end-of-utterance window. The livekit-agents 1.6.4 turn pipeline does
+# Autonomous end-of-utterance window. The livekit-agents turn pipeline (1.9.0 flushes
+# at turn boundaries only for an STT with manual_flush, which NemoSTT lacks) does
 # NOT send a {"type":"flush"} when the user stops talking — it pushes SILENCE into
 # the STT stream and waits for the plugin to emit FINAL_TRANSCRIPT on its own
 # (provider-side endpointing, like Deepgram/AssemblyAI). _run_eou_detection then

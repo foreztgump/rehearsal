@@ -4,11 +4,10 @@
 # precedent (docker-compose.yml:122-124) documents that stock PyTorch builds ship
 # sm_50..sm_90 kernels only and crash on Blackwell (RTX 50-series, sm_120) at
 # startup with "no kernel image is available for execution on the device". A
-# CUDA-12.8 base is REQUIRED; the operator confirms sm_120 kernel execution on the
-# real RTX 5090 at the 09-STT-VERIFY GPU gate. nvcr.io/nvidia/nemo:25.11 ships NeMo
-# + an sm_120-capable torch preinstalled (alt: nvcr.io/nvidia/pytorch:25.11-py3 +
-# pip install nemo_toolkit[asr] — uncomment the line in requirements.txt).
-FROM nvcr.io/nvidia/nemo:25.11
+# CUDA-12.8 base is REQUIRED. nemo-speech:26.07.00 ships NeMo Speech 3.0.0 (parakeet-unified
+# needs NeMo >= 2.7.3) and an sm_120-capable torch preinstalled; booted on an RTX 5090 Laptop
+# (benchmarks/TEE-1587). Pinned by tag AND index digest so the base cannot drift.
+FROM nvcr.io/nvidia/nemo-speech:26.07.00@sha256:b8b1c094f1bbd1a28acec4a742ae8984f420c021293dd68e7cadb21ac2963ef0
 
 WORKDIR /app
 
@@ -16,13 +15,13 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends bash bzip2 ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Single-sourced model tag (default: non-streaming Parakeet; no hardcoded literal in this Dockerfile body — the
+# Single-sourced model tag (default: streaming parakeet-unified; no hardcoded literal in this Dockerfile body — the
 # Compose build.args supplies it from the single-sourced STT_MODEL env, AGENTS.md).
 ARG STT_MODEL
 # Revision pin (15a Item 2a). No default literal here (mirrors ARG STT_MODEL) — the
-# single-sourced value comes from Compose build.args (${STT_MODEL_REVISION:-main}), so a
-# bare `docker build` without the arg fails LOUD at snapshot_download rather than silently
-# baking `main`. Operator pins the March-2026 commit SHA so the baked weights never drift.
+# single-sourced value comes from Compose build.args (a commit SHA, never `main`), so a
+# bare `docker build` without the arg fails LOUD at snapshot_download and the baked weights
+# never drift.
 ARG STT_MODEL_REVISION
 
 # Server deps the base image does not already ship (torch/CUDA/NeMo come from the
@@ -31,7 +30,7 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 # server.py imports the selected backend by STT_ENGINE/STT_RUNTIME.
-COPY server.py backend_common.py backend_nemo.py backend_parakeet.py backend_parakeet_nemo.py ./
+COPY server.py backend_common.py backend_nemo.py backend_parakeet.py backend_parakeet_nemo.py backend_parakeet_unified.py ./
 
 # Bake the GPU STT .nemo into the image at build (the NeMo equivalent of
 # agent/Dockerfile's `download-files`) so the container starts offline-capable
@@ -52,9 +51,9 @@ ENV STT_MODEL=${STT_MODEL}
 # Runtime loads ONLY from the baked, pinned cache — never re-resolves a newer main.
 ENV HF_HUB_OFFLINE=1
 
-# Sherpa-onnx int8 bundle baked offline for CPU Parakeet and legacy hybrid correction;
-# GPU buffered uses backend_parakeet_nemo.py with the baked STT_MODEL instead.
-ENV STT_PARAKEET_MODEL=/models/parakeet-tdt-0.6b-v2-onnx-int8
+# Sherpa-onnx int8 bundle baked offline for legacy hybrid correction; the GPU engines
+# (unified, buffered) load the baked STT_MODEL through NeMo instead.
+ENV STT_PARAKEET_MODEL=/models/parakeet-unified-en-0.6b-onnx-int8
 COPY fetch_parakeet_onnx.sh ./fetch_parakeet_onnx.sh
 RUN bash ./fetch_parakeet_onnx.sh "${STT_PARAKEET_MODEL}"
 

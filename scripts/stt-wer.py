@@ -2,6 +2,7 @@
 """R3 G1/G5 accuracy harness: WER + trailing-word cut-off check."""
 from __future__ import annotations
 
+import importlib
 import json
 import os
 import re
@@ -16,6 +17,8 @@ CUTOFF_TAIL_WORDS = 3
 SELF_CHECK_WER_CEILING = 0.15
 SAMPLE_RATE = 16000
 CUTOFF_DROP_EXIT = 1
+STREAM_CHUNK_MS = 320  # what the server feeds a streaming backend (STT_STREAM_CHUNK_MS)
+STREAM_TAIL_MS = 640  # trailing silence before the server finalizes (STT_ENDPOINT_SILENCE_MS)
 PUNCTUATION = re.compile(r"[^\w\s]")
 
 
@@ -33,17 +36,24 @@ def read_wav_pcm(path: str) -> bytes:
 
 
 def load_engine_model():
+    """Load the backend named by STT_WER_BACKEND (default: the CPU sherpa-onnx buffered one)."""
     sys.path.insert(0, os.path.join(REPO_ROOT, "stt"))
-    import backend_parakeet as engine
-
+    engine = importlib.import_module(os.environ.get("STT_WER_BACKEND", "backend_parakeet"))
     return engine, engine.load_model()
 
 
 def transcribe(engine_model: tuple, pcm: bytes) -> str:
-    """Run the real buffered Parakeet engine over PCM."""
+    """Run the real engine over PCM: buffered engines get the whole turn, streaming ones live-sized
+    chunks plus the endpoint silence the server waits for before it finalizes."""
     engine, model = engine_model
     state = engine.new_stream_state(model)
-    state["_turn_pcm"] = bytearray(pcm)
+    if not engine.STREAMS:
+        state["_turn_pcm"] = bytearray(pcm)
+        return engine.finalize(model, state)
+    padded = pcm + b"\x00\x00" * (SAMPLE_RATE * STREAM_TAIL_MS // 1000)
+    step = SAMPLE_RATE * STREAM_CHUNK_MS // 1000 * 2
+    for start in range(0, len(padded), step):
+        engine.decode_chunk(model, state, padded[start:start + step])
     return engine.finalize(model, state)
 
 
@@ -82,7 +92,7 @@ def run_aggregate() -> int:
         hypotheses.append(normalize(hypothesis))
         print(f"{fixture['clip']}: WER={word_error_rate(reference, hypothesis):.3f} "
               f"drop={trailing_drop(reference, hypothesis)}")
-    print(f"AGGREGATE int8 Parakeet WER = {jiwer.wer(references, hypotheses):.4f} "
+    print(f"AGGREGATE {engine_model[0].__name__} WER = {jiwer.wer(references, hypotheses):.4f} "
           f"over {len(references)} clips")
     return 0
 

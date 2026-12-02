@@ -93,16 +93,29 @@ for svc in ollama kokoro; do
   check "stt-gpu: ${svc} has GPU reservation" "$(has_gpu_reservation "${GPU_JSON}" "${svc}")"
 done
 
-# 4. R3 final guard: STT_ENGINE resolves to buffered, and the CPU service never
-#    receives a CUDA provider request even when the GPU service does.
+# 4. R3 final guard: the CPU STT_ENGINE resolves to buffered and the GPU one to unified
+#    (STT_GPU_ENGINE), and the CPU service never receives a CUDA provider request even when
+#    the GPU service does.
 check "default: nemo-stt-cpu STT_ENGINE=buffered" \
   "$([ "$(env_var_value "${DEFAULT_JSON}" nemo-stt-cpu STT_ENGINE)" = "buffered" ] && echo true || echo false)"
-check "stt-gpu: nemo-stt STT_ENGINE=buffered" \
-  "$([ "$(env_var_value "${GPU_JSON}" nemo-stt STT_ENGINE)" = "buffered" ] && echo true || echo false)"
+check "stt-gpu: nemo-stt STT_ENGINE=unified" \
+  "$([ "$(env_var_value "${GPU_JSON}" nemo-stt STT_ENGINE)" = "unified" ] && echo true || echo false)"
 check "stt-gpu: nemo-stt-cpu STT_ENGINE=buffered" \
   "$([ "$(env_var_value "${GPU_JSON}" nemo-stt-cpu STT_ENGINE)" = "buffered" ] && echo true || echo false)"
 check "stt-gpu: nemo-stt-cpu STT_BUFFERED_DEVICE=cpu" \
   "$([ "$(env_var_value "${GPU_JSON}" nemo-stt-cpu STT_BUFFERED_DEVICE)" = "cpu" ] && echo true || echo false)"
+
+# 4b. TEE-1587: every STT image bakes weights at a commit SHA, never a moving ref like `main`.
+# build_arg <json> <service> <arg> -> resolved build arg (empty if unset)
+build_arg() {
+  printf '%s' "$1" | python3 -c 'import json,sys
+c=json.load(sys.stdin).get("services",{}).get(sys.argv[1],{})
+print(c.get("build",{}).get("args",{}).get(sys.argv[2],""))' "$2" "$3"
+}
+for svc in nemo-stt nemo-stt-cpu; do
+  check "stt-gpu: ${svc} STT_MODEL_REVISION is a 40-hex commit SHA" \
+    "$(build_arg "${GPU_JSON}" "${svc}" STT_MODEL_REVISION | grep -Eq '^[0-9a-f]{40}$' && echo true || echo false)"
+done
 
 # 5. R7 CPU-TTS override render: kokoro becomes the CPU image with NO GPU reservation.
 CPU_TTS_JSON="$(docker compose -f docker-compose.yml -f docker-compose.cpu-tts.yml config --format json 2>/dev/null || true)"
