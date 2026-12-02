@@ -50,7 +50,7 @@ ENV STT_MODEL=${STT_MODEL}
 # Runtime loads ONLY from the baked, pinned file — never reaches the Hub.
 ENV HF_HUB_OFFLINE=1
 # NeMo's own streaming scripts set this: variable-length windows otherwise fragment the allocator
-# (measured 3.0 GB resident with it for fp32 against 3.5 GB reserved without).
+# (fp32, 464 LibriSpeech utterances: 2640 MB reserved with it, 3062 MB without).
 ENV PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 # Sherpa-onnx int8 bundle baked offline for legacy hybrid correction; the GPU engines
