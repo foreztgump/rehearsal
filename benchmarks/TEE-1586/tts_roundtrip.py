@@ -1,14 +1,7 @@
 #!/usr/bin/env python3
-"""Speak the A/B sentences through Kokoro /dev/captioned_speech, then transcribe the audio with the
-stack's own STT (whole-file POST) and report word error rate against the sentence. A TTS that
-returns the right shape but garbled speech fails here.
-
-  uv run --no-project --python 3.12 --with httpx==0.29.0 --with jiwer==4.0.0 \
-    python3 benchmarks/TEE-1586/tts_roundtrip.py http://127.0.0.1:8880 http://127.0.0.1:18000 out.json
-"""
 from __future__ import annotations
 
-import audioop  # noqa: deprecated, removed in 3.13; the bench runs 3.12
+import audioop
 import base64
 import json
 import re
@@ -20,13 +13,12 @@ import httpx
 import jiwer
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ab_tts import SENTENCES  # noqa: E402  (also puts agent/ on sys.path)
+from ab_tts import SENTENCES  # noqa: E402
 from captioned_gate import captioned_request_body  # noqa: E402
 from persona import DEFAULT_PERSONA  # noqa: E402
 
 
 def stt_wav(audio: bytes) -> bytes:
-    """Kokoro's 24 kHz streaming-header WAV as the 16 kHz mono WAV the STT accepts."""
     pcm = audio[audio.index(b"data") + 8:]
     pcm, _ = audioop.ratecv(pcm, 2, 1, 24000, 16000, None)
     return (b"RIFF" + struct.pack("<I", 36 + len(pcm)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, 16000, 32000, 2, 16)

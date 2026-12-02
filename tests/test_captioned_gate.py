@@ -31,9 +31,7 @@ def test_words_drop_empty_and_map_fields():
 
 
 def test_captured_kokoro_response_parses():
-    """A real /dev/captioned_speech reply from Kokoro-FastAPI v0.10.0 (sentence "Hi there.",
-    avatar on), parsed the way agent/captioned_tts.py does. Kokoro writes a streaming WAV
-    header (RIFF size 0xFFFFFFFF); the emitter must still see 24 kHz mono 16-bit PCM."""
+    """Kokoro writes a streaming WAV header (RIFF size 0xFFFFFFFF)."""
     path = os.path.join(os.path.dirname(__file__), "fixtures", "kokoro", "captioned_speech_v0.10.0.json")
     with open(path) as f:
         data = json.load(f)

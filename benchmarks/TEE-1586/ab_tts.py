@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Kokoro /dev/captioned_speech A/B probe (TEE-1586): shape check plus first-audio timing.
-
-Sends the agent's own request body (agent/captioned_gate.py) for a fixed sentence list, so two
-Kokoro images are timed on identical input. Run once per image, then compare the JSON files.
-
-  uv run --no-project --python 3.12 --with httpx==0.29.0 \
-    python3 benchmarks/TEE-1586/ab_tts.py http://127.0.0.1:18880 v0.10.0-gpu out.json [--capture resp.json]
-"""
 from __future__ import annotations
 
 import argparse
@@ -45,7 +37,6 @@ def pct(xs: list[float], q: float) -> float:
 
 
 def check_shape(data: dict, text: str) -> dict:
-    """Parse a captioned response the way agent/captioned_tts.py does, plus WAV sanity."""
     assert set(data) >= {"audio", "timestamps"}, f"keys: {sorted(data)}"
     audio = base64.b64decode(data["audio"])
     # Kokoro writes a streaming WAV header (RIFF and data sizes 0xFFFFFFFF), which `wave` cannot

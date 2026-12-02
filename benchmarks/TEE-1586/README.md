@@ -37,3 +37,12 @@ One turn at the same position in the run stalls for 2.3 to 2.8 s in all four soa
 The extra slow turns in new-1 are inside Ollama: its own request log shows four 2.5 to 2.7 s chat completions in new-1 against one in each of the other three soak runs, so the time is spent generating the reply, before Kokoro is asked for audio (agent TTS TTFB for those turns is 55 to 94 ms). Over all runs the stall counts still lean to the new arm, so this is not proven noise; repeat on a quiet host before trusting a P95 at n=20.
 
 TTS first-audio A/B on identical sentences: `tts-ab.md`. TTS to STT round trip (8 sentences, mean WER 0.0 for both images): `roundtrip/`.
+
+## Rerun
+
+```bash
+uv run --no-project --python 3.12 --with httpx==0.29.0 python3 benchmarks/TEE-1586/ab_tts.py http://127.0.0.1:18880 <label> out.json [--capture resp.json]
+uv run --no-project --python 3.12 --with httpx==0.29.0 --with jiwer==4.0.0 python3 benchmarks/TEE-1586/tts_roundtrip.py http://127.0.0.1:8880 http://127.0.0.1:18000 out.json
+```
+
+`tts_roundtrip.py` uses `audioop`, so it needs Python 3.12 or older.

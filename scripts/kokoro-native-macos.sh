@@ -27,7 +27,7 @@
 set -euo pipefail
 
 # --- constants ---------------------------------------------------------------
-KOKORO_TAG="v0.10.0"                      # pinned: release tag, matches the Docker images.
+KOKORO_TAG="v0.10.0"
 KOKORO_REPO="https://github.com/remsky/Kokoro-FastAPI.git"
 KOKORO_DIR="${KOKORO_NATIVE_DIR:-$HOME/.rehearsal/kokoro-fastapi}"
 KOKORO_PORT=8880
