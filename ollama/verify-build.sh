@@ -125,6 +125,7 @@ for line in sys.stdin:
         d = json.loads(line)
         out += d.get("response", "")
         done = d.get("done_reason") or done
+sys.stderr.write("Check B: done_reason=" + repr(done) + " reply=" + repr(out[:60]) + "\n")
 # Same markers as scripts/bench-voice.py LEAK_MARKERS (case-insensitive).
 markers = ["<think>", "</think>", "<|channel|>", "<|analysis|>", "<|message|>",
            "<|start|>", "<|end|>", "thinking process", "<unused", "<start_of_turn>",
