@@ -1,8 +1,8 @@
 # Rehearsal LiveKit agent worker image (Plan 01-03).
 #
 # Extends the 01-01 uv-based placeholder: installs the pinned deps with uv (NOT
-# pip — AGENTS.md mandates the Python agent runs via uv) and bakes the Silero VAD
-# + MultilingualModel turn-detector weights into the image at build time with
+# pip — AGENTS.md mandates the Python agent runs via uv) and bakes the
+# MultilingualModel turn-detector weights into the image at build time with
 # `download-files`, so the container starts fully offline-capable (no weight
 # download at runtime, no network egress — PERF-03 / DEPLOY-02).
 # F34: digest-pin the base (was the moving ghcr.io/astral-sh/uv:python3.12-bookworm-slim
@@ -34,7 +34,8 @@ COPY requirements.txt ./
 RUN uv venv /app/.venv \
     && uv pip install --no-cache --python /app/.venv/bin/python -r requirements.txt
 
-# Pre-fetch VAD + turn-detector weights into the image (offline-capable).
+# download-files fetches only the turn-detector weights (openai has none; Silero VAD ships in
+# livekit-local-inference).
 RUN python -m livekit.agents download-files
 
 # Worker entrypoint + metrics scaffold (main.py reuses the warmup logic inline).

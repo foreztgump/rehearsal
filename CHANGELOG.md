@@ -35,6 +35,15 @@ All notable changes to Rehearsal are documented here. The format follows
   image runs the same fetch script, so its sherpa bundle becomes the unified one under
   the old v2-named dir until the GPU image is updated (TEE-1587).
 - `stt` (CPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`).
+- `agent`: `livekit-agents`, `livekit-plugins-openai` and `livekit-plugins-turn-detector` 1.6.4 to 1.9.0
+  (exact pins). The private `session.llm._opts.model` / `extra_body` surface the model swap and the
+  reply cap use is unchanged; the startup guard still checks it. Voice activity detection is now
+  `livekit.agents.inference.VAD` called directly, the same engine `silero.VAD.load()` delegated to on
+  1.6.4 with the same threshold (0.6) and 0.55 s silence, so turn-taking is unchanged;
+  `livekit-plugins-silero` (deprecated, onnxruntime only in 1.9.0) is no longer installed and
+  `livekit-local-inference` is pinned `==0.3.2`. The agent now logs `model.update applied` when the
+  picker swaps the model, and `transcript-debug nemo_final` for every final the speech-to-text
+  server sends.
 
 ### Removed
 - CI: the pr-agent automated code review workflow is retired. Pull requests are reviewed with
