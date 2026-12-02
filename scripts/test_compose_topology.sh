@@ -93,9 +93,7 @@ for svc in ollama kokoro; do
   check "stt-gpu: ${svc} has GPU reservation" "$(has_gpu_reservation "${GPU_JSON}" "${svc}")"
 done
 
-# 4. R3 final guard: the CPU STT_ENGINE resolves to buffered and the GPU one to unified
-#    (STT_GPU_ENGINE), and the CPU service never receives a CUDA provider request even when
-#    the GPU service does.
+# 4. R3 final guard
 check "default: nemo-stt-cpu STT_ENGINE=buffered" \
   "$([ "$(env_var_value "${DEFAULT_JSON}" nemo-stt-cpu STT_ENGINE)" = "buffered" ] && echo true || echo false)"
 check "stt-gpu: nemo-stt STT_ENGINE=unified" \
@@ -105,8 +103,6 @@ check "stt-gpu: nemo-stt-cpu STT_ENGINE=buffered" \
 check "stt-gpu: nemo-stt-cpu STT_BUFFERED_DEVICE=cpu" \
   "$([ "$(env_var_value "${GPU_JSON}" nemo-stt-cpu STT_BUFFERED_DEVICE)" = "cpu" ] && echo true || echo false)"
 
-# 4b. TEE-1587: every STT image bakes weights at a commit SHA, never a moving ref like `main`.
-# build_arg <json> <service> <arg> -> resolved build arg (empty if unset)
 build_arg() {
   printf '%s' "$1" | python3 -c 'import json,sys
 c=json.load(sys.stdin).get("services",{}).get(sys.argv[1],{})

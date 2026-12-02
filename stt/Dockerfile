@@ -15,13 +15,8 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends bash bzip2 ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Single-sourced model tag (default: streaming parakeet-unified; no hardcoded literal in this Dockerfile body — the
-# Compose build.args supplies it from the single-sourced STT_MODEL env, AGENTS.md).
 ARG STT_MODEL
-# Revision pin (15a Item 2a). No default literal here (mirrors ARG STT_MODEL) — the
-# single-sourced value comes from Compose build.args (a commit SHA, never `main`), so a
-# bare `docker build` without the arg fails LOUD at snapshot_download and the baked weights
-# never drift.
+# Revision pin (15a Item 2a).
 ARG STT_MODEL_REVISION
 
 # Server deps the base image does not already ship (torch/CUDA/NeMo come from the
@@ -34,34 +29,23 @@ RUN pip install --no-cache-dir -r requirements.txt
 # with no first-run download (local-first). References ARG STT_MODEL → no
 # hardcoded tag.
 # Snapshot-download the EXACT pinned commit into the HF cache (huggingface_hub has a
-# documented `revision` arg; NeMo's from_pretrained does not), print the resolved commit so
-# the operator can confirm it, and expose the .nemo at a fixed path. NeMo 3's from_pretrained
+# documented `revision` arg; NeMo's from_pretrained does not). NeMo 3's from_pretrained
 # asks the Hub for `main` even offline (and a SHA snapshot has no `main` ref), so the
 # backends restore from STT_MODEL_FILE instead.
 RUN python -c "import glob, os; from huggingface_hub import snapshot_download; p = snapshot_download(repo_id='${STT_MODEL}', revision='${STT_MODEL_REVISION}'); os.makedirs('/models', exist_ok=True); os.symlink(glob.glob(p + '/*.nemo')[0], '/models/stt.nemo'); print('baked snapshot commit dir:', p)"
 ENV STT_MODEL_FILE=/models/stt.nemo
-# Fail the build now, not at first boot, if the baked file does not restore.
 RUN HF_HUB_OFFLINE=1 python -c "from nemo.collections.asr.models import ASRModel; ASRModel.restore_from('${STT_MODEL_FILE}')"
 
 # Runtime tag == bake tag so the loaded model never drifts from the baked weights.
-# (STT_MODEL_REVISION is build-only — the pin is already baked into the .nemo above;
-# a runtime ENV for it would be dead state, so it is intentionally not set.)
 ENV STT_MODEL=${STT_MODEL}
-# Runtime loads ONLY from the baked, pinned file — never reaches the Hub.
 ENV HF_HUB_OFFLINE=1
 # NeMo's own streaming scripts set this: variable-length windows otherwise fragment the allocator
-# (fp32, 464 LibriSpeech utterances: 2640 MB reserved with it, 3062 MB without).
 ENV PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
-# Sherpa-onnx int8 bundle baked offline for legacy hybrid correction; the GPU engines
-# (unified, buffered) load the baked STT_MODEL through NeMo instead.
 ENV STT_PARAKEET_MODEL=/models/parakeet-unified-en-0.6b-onnx-int8
 COPY fetch_parakeet_onnx.sh ./fetch_parakeet_onnx.sh
 RUN bash ./fetch_parakeet_onnx.sh "${STT_PARAKEET_MODEL}"
 
-# Code last: it changes far more often than the multi-GB weights baked above, so a code edit
-# rebuilds one layer instead of re-downloading them.
-# server.py imports the selected backend by STT_ENGINE/STT_RUNTIME.
 COPY server.py backend_common.py backend_nemo.py backend_parakeet.py backend_parakeet_nemo.py backend_parakeet_unified.py ./
 
 EXPOSE 8000

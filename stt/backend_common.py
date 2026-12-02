@@ -30,7 +30,6 @@ MODEL_FILE = os.environ.get("STT_MODEL_FILE", "")
 
 
 def load_asr_model(name: str):
-    """Load the NeMo ASR model: the baked pinned file when set, else by name via the Hub."""
     from nemo.collections.asr.models import ASRModel  # noqa: PLC0415 - GPU-only dep
 
     # map_location=cpu: the caller moves the model to the GPU once, so a second copy of the

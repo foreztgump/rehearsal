@@ -842,7 +842,7 @@ def _assert_reset_turn_pcm_safe() -> None:
 
 
 def _run_streaming_eou_exchange(engine="streaming", module="backend_nemo", finalize_s=0.0):
-    """Streaming stub: text-stall EOU must yield a final with dur_ms == 0 (pre-R3 compat, F2)."""
+    """Streaming stub: drive a text-stall EOU exchange and return the frames sent (dur_ms is 0 for nemotron, F2)."""
     import importlib, time, types
     from test_dispatch import _install_fastapi_stub, _FakeWebSocket, _run_async
 
@@ -881,8 +881,6 @@ def _assert_streaming_eou_dur_ms() -> None:
 
 
 def _assert_unified_final_reports_its_decode_time() -> None:
-    """The unified final does a real decode (the offline re-decode), so its autonomous final
-    carries the measured dur_ms for the agent's stt_ms, unlike the other streaming engines."""
     sent = _run_streaming_eou_exchange("unified", "backend_parakeet_unified", finalize_s=0.03)
     final = next((m for m in sent if m.get("type") == "final"), None)
     assert final is not None and final["dur_ms"] >= 25, f"unified final must be timed, got {final!r}"
@@ -1125,15 +1123,13 @@ def _assert_asr_model_loads_from_the_baked_file() -> None:
 
 
 def _assert_unified_step_schedule() -> None:
-    """parakeet-unified backend: the first NeMo window waits for chunk + right context, later
-    ones for one chunk; finalize flushes the leftover as the last window; a turn reset starts
-    over; bad window knobs fail at import. The model itself (torch/NeMo) is stubbed out."""
+    """The first NeMo window waits for chunk + right context, later ones for one chunk."""
     here = os.path.dirname(os.path.abspath(__file__))
     code = (
         "import types, numpy as np\n"
         "import backend_parakeet_unified as b\n"
         "assert b.STREAMS is True and (b.LEFT_MS, b.CHUNK_MS, b.RIGHT_MS) == (5600, 160, 400)\n"
-        "ms = 16  # samples per ms\n"
+        "ms = 16\n"
         "model = b.Engine(None, None, types.SimpleNamespace(chunk=160 * ms, right=400 * ms), 1280, None, [70, 2, 5])\n"
         "windows = []\n"
         "def advance(m, st, window, *, last):\n"
@@ -1141,18 +1137,18 @@ def _assert_unified_step_schedule() -> None:
         "b._advance = advance\n"
         "b._turn_fields = lambda m: {'pending': np.zeros(0, np.float32), 'started': False, 'text': '', 'audio': []}\n"
         "state = b.new_stream_state(model)\n"
-        "pcm = lambda n: b'\\x01\\x00' * (n * ms)  # n ms of int16\n"
-        "assert b.decode_chunk(model, state, pcm(320)) == ''  # 320 < 560: no window yet\n"
-        "assert b.decode_chunk(model, state, pcm(320)) == 'steps=1'  # 640: first window 560\n"
+        "pcm = lambda n: b'\\x01\\x00' * (n * ms)\n"
+        "assert b.decode_chunk(model, state, pcm(320)) == ''\n"
+        "assert b.decode_chunk(model, state, pcm(320)) == 'steps=1'\n"
         "assert windows == [(560, False)]\n"
-        "assert b.decode_chunk(model, state, pcm(320)) == 'steps=3'  # 80 + 320 pending: two chunks\n"
+        "assert b.decode_chunk(model, state, pcm(320)) == 'steps=3'\n"
         "assert windows[1:] == [(160, False), (160, False)]\n"
         "assert b.finalize(model, state) == 'steps=4' and windows[-1] == (80, True)\n"
         "b.reset_turn_state(state); windows.clear()\n"
         "assert state['text'] == '' and state['started'] is False\n"
-        "assert b.finalize(model, state) == '' and windows == []  # nothing fed: no step\n"
+        "assert b.finalize(model, state) == '' and windows == []\n"
         "b.decode_chunk(model, state, pcm(100)); assert b.finalize(model, state) == 'steps=1'\n"
-        "assert windows == [(100, True)]  # short turn: one last window\n"
+        "assert windows == [(100, True)]\n"
     )
     env = {k: v for k, v in os.environ.items() if not k.startswith("STT_UNIFIED")} | {"STT_MODEL": "x"}
     proc = subprocess.run([sys.executable, "-c", code], cwd=here, env=env | {"STT_UNIFIED_FINAL": "stream"},
@@ -1165,9 +1161,9 @@ def _assert_unified_step_schedule() -> None:
         "b._advance = lambda *a, **k: calls.append('flush')\n"
         "b._transcribe_offline = lambda m, s: calls.append('offline') or 'whole turn'\n"
         "st = {'audio': [np.zeros(4, np.float32)], 'pending': np.zeros(0, np.float32), 'started': True, 'text': 'stream'}\n"
-        "assert b.finalize(None, st) == 'whole turn' and calls == ['offline'], calls  # no redundant flush\n"
+        "assert b.finalize(None, st) == 'whole turn' and calls == ['offline'], calls\n"
         "st['audio'] = []\n"
-        "assert b.finalize(None, st) == 'stream'  # nothing buffered: the streamed text stands\n"
+        "assert b.finalize(None, st) == 'stream'\n"
     )
     proc = subprocess.run([sys.executable, "-c", offline], cwd=here, env=env, capture_output=True, text=True)
     assert proc.returncode == 0, f"unified offline final failed: {proc.stderr.strip()}"
@@ -1175,12 +1171,12 @@ def _assert_unified_step_schedule() -> None:
         "import numpy as np, backend_parakeet_unified as b\n"
         "sec = np.ones(16000, np.float32)\n"
         "st = {'audio': [], 'text': ''}\n"
-        "for _ in range(10): b._keep_audio(st, sec)  # idle: no text yet\n"
+        "for _ in range(10): b._keep_audio(st, sec)\n"
         "assert sum(len(a) for a in st['audio']) == 2 * 16000, 'idle audio must stay at the 2 s lead-in'\n"
         "st['text'] = 'hello'\n"
-        "for _ in range(5): b._keep_audio(st, sec)  # speaking: keep everything\n"
+        "for _ in range(5): b._keep_audio(st, sec)\n"
         "assert sum(len(a) for a in st['audio']) == 7 * 16000\n"
-        "for _ in range(60): b._keep_audio(st, sec)  # past BUFFERED_MAX_S: give up, streamed text stands\n"
+        "for _ in range(60): b._keep_audio(st, sec)\n"
         "assert st['audio'] is None\n"
         "b._keep_audio(st, sec); assert st['audio'] is None\n"
     )
@@ -1195,8 +1191,6 @@ def _assert_unified_step_schedule() -> None:
 
 
 def _assert_unified_engine_dispatch() -> None:
-    """STT_ENGINE=unified runs the unified backend as BOTH primary and final (streaming
-    semantics: no server-owned PCM buffer), and the CPU runtime refuses it."""
     import importlib, types
     from test_dispatch import _install_fastapi_stub
 

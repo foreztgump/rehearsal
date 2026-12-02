@@ -65,11 +65,6 @@ logger.propagate = False
 
 # --- Engine + backend dispatch (validate-or-SystemExit) ---------------------
 # STT_RUNTIME selects the DEVICE for STT (gpu→NeMo Parakeet, cpu→sherpa Parakeet).
-# STT_ENGINE selects the MODE: unified (GPU default: streaming parakeet-unified, live partials
-# plus a final re-decoded once for accuracy), buffered (Parakeet final only, the fallback),
-# streaming (legacy Nemotron/ONNX streaming), hybrid (legacy Nemotron partials + Parakeet
-# correction). The server composes a `_primary` backend (deltas + EOU) and a `_final`
-# backend (authoritative transcript); they are the SAME module for unified/streaming/buffered.
 RUNTIME = os.environ.get("STT_RUNTIME", "gpu")
 if RUNTIME not in ("gpu", "cpu"):
     raise SystemExit(f"STT_RUNTIME must be gpu|cpu, got {RUNTIME!r}")
@@ -141,9 +136,7 @@ _live_connections = 0
 # getattr defaults to True (streaming) for backends that pre-date the STREAMS flag.
 _ACCUMULATE_PCM = getattr(_final, "STREAMS", True) is False   # server owns _turn_pcm for buffered finals
 _PRIMARY_STREAMS = getattr(_primary, "STREAMS", True)
-# Stamp the measured finalize span (agent stt_ms) when the final does real work: hybrid's Parakeet
-# re-decode and unified's offline re-decode. Pure streaming keeps dur_ms=0 (F2).
-_TIMED_FINAL = _ACCUMULATE_PCM or ENGINE == "unified"
+_TIMED_FINAL = _ACCUMULATE_PCM or ENGINE == "unified"  # F2
 _MAX_BUFFER_BYTES = SAMPLE_RATE * BUFFERED_MAX_S * _BYTES_PER_SAMPLE
 # Buffered pre-voice lead-in (F7): while a turn has not yet gone voiced, keep only
 # this much trailing pre-voice audio as a ring so the finalize buffer starts at the
@@ -611,7 +604,6 @@ async def _emit_streaming(websocket: WebSocket, state: dict, pcm: bytes) -> None
         return
     state["_silent_chunks"] = state.get("_silent_chunks", 0) + 1
     if state["_silent_chunks"] >= _ENDPOINT_SILENCE_CHUNKS:
-        # timed=_TIMED_FINAL: stamp measured span only when the final re-decodes (hybrid, unified);
         # pure streaming keeps dur_ms=0 to preserve pre-R3 stt_ms byte-identity (F2).
         await _run_finalize(websocket, state, timed=_TIMED_FINAL)
 

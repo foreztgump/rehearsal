@@ -17,8 +17,8 @@ CUTOFF_TAIL_WORDS = 3
 SELF_CHECK_WER_CEILING = 0.15
 SAMPLE_RATE = 16000
 CUTOFF_DROP_EXIT = 1
-STREAM_CHUNK_MS = 320  # what the server feeds a streaming backend (STT_STREAM_CHUNK_MS)
-STREAM_TAIL_MS = 640  # trailing silence before the server finalizes (STT_ENDPOINT_SILENCE_MS)
+STREAM_CHUNK_MS = 320
+STREAM_TAIL_MS = 640
 PUNCTUATION = re.compile(r"[^\w\s]")
 
 
@@ -36,15 +36,12 @@ def read_wav_pcm(path: str) -> bytes:
 
 
 def load_engine_model():
-    """Load the backend named by STT_WER_BACKEND (default: the CPU sherpa-onnx buffered one)."""
     sys.path.insert(0, os.path.join(REPO_ROOT, "stt"))
     engine = importlib.import_module(os.environ.get("STT_WER_BACKEND", "backend_parakeet"))
     return engine, engine.load_model()
 
 
 def transcribe(engine_model: tuple, pcm: bytes) -> str:
-    """Run the real engine over PCM: buffered engines get the whole turn, streaming ones live-sized
-    chunks plus the endpoint silence the server waits for before it finalizes."""
     engine, model = engine_model
     state = engine.new_stream_state(model)
     if not engine.STREAMS:

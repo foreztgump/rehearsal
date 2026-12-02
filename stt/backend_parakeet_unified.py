@@ -1,18 +1,7 @@
-"""backend_parakeet_unified — the STT_ENGINE=unified backend (GPU, NeMo).
-
-Streams parakeet-unified-en-0.6b with NeMo's buffered chunked RNNT loop (the one in
+"""Streams parakeet-unified-en-0.6b with NeMo's buffered chunked RNNT loop (the one in
 examples/asr/asr_chunked_inference/rnnt/speech_to_text_streaming_infer_rnnt.py): every step
 re-encodes a [left | chunk | right] audio window and greedy-decodes only the chunk's frames,
 carrying the decoder state forward. That gives live partials at chunk + right latency.
-
-The streamed text alone scores worse than v2's whole-turn decode, so by default (FINAL_MODE
-offline) finalize re-decodes the turn's audio once with full attention, the model's offline
-mode. benchmarks/TEE-1587 has the WER of both.
-
-Same five-callable seam as backend_nemo: the server feeds 320 ms PCM chunks to decode_chunk
-(cumulative text out), its text-stall + silence endpointing calls finalize, then
-reset_turn_state. Heavy imports (nemo, torch, numpy) live inside the functions so this module
-byte-compiles without the GPU stack. STT_MODEL is single-sourced like backend_nemo.
 """
 from __future__ import annotations
 
@@ -37,7 +26,6 @@ _COMPUTE_DTYPES = ("float32", "bfloat16", "float16")
 
 
 def _env_ms(name: str, default: int, *, minimum: int) -> int:
-    """Read a millisecond knob and fail at import unless it is a whole number of frames."""
     raw = os.environ.get(name, str(default))
     try:
         value = int(raw)
@@ -55,30 +43,23 @@ COMPUTE_DTYPE = os.environ.get("STT_UNIFIED_DTYPE", "bfloat16")
 if COMPUTE_DTYPE not in _COMPUTE_DTYPES:
     raise SystemExit(f"STT_UNIFIED_DTYPE must be one of {_COMPUTE_DTYPES}, got {COMPUTE_DTYPE!r}")
 
-# stream: the turn's text is what the chunked loop decoded. offline: re-decode the whole turn once
-# with full attention (the model's offline mode) for the final, keeping the streamed partials.
 FINAL_MODE = os.environ.get("STT_UNIFIED_FINAL", "offline")
 if FINAL_MODE not in ("stream", "offline"):
     raise SystemExit(f"STT_UNIFIED_FINAL must be stream|offline, got {FINAL_MODE!r}")
 _OFFLINE_ATT = [-1, -1, -1]  # chunked_limited_with_rc sentinel for full attention
-# Audio kept before any text has been decoded: speech onset to the first partial lags by the
-# chunk + right context, so 2 s covers it while idle mic audio never piles up.
 _LEAD_IN_SAMPLES = 2 * SAMPLE_RATE
 
 
 class Engine(NamedTuple):
-    """The resident model plus the geometry the per-chunk loop needs."""
-
     asr: Any
     computer: Any
-    context: Any  # streaming_utils.ContextSize in audio samples
-    frame_samples: int  # audio samples per encoder frame
+    context: Any
+    frame_samples: int
     device: Any
-    streaming_att: Any  # [left, chunk, right] encoder frames the chunked loop runs with
+    streaming_att: Any
 
 
 def load_model() -> Engine:
-    """Load the unified model resident, switch it to chunked attention + label-looping greedy."""
     import torch  # noqa: PLC0415 - GPU-only dep
     from nemo.collections.asr.parts.utils.streaming_utils import ContextSize  # noqa: PLC0415
     from omegaconf import open_dict  # noqa: PLC0415
@@ -88,7 +69,7 @@ def load_model() -> Engine:
         asr = asr.cuda()
     asr.freeze()
     asr.to(getattr(torch, COMPUTE_DTYPE))
-    asr.preprocessor.featurizer.dither = 0.0  # streaming: no random noise per window
+    asr.preprocessor.featurizer.dither = 0.0
     asr.preprocessor.featurizer.pad_to = 0
     asr.eval()
     decoding = asr.cfg.decoding
@@ -114,25 +95,23 @@ def load_model() -> Engine:
     )
     engine = Engine(asr, computer, context, frame_samples, next(asr.parameters()).device, streaming_att)
     _warm_up(engine)
-    torch.cuda.empty_cache()  # drop the allocator cache the weight load and warm-up left behind
+    torch.cuda.empty_cache()
     return engine
 
 
 def _warm_up(engine: Engine) -> None:
     """Run one short turn so the first live turn does not pay the one-off CUDA-graph and kernel
-    setup (16 s measured on the first step), covering the first, steady and last window shapes."""
+    setup, covering the first, steady and last window shapes."""
     state = new_stream_state(engine)
     decode_chunk(engine, state, b"\x00\x00" * (SAMPLE_RATE * 2))
     finalize(engine, state)
 
 
 def new_stream_state(model: Engine) -> dict:
-    """Fresh per-connection state; the engine rides along so reset_turn_state can rebuild a turn."""
     return {"engine": model, **_turn_fields(model)}
 
 
 def _turn_fields(model: Engine) -> dict:
-    """Per-turn state: an empty window buffer, no decoder state, no pending audio."""
     import numpy as np  # noqa: PLC0415
     import torch  # noqa: PLC0415
     from nemo.collections.asr.parts.utils.streaming_utils import StreamingBatchedAudioBuffer  # noqa: PLC0415
@@ -142,8 +121,8 @@ def _turn_fields(model: Engine) -> dict:
             batch_size=1, context_samples=model.context, dtype=torch.float32, device=model.device
         ),
         "pending": np.zeros(0, dtype=np.float32),  # PCM waiting for a full chunk (+ right context on step 1)
-        "started": False,  # False until the first window is fed
-        "audio": [],  # the turn's samples for FINAL_MODE=offline; None once it outgrows BUFFERED_MAX_S
+        "started": False,
+        "audio": [],
         "hyps": None,
         "decoder_state": None,
         "text": "",
@@ -151,7 +130,6 @@ def _turn_fields(model: Engine) -> dict:
 
 
 def decode_chunk(model: Engine, state: dict, pcm: bytes) -> str:
-    """Queue PCM, run every full step it completes, return the CUMULATIVE transcript."""
     import numpy as np  # noqa: PLC0415
 
     samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / INT16_FULL_SCALE
@@ -164,8 +142,6 @@ def decode_chunk(model: Engine, state: dict, pcm: bytes) -> str:
 
 
 def _keep_audio(state: dict, samples: Any) -> None:
-    """Hold the turn's audio for the offline final: a short lead-in until text appears, nothing
-    once the turn outgrows BUFFERED_MAX_S (then the streamed text stands)."""
     import numpy as np  # noqa: PLC0415
 
     if state["audio"] is None:
@@ -178,19 +154,14 @@ def _keep_audio(state: dict, samples: Any) -> None:
 
 
 def finalize(model: Engine, state: dict) -> str:
-    """Return the turn's text: the offline re-decode, else flush the audio still waiting for a step."""
     if FINAL_MODE == "offline" and state["audio"]:
-        return _transcribe_offline(model, state)  # the streamed text is superseded; skip the flush
+        return _transcribe_offline(model, state)
     if state["started"] or len(state["pending"]):
         _advance(model, state, _take(state, len(state["pending"])), last=True)
     return state["text"]
 
 
 def _transcribe_offline(model: Engine, state: dict) -> str:
-    """Decode the whole turn once with full attention.
-
-    Not ASRModel.transcribe(): it resets the preprocessor's dither and pad_to afterwards, which
-    corrupts every later streaming window."""
     import numpy as np  # noqa: PLC0415
     import torch  # noqa: PLC0415 - GPU-only dep
 
@@ -207,7 +178,6 @@ def _transcribe_offline(model: Engine, state: dict) -> str:
 
 
 def reset_turn_state(state: dict) -> None:
-    """Start the next turn clean: new window buffer, decoder state and text."""
     state.update(_turn_fields(state["engine"]))
 
 
@@ -218,14 +188,12 @@ def _step_samples(model: Engine, state: dict) -> int:
 
 
 def _take(state: dict, count: int) -> Any:
-    """Pop the next `count` pending samples as one window."""
     window, state["pending"] = state["pending"][:count], state["pending"][count:]
     state["started"] = True
     return window
 
 
 def _advance(model: Engine, state: dict, window: Any, *, last: bool) -> None:
-    """Encode the current window and greedy-decode the chunk frames it adds (NeMo's loop body)."""
     import torch  # noqa: PLC0415 - GPU-only dep
 
     audio = torch.from_numpy(window).to(model.device).unsqueeze(0)
@@ -240,7 +208,7 @@ def _advance(model: Engine, state: dict, window: Any, *, last: bool) -> None:
         encoded = encoded.transpose(1, 2)  # [B, T, C]
         context = buffer.context_size.subsample(factor=model.frame_samples)
         context_batch = buffer.context_size_batch.subsample(factor=model.frame_samples)
-        encoded = encoded[:, context.left:]  # drop the left context, keep chunk (+ right)
+        encoded = encoded[:, context.left:]
         frames = torch.where(last_batch, encoded_len - context_batch.left, context_batch.chunk)
         chunk_hyps, state["decoder_state"] = model.computer(
             x=encoded, out_len=frames, prev_batched_state=state["decoder_state"]

@@ -44,7 +44,7 @@ def test_requirements_carry_sherpa() -> None:
 
 
 def test_sherpa_pinned_exactly() -> None:
-    """A ~= pin floats to 1.14+ (PEP 440); both images and the dev env must pin 1.13.x exactly."""
+    """A ~= pin floats to 1.14+ (PEP 440)."""
     dev = os.path.join(os.path.dirname(HERE), "requirements-dev.txt")
     for name, text in (
         ("requirements-cpu.txt", read_file("requirements-cpu.txt")),
@@ -68,8 +68,6 @@ def test_gpu_base_image_pinned_by_digest() -> None:
 
 
 def test_sherpa_bundle_dir_names_the_model() -> None:
-    """The baked sherpa bundle dir carries the unified content, so its name must say so (it
-    said parakeet-tdt-0.6b-v2 for a release), in both Dockerfiles and the compose defaults."""
     compose = open(os.path.join(os.path.dirname(HERE), "docker-compose.yml"), encoding="utf-8").read()
     expected = "/models/parakeet-unified-en-0.6b-onnx-int8"
     for name in ("Dockerfile", "Dockerfile.cpu"):
