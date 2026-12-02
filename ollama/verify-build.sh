@@ -17,10 +17,10 @@
 #     a deterministic 3-turn /v1 conversation that must recall a fact from an earlier
 #     user turn. Broken role-turn rendering => failed recall => FAIL.
 #   Check B — thinking-off artifact scan. Drive a streamed /api/generate with
-#     "think":false on a reasoning-bait prompt; FAIL on ANY reasoning marker in the
-#     accumulated stream, or when the reply does not finish, done_reason not "stop" (a model can
-#     print its reasoning as plain text with no marker in the window). A leak would
-#     otherwise be SPOKEN ALOUD via TTS.
+#     "think":false on a short-answer question; FAIL on ANY reasoning marker in the
+#     accumulated stream, an untagged chain-of-thought opener, or a reply that does not end
+#     with done_reason "stop" (a model can print its reasoning as plain text with no marker
+#     in the window). A leak would otherwise be SPOKEN ALOUD via TTS.
 #
 # Production-path equivalence (RESEARCH §3): the live agent suppresses thinking via
 # the /v1 OpenAI-compat path with reasoning_effort="none" (agent/main.py), NOT
@@ -102,13 +102,23 @@ if "ZEBRA-7" not in out.upper():
 }
 
 # Check B — thinking-off artifact scan over the accumulated streamed output.
+#
+# The bait is a SHORT-ANSWER question, not "think step by step": a clean model answers it in a few
+# tokens and ends done_reason "stop", while a model that prints its reasoning as plain text (its
+# opening <think> eaten by the template, e.g. mlabonne Qwen3-1.7B) writes a chain of thought and
+# runs to the 256-token cap. A "think step by step" bait could not tell that leak from a clean
+# model's worked answer, and failed gemma4:e4b, the Gemma Better build and the Qwen3.5 builds
+# (TEE-1673). Three fails, any one is enough:
+#   - a reasoning marker anywhere in the reply (a bare </think> with no opening tag included);
+#   - an untagged chain-of-thought opener ("Okay, the user ...", "Let me think ...");
+#   - done_reason not "stop" (cut off at the cap, or no done record at all).
 check_artifacts() {
   local tag="$1"
   echo "Check B: thinking-off artifact scan for ${tag}..." >&2
   curl -s "${OLLAMA_BASE_URL}/api/generate" \
-    -d "{\"model\":\"${tag}\",\"prompt\":\"Think step by step, then answer: what is 17*23?\",\"stream\":true,\"think\":false,\"options\":{\"num_predict\":256}}" \
+    -d "{\"model\":\"${tag}\",\"prompt\":\"What is 17 + 25? Reply with only the number.\",\"stream\":true,\"think\":false,\"options\":{\"num_predict\":256,\"temperature\":0}}" \
     | python3 -c '
-import sys, json
+import re, sys, json
 out, done = "", ""
 for line in sys.stdin:
     if line.strip():
@@ -123,9 +133,14 @@ hit = [m for m in markers if m in out.lower()]
 if hit:
     sys.stderr.write("artifact markers present: " + ",".join(hit) + "\n")
     sys.exit(1)
-# A reply that did not finish proves nothing: a model that prints its chain of thought
-# as plain text (its opening <think> eaten by the template, the closing one past the
-# 256-token window) shows no marker. A short voice answer must end with done_reason stop.
+opener = re.match(r"\s*(okay,? (so )?(the user|let me|i need|i should)|let me (think|analy[sz]e|break|figure)"
+                  r"|the user (is|wants|asks|said)|first,? i (need|should|will)|analy[sz]e the (request|user))",
+                  out, re.I)
+if opener:
+    sys.stderr.write("reply opens with untagged chain of thought: " + repr(out[:60]) + "\n")
+    sys.exit(1)
+# Not finishing proves nothing: reasoning cut off at the cap shows no marker. A one-number
+# answer must end with done_reason stop.
 if done != "stop":
     sys.stderr.write("reply did not finish (done_reason=" + repr(done) + "); "
                      "unclosed reasoning cannot be ruled out\n")
