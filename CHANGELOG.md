@@ -12,7 +12,8 @@ All notable changes to Rehearsal are documented here. The format follows
   parses (base64 24 kHz mono WAV plus `[{word,start_time,end_time}]`) are unchanged, and all 13
   voice ids the app uses still exist (72 voices now, 67 before). Per-sentence TTS first audio on
   the RTX 5090 is the same: P50 29.2 ms (v0.5.0) vs 29.4 ms (v0.10.0), P95 40.1 vs 39.9 ms, 8
-  sentences x 15 reps. The GPU image is 5.18 GB to download (was 8.10 GB). The CPU and ROCm
+  sentences x 15 reps. Over five alternating full-loop runs per version, voice-to-voice P50 is
+  1518 ms (v0.10.0) vs 1508 ms (v0.5.0 control). The GPU image is 5.18 GB to download (was 8.10 GB). The CPU and ROCm
   images were checked for shape and boot (CPU) or manifest only (ROCm, no AMD host); the macOS
   native clone is not tested on a Mac. The new websocket and `/v1/realtime` endpoints are not used
   yet (TEE-1594).
