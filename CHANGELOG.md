@@ -55,6 +55,10 @@ All notable changes to Rehearsal are documented here. The format follows
 - LiveKit: server image v1.10.1 to v1.13.11, `livekit-client` 2.20.0 to 2.26.0,
   `@livekit/components-react` 2.9.21 to 2.9.26, `livekit-server-sdk` `^2.15.5` to exact 2.20.1.
   `livekit.yaml` needs no change: every key it sets is unchanged in the v1.13.11 config sample.
+- Agent image base: `ghcr.io/astral-sh/uv:0.13.12-python3.12-trixie-slim` (Debian 13, Python 3.12.16),
+  digest-pinned, replacing the bookworm base. Agent Python deps: `httpx` 0.29.0, `aiohttp` 3.14.5,
+  `pymupdf` and `pymupdf4llm` 1.28.2, `python-docx` 1.2. `caddy` 2.11.4 to 2.11.9 and the `alpine`
+  stubs 3.21 to 3.24.4 are now digest-pinned too. Web: `livekit-client` 2.26.2.
 - `stt` (CPU): the default CPU speech recogniser is now **parakeet-unified-en-0.6b**
   (sherpa-onnx int8 offline bundle, NVIDIA Open Model License) instead of
   parakeet-tdt-0.6b-v2, because it scored no worse on the full LibriSpeech sets. Word error

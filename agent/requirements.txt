@@ -17,17 +17,17 @@ livekit-plugins-turn-detector==1.9.0
 livekit-local-inference==0.3.2
 
 # Host-side warmup client (ollama/warmup.py logic reused at agent startup).
-httpx~=0.28.1
+httpx~=0.29.0
 
 # Websocket client for the NemoSTT streaming plugin (NemoSpeechStream._run
 # streams int16 PCM to the nemo-stt service over ws://).
-aiohttp~=3.14.1
+aiohttp~=3.14.5
 
 # KB parse deps (Plan 04-01), pinned tight (no :latest, no unbounded float).
 # PDF/TXT/MD are free via pymupdf4llm/stdlib; DOCX uses python-docx because
 # pymupdf4llm's Office support needs the PAID PyMuPDF Pro (PERF-03 / license —
 # 04-RESEARCH §3.2). pymupdf4llm is the thin meta-package on top of the pinned
 # pymupdf below (the version that actually bounds the PDF parser).
-pymupdf4llm~=1.28.0
-pymupdf~=1.27
-python-docx~=1.1
+pymupdf4llm~=1.28.2
+pymupdf~=1.28.2
+python-docx~=1.2
