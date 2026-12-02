@@ -37,14 +37,15 @@ async def say_with_swap(self, pcm):
     turns_spoken += 1
     if turns_spoken == 2:
         room = rooms[-1]
+        swap_failed = True
         agent = next(p for p in room.remote_participants.values()
                      if p.kind == rtc.ParticipantKind.PARTICIPANT_KIND_AGENT)
         reply = await room.local_participant.perform_rpc(
             destination_identity=agent.identity, method="model.update",
             payload=json.dumps({"choice": "better"}), response_timeout=15)
         if reply != "applied":
-            swap_failed = True
             raise RuntimeError(f"model.update(better) returned {reply!r}")
+        swap_failed = False
         print("[smoke] model.update better -> applied", flush=True)
     return await _say(self, pcm)
 
@@ -56,4 +57,4 @@ if __name__ == "__main__":
     # The swap is keyed to spoken turns, so the turn counts are fixed here (argparse keeps the last value).
     # bench-voice's section() swallows the loop exception and exits 0, so surface a failed swap here.
     rc = bv.main(sys.argv[1:] + ["--warmup-turns", "0", "--turns", "2"])
-    sys.exit(1 if swap_failed else rc)
+    sys.exit(1 if swap_failed or turns_spoken < 2 else rc)
