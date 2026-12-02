@@ -162,10 +162,10 @@ def decode_chunk(model: Engine, state: dict, pcm: bytes) -> str:
 
 def finalize(model: Engine, state: dict) -> str:
     """Flush the audio still waiting for a full step as the last window; return the turn text."""
+    if FINAL_MODE == "offline" and state["audio"]:
+        return _transcribe_offline(model, state)  # the streamed text is superseded; skip the flush
     if state["started"] or len(state["pending"]):
         _advance(model, state, _take(state, len(state["pending"])), last=True)
-    if FINAL_MODE == "offline" and state["audio"]:
-        return _transcribe_offline(model, state)
     return state["text"]
 
 
@@ -179,6 +179,7 @@ def _transcribe_offline(model: Engine, state: dict) -> str:
 
     audio = np.concatenate(state["audio"])
     if len(audio) > SAMPLE_RATE * BUFFERED_MAX_S:
+        _advance(model, state, _take(state, len(state["pending"])), last=True)
         return state["text"]
     signal = torch.from_numpy(audio).to(model.device).unsqueeze(0)
     length = torch.tensor([signal.shape[1]], device=model.device)
