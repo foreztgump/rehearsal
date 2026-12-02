@@ -15,8 +15,10 @@
 #      /api/tags into ENV_FILE — the mutable :latest tag alone is no longer the pin.
 #   2. verify-build.sh gates the FAST/BETTER community rungs; a FAIL falls through the
 #      existing ladder to the stock rung (gemma4:e2b / gemma4:e4b).
-#   3. the FLOOR path is UNCHANGED — its rung-1 GGUF (broken template by design) is
-#      NOT verify-gated pre-graft, so the Modelfile graft → rehearsal-floor still wins.
+#   3. a Floor/Better rung that is rebuilt from a Modelfile (TEE-1588: Qwen3.5 Heretic,
+#      Gemma Heretic, Huihui Qwen3-4B-2507) is gated as its BUILT model, never as the raw GGUF,
+#      and the built name is what gets pinned.
+#   4. a community GGUF whose weights blob is not the pinned sha256 is rejected.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO="$PWD"
@@ -69,10 +71,12 @@ if [ "${1:-}" = "compose" ] && [ "${2:-}" = "exec" ]; then
       exit 0 ;;
     create)
       echo "$tag" >> "$CREATE_LOG"; exit 0 ;;
+    show)
+      printf 'FROM /root/.ollama/models/blobs/sha256-%s\n' "${SHOW_BLOB_SHA:-0}"; exit 0 ;;
     *) exit 0 ;;
   esac
 fi
-if [ "${1:-}" = "compose" ] && [ "${2:-}" = "cp" ]; then exit 0; fi
+if [ "${1:-}" = "compose" ] && [ "${2:-}" = "cp" ]; then echo "${3:-}" >> "${CP_LOG:-/dev/null}"; exit 0; fi
 exit 0
 STUB
 }
@@ -148,32 +152,58 @@ else
   printf -- '--- env2 ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV2")" "$(cat "$WORK/pin.out")"
 fi
 
-# ---- Scenario 3: FLOOR path is UNCHANGED (rung1 GGUF grafted, not verify-gated) --
+# ---- Scenario 3: FLOOR rung 1 is rebuilt from its Modelfile; the BUILT model is gated and pinned --
 BIN3="$WORK/bin3"; build_path "$BIN3"
 make_shim "$BIN3" docker "$(docker_stub_body)"
 make_shim "$BIN3" curl "$(curl_stub_body)"
-# verify stub would FAIL the floor GGUF if it were (wrongly) gated pre-graft.
+# verify stub would FAIL the raw GGUF if it were (wrongly) gated pre-build.
 cat > "$WORK/verify-stub.sh" <<'VS'
 #!/usr/bin/env bash
 case "$1" in
-  hf.co/*) echo "FAIL: $1 (broken template pre-graft)" >&2; exit 1 ;;
+  hf.co/*) echo "FAIL: $1 (raw GGUF, no renderer/template)" >&2; exit 1 ;;
   *) echo "PASS: $1"; exit 0 ;;
 esac
 VS
 chmod +x "$WORK/verify-stub.sh"
+Q35_TAG="hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M"
+Q35_SHA="b4d096b902e9768e63dc320a86d6232cd064319c40e9c1ad94751fedd13e7096"
+H2B_TAG="hf.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF:Q4_K_M"
+H2B_SHA="aa25eea787afe56a097268f7ed3460cb623e1901d2e89cd2b654cabb42f80636"
+GEMMA_TAG="hf.co/llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF:Q4_K_M"
+GEMMA_SHA="f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
 ENV3="$WORK/env3"; : > "$ENV3"
-FLOOR_GGUF="hf.co/mradermacher/Huihui-Qwen3-4B-Instruct-2507-abliterated-GGUF:Q4_K_M"
 if run_pin "$BIN3" "$ENV3" \
       INSTALL_MODELS="floor" \
       PULL_FAIL_TAGS="" \
-      LIST_TAGS="$FLOOR_GGUF rehearsal-floor" \
-      CREATE_LOG="$WORK/create3.log" \
+      SHOW_BLOB_SHA="$H2B_SHA" \
+      LIST_TAGS="$H2B_TAG rehearsal-floor:latest" \
+      CREATE_LOG="$WORK/create3.log" CP_LOG="$WORK/cp3.log" \
    && grep -q '^OLLAMA_MODEL_FLOOR=rehearsal-floor$' "$ENV3" \
-   && [ -f "$WORK/create3.log" ] && grep -q 'rehearsal-floor' "$WORK/create3.log"; then
-  ok "Scenario 3: FLOOR rung1 GGUF still grafted to rehearsal-floor (not verify-gated pre-graft)"
+   && grep -q '^OLLAMA_MODEL_FLOOR_DIGEST=sha256:' "$ENV3" \
+   && grep -q 'Modelfile.qwen35-2b$' "$WORK/cp3.log" \
+   && grep -q 'rehearsal-floor' "$WORK/create3.log"; then
+  ok "Scenario 3: FLOOR rung 1 built from Modelfile.qwen35-2b, gated as the built model, digest recorded"
 else
-  bad "Scenario 3: floor graft path regressed"
+  bad "Scenario 3: floor build path regressed"
   printf -- '--- env3 ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV3")" "$(cat "$WORK/pin.out")"
+fi
+
+# ---- Scenario 3b: weights blob is not the pinned sha256 -> rung rejected, next rung wins --
+ENV3B="$WORK/env3b"; : > "$ENV3B"
+if run_pin "$BIN3" "$ENV3B" \
+      INSTALL_MODELS="floor" \
+      PULL_FAIL_TAGS="" \
+      SHOW_BLOB_SHA="b1324e2f1bd2e0610d591f54f93e38d90b187f69d1f215f4cace349eade678d7" \
+      LIST_TAGS="$H2B_TAG $Q35_TAG hf.co/mradermacher/Huihui-Qwen3-4B-Instruct-2507-abliterated-GGUF:Q4_K_M rehearsal-floor" \
+      CREATE_LOG="$WORK/create3b.log" CP_LOG="$WORK/cp3b.log" \
+   && grep -q '^OLLAMA_MODEL_FLOOR=rehearsal-floor$' "$ENV3B" \
+   && grep -q 'Modelfile.floor$' "$WORK/cp3b.log" \
+   && ! grep -q 'Modelfile.qwen35' "$WORK/cp3b.log" \
+   && grep -q 'not the pinned sha256' "$WORK/pin.out"; then
+  ok "Scenario 3b: a re-uploaded GGUF (sha256 mismatch) is rejected and the next rung is built"
+else
+  bad "Scenario 3b: sha256 mismatch was not rejected"
+  printf -- '--- env3b ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV3B")" "$(cat "$WORK/pin.out")"
 fi
 
 # ---- Scenario 4: a PASSING gate that prints to stdout must not leak into the pinned tag --
@@ -191,15 +221,61 @@ ENV4="$WORK/env4"; : > "$ENV4"
 if run_pin "$BIN4" "$ENV4" \
       INSTALL_MODELS="fast,better" \
       PULL_FAIL_TAGS="" \
-      LIST_TAGS="evalengine/unbound-e2b:latest defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest" \
-      CREATE_LOG="$WORK/create4.log" \
+      SHOW_BLOB_SHA="$GEMMA_SHA" \
+      LIST_TAGS="evalengine/unbound-e2b:latest $GEMMA_TAG rehearsal-better" \
+      CREATE_LOG="$WORK/create4.log" CP_LOG="$WORK/cp4.log" \
    && grep -q '^OLLAMA_MODEL_FAST=evalengine/unbound-e2b:latest$' "$ENV4" \
-   && grep -q '^OLLAMA_MODEL_BETTER=defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest$' "$ENV4" \
+   && grep -q '^OLLAMA_MODEL_BETTER=rehearsal-better$' "$ENV4" \
    && ! grep -q 'PASS' "$ENV4"; then
-  ok "Scenario 4: gate PASS line on stdout does not pollute the pinned tag"
+  ok "Scenario 4: gate PASS line on stdout does not pollute the pinned tag; Better pins the built model"
 else
   bad "Scenario 4: gate stdout leaked into the pinned tag"
   printf -- '--- env4 ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV4")" "$(cat "$WORK/pin.out")"
+fi
+
+# ---- Scenario 5: the built Better model FAILS the gate on every community rung -> stock rung --
+BIN5="$WORK/bin5"; build_path "$BIN5"
+make_shim "$BIN5" docker "$(docker_stub_body)"
+make_shim "$BIN5" curl "$(curl_stub_body)"
+cat > "$WORK/verify-stub.sh" <<'VS'
+#!/usr/bin/env bash
+case "$1" in
+  rehearsal-better) echo "FAIL: $1" >&2; exit 1 ;;
+  *) echo "PASS: $1"; exit 0 ;;
+esac
+VS
+chmod +x "$WORK/verify-stub.sh"
+ENV5="$WORK/env5"; : > "$ENV5"
+if run_pin "$BIN5" "$ENV5" \
+      INSTALL_MODELS="better" \
+      PULL_FAIL_TAGS="" \
+      SHOW_BLOB_SHA="$GEMMA_SHA" \
+      LIST_TAGS="$GEMMA_TAG $Q35_TAG rehearsal-better gemma4:e4b" \
+      CREATE_LOG="$WORK/create5.log" CP_LOG="$WORK/cp5.log" \
+   && grep -q "^OLLAMA_MODEL_BETTER=gemma4:e4b\$" "$ENV5" && grep -q "FAILED the behavioral gate" "$WORK/pin.out"; then
+  ok "Scenario 5: a gate FAIL on the built Better model falls through to the stock rung"
+else
+  bad "Scenario 5: no stock fallback when the built Better model fails the gate"
+  printf -- '--- env5 ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV5")" "$(cat "$WORK/pin.out")"
+fi
+
+# ---- Scenario 6: BETTER_FIRST_RUNG tries the opt-in rung before the ladder's own first rung --
+printf '#!/usr/bin/env bash\nexit 0\n' > "$WORK/verify-stub.sh"
+ENV6="$WORK/env6"; : > "$ENV6"
+if run_pin "$BIN4" "$ENV6" \
+      INSTALL_MODELS="better" \
+      PULL_FAIL_TAGS="" \
+      BETTER_FIRST_RUNG="$Q35_TAG" \
+      SHOW_BLOB_SHA="$Q35_SHA" \
+      LIST_TAGS="$Q35_TAG $GEMMA_TAG rehearsal-better" \
+      CREATE_LOG="$WORK/create6.log" CP_LOG="$WORK/cp6.log" \
+   && grep -q '^OLLAMA_MODEL_BETTER=rehearsal-better$' "$ENV6" \
+   && grep -q 'Modelfile.qwen35$' "$WORK/cp6.log" \
+   && ! grep -q 'Modelfile.gemma-better' "$WORK/cp6.log"; then
+  ok "Scenario 6: BETTER_FIRST_RUNG builds the opt-in Qwen3.5 rung ahead of the Gemma rung"
+else
+  bad "Scenario 6: BETTER_FIRST_RUNG did not put the opt-in rung first"
+  printf -- '--- env6 ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV6")" "$(cat "$WORK/pin.out")"
 fi
 
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
