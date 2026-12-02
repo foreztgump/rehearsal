@@ -17,6 +17,7 @@ Local-first voice practice app: a browser UI (Next.js + LiveKit) talks to a Pyth
 | Test (shell harnesses, CI) | `bash scripts/test_install.sh`, `bash scripts/test_pull_and_pin.sh`, `bash scripts/test_compose_topology.sh` |
 | Shellcheck (CI) | `shellcheck -S error install.sh up.sh down.sh ollama/*.sh scripts/test_*.sh` |
 | Build web | `npm --prefix web run build` |
+| Voice benchmark (GPU host, stack up; see `benchmarks/README.md`) | `scripts/bench-voice.sh --tier fast` |
 | Security scan (before release-sensitive changes) | `./scripts/security-check.sh` |
 
 CI (`.github/workflows/ci.yml`) runs every row marked CI, with no Docker build and no GPU.

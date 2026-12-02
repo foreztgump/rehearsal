@@ -190,8 +190,8 @@ FAKE_SMI_QUERY_FAIL="" FAKE_SMI_HEADER_LABEL=""
 # --- R3: STT engine recommendation per detected VRAM (advise-only) ---------------
 reset_fake_amd_devices
 FAKE_SMI_CUDA="12.8" FAKE_SMI_VRAM="32607" FAKE_DOCKER="ok" run_doctor ""
-assert_contains "engine-16gb-buffered"  "STT_ENGINE=buffered"
-assert_contains "engine-16gb-gpu-dev"   "STT_BUFFERED_DEVICE=gpu"
+assert_contains "engine-16gb-unified"   "STT_GPU_ENGINE=unified"
+assert_not_contains "engine-16gb-no-buffered" "STT_ENGINE=buffered"
 
 reset_fake_amd_devices
 FAKE_SMI_CUDA="12.8" FAKE_SMI_VRAM="12288" FAKE_DOCKER="ok" run_doctor ""

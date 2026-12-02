@@ -327,6 +327,12 @@ def test_server_final_is_logged_content_safe() -> None:
     assert records == [f"transcript-debug nemo_final chars={chars} sha={digest}"], records
 
 
+def test_model_reports_the_engine_it_was_given() -> None:
+    assert nemo_stt.NemoSTT(ws_url="ws://stt/x", engine="unified").model == "unified"
+    assert nemo_stt.NemoSTT(ws_url="ws://stt/x", engine="streaming").model == "nemotron-streaming"
+    assert nemo_stt.NemoSTT(ws_url="ws://stt/x").model == "buffered"
+
+
 if __name__ == "__main__":
     test_connect_client_error_maps_to_api_connection_error()
     test_connect_os_error_maps_to_api_connection_error()
@@ -335,4 +341,5 @@ if __name__ == "__main__":
     test_successful_correction_callback_is_awaited()
     test_each_server_final_becomes_exactly_one_final_and_one_metric_in_order()
     test_server_final_is_logged_content_safe()
+    test_model_reports_the_engine_it_was_given()
     print("ok: nemo_stt reconnect + correction-cb resilience")

@@ -38,8 +38,8 @@ readonly AMD_COMPOSE_FILE="docker-compose.yml:docker-compose.amd.yml"
 readonly OLLAMA_ROCM_IMAGE="ollama/ollama:0.40.19-rocm"
 readonly KOKORO_ROCM_IMAGE="ghcr.io/remsky/kokoro-fastapi-rocm:v0.10.0"
 
-# R3 final (advise-only): use buffered Parakeet everywhere; use GPU only on 16GB+
-# NVIDIA hosts, otherwise keep STT buffered on CPU.
+# R3 final (advise-only): run the GPU STT (STT_GPU_ENGINE, default unified) only on 16GB+
+# NVIDIA hosts, otherwise keep STT on CPU (STT_ENGINE, default buffered).
 readonly VRAM_HYBRID_MB="${VRAM_HYBRID_MB:-12288}"
 
 # The documented degraded defaults (consistent with .env.example): CPU STT +
@@ -191,7 +191,7 @@ check_vram_floor() {
   fi
 }
 
-# recommend_stt_profile <vram_mb> — echo the advised STT_ENGINE/device/total env lines
+# recommend_stt_profile <vram_mb> — echo the advised STT engine/device/total env lines
 # for the detected VRAM. Pure: a number in, lines out; empty/non-numeric → conservative
 # buffered/CPU. Advise-only — the operator copies these into .env; we never write it.
 recommend_stt_profile() {
@@ -203,8 +203,8 @@ recommend_stt_profile() {
       return ;;
   esac
   if [ "${vram}" -ge "${VRAM_FLOOR_MB}" ]; then
-    printf '  STT_ENGINE=buffered          # >=16GB -> Parakeet final on GPU\n'
-    printf '  STT_BUFFERED_DEVICE=gpu\n'
+    printf '  STT_GPU_ENGINE=unified       # >=16GB -> streaming Parakeet unified on GPU\n'
+    printf '  # (GPU STT also needs STT_FORCE_CPU=0, STT_HEADROOM_MEASURED=1, COMPOSE_PROFILES=stt-gpu)\n'
   elif [ "${vram}" -ge "${VRAM_HYBRID_MB}" ]; then
     printf '  STT_ENGINE=buffered          # 12-16GB -> Parakeet final on CPU (frees VRAM)\n'
     printf '  STT_BUFFERED_DEVICE=cpu\n'

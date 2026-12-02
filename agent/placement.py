@@ -106,6 +106,14 @@ def resolve_stt_placement(llm_choice: str, env: Mapping[str, str]) -> str:
     return "gpu" if _gpu_fits(env) else "cpu"
 
 
+def resolve_stt_engine(placement: str, env: Mapping[str, str]) -> str:
+    """The STT engine the placed service runs: the GPU service reads ``STT_GPU_ENGINE``
+    (default ``unified``), the CPU service reads ``STT_ENGINE`` (default ``buffered``)."""
+    if placement == "gpu":
+        return env.get("STT_GPU_ENGINE", "") or "unified"
+    return env.get("STT_ENGINE", "") or "buffered"
+
+
 def _self_check() -> None:
     """Pure-stdlib check (``python3 agent/placement.py``). Mirrors history.py.
 

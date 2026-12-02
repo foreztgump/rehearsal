@@ -35,7 +35,6 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import os
 import time
 from collections.abc import Awaitable, Callable
 
@@ -71,6 +70,7 @@ class NemoSTT(stt.STT):
         *,
         ws_url: str,
         language: str = "en",
+        engine: str = "buffered",
         correction_cb: Callable[[str], Awaitable[None]] | None = None,
     ) -> None:
         super().__init__(
@@ -78,13 +78,12 @@ class NemoSTT(stt.STT):
         )
         self._ws_url = ws_url
         self._language = language
+        self._engine = engine
         self._correction_cb = correction_cb
 
     @property
     def model(self) -> str:
-        # STT_ENGINE unset follows the server default: buffered Parakeet.
-        engine = os.environ.get("STT_ENGINE", "buffered")
-        return "nemotron-streaming" if engine == "streaming" else engine
+        return "nemotron-streaming" if self._engine == "streaming" else self._engine
 
     @property
     def provider(self) -> str:
