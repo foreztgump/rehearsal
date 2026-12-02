@@ -1,0 +1,1 @@
+27d6dcc fix(ollama): Check B opener also matches "Okay, let's ..." [TEE-1673]

@@ -96,6 +96,18 @@ All notable changes to Rehearsal are documented here. The format follows
 - `ollama`: `pull-and-pin.sh` aborted the install when a model passed the `verify-build.sh` gate,
   because the gate's PASS line on stdout was captured into the pinned tag and broke the `.env`
   write. The gate's stdout now goes to stderr. A test covers it (TEE-1650).
+- `ollama`: the `verify-build.sh` thinking-off scan passed a model that prints its reasoning as
+  plain text (Floor 2 `mlabonne_Qwen3-1.7B-abliterated` did), because its closing `</think>` fell
+  past the 256-token window. Check B now asks "What is 17 + 25? Reply with only the number." at
+  temperature 0 and fails on a reasoning marker (the `scripts/bench-voice.py` `LEAK_MARKERS`
+  list, a bare `</think>` included), on an untagged chain-of-thought opener ("Okay, the user ...",
+  "Okay, let's ..."), or on a `done_reason` other than `stop`. A clean model answers in three
+  tokens and stops, while the leaker runs to the cap. The first version of this fix asked
+  "Think step by step" and required `stop`, which failed every clean verbose model (gemma4:e4b, the
+  Gemma and Qwen3.5 Better builds) and sent each gated rung to the stock last rung. On the
+  RTX 5090 host (Ollama 0.40.19), 3 runs per tag: Fast, Better, Floor builds and stock tags pass
+  3 of 3, the leaker fails 3 of 3, and `pull-and-pin.sh` pins the first rung of each ladder
+  (`benchmarks/TEE-1673/`). A test covers it (TEE-1673).
 
 ## [0.4.0] - 2026-07-12
 

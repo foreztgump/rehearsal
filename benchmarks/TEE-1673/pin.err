@@ -1,0 +1,80 @@
+ladder: attempting pull of hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+pulling b4d096b902e9: 100% ▕██████████████████▏ 2.7 GB                         [K
+pulling 92e848b75340: 100% ▕██████████████████▏ 366 MB                         [K
+pulling dd7e8114fb75: 100% ▕██████████████████▏  481 B                         [K
+verifying sha256 digest [K
+writing manifest [K
+removing unused layers [K
+success [K[?25h[?2026l
+build: hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M via ollama/Modelfile.qwen35 -> rehearsal-floor
+ rehearsal-ollama-1 Copying ollama/Modelfile.qwen35 to rehearsal-ollama-1:/tmp/Modelfile.qwen35
+ rehearsal-ollama-1 Copied ollama/Modelfile.qwen35 to rehearsal-ollama-1:/tmp/Modelfile.qwen35
+[?2026h[?25l[1Ggathering model components ⠙ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠹ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠸ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠼ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠴ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠦ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components [K
+parsing GGUF ⠋ [K[?25h[?2026l[?2026h[?25l[A[1Ggathering model components [K
+parsing GGUF ⠙ [K[?25h[?2026l[?2026h[?25l[A[1Ggathering model components [K
+parsing GGUF ⠹ [K[?25h[?2026l[?2026h[?25l[A[1Ggathering model components [K
+parsing GGUF [K
+using existing layer sha256:b4d096b902e9768e63dc320a86d6232cd064319c40e9c1ad94751fedd13e7096 [K
+using existing layer sha256:7b7574edae4adc044dade23935a3e13082e7be62bbbc61d013274449f3fc132b [K
+writing manifest [K
+success [K[?25h[?2026l
+verify: gating rehearsal-floor via verify-build.sh...
+Check A: behavioral role-tracking probe for rehearsal-floor (multi-turn /v1 recall)...
+Check A: (note) stock-template diff retired — see header; hf.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF:Q4_K_M ignored.
+Check A: rehearsal-floor role tracking OK (recalled the earlier-turn fact)
+Check B: thinking-off artifact scan for rehearsal-floor...
+Check B: done_reason='stop' reply='42'
+PASS: rehearsal-floor template sane + no reasoning-artifact leak (think=false)
+recorded OLLAMA_MODEL_FLOOR_DIGEST=sha256:85161ca2472ca9679cb4edecf75219b7765a1e3bdcc4ec839fd128ad42bc0c97 in .env
+ladder: attempting pull of evalengine/unbound-e2b:latest
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+pulling 154f8d83165a: 100% ▕██████████████████▏ 3.4 GB                         [K
+pulling 76ada76b335b: 100% ▕██████████████████▏   31 B                         [K
+pulling c884cc2d3a08: 100% ▕██████████████████▏  379 B                         [K
+verifying sha256 digest [K
+writing manifest [K
+removing unused layers [K
+success [K[?25h[?2026l
+verify: gating evalengine/unbound-e2b:latest via verify-build.sh...
+Check A: behavioral role-tracking probe for evalengine/unbound-e2b:latest (multi-turn /v1 recall)...
+Check A: (note) stock-template diff retired — see header; gemma4:e2b ignored.
+Check A: evalengine/unbound-e2b:latest role tracking OK (recalled the earlier-turn fact)
+Check B: thinking-off artifact scan for evalengine/unbound-e2b:latest...
+Check B: done_reason='stop' reply='42'
+PASS: evalengine/unbound-e2b:latest template sane + no reasoning-artifact leak (think=false)
+recorded OLLAMA_MODEL_FAST_DIGEST=sha256:c7f496deb36e7f8d4e0ef7c07d069ca980f2b52716ed99f8d8e6d9b9443e13d3 in .env
+ladder: attempting pull of hf.co/llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF:Q4_K_M
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+pulling f9dbbe3bdf39: 100% ▕██████████████████▏ 5.3 GB                         [K
+pulling f56e8459650d: 100% ▕██████████████████▏  159 B                         [K
+pulling ffa64aebf714: 100% ▕██████████████████▏ 991 MB                         [K
+pulling f5107f3ab6b0: 100% ▕██████████████████▏   52 B                         [K
+pulling 18d5051e4770: 100% ▕██████████████████▏  629 B                         [K
+verifying sha256 digest [K
+writing manifest [K
+removing unused layers [K
+success [K[?25h[?2026l
+build: hf.co/llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF:Q4_K_M via ollama/Modelfile.gemma-better -> rehearsal-better
+ rehearsal-ollama-1 Copying ollama/Modelfile.gemma-better to rehearsal-ollama-1:/tmp/Modelfile.gemma-better
+ rehearsal-ollama-1 Copied ollama/Modelfile.gemma-better to rehearsal-ollama-1:/tmp/Modelfile.gemma-better
+[?2026h[?25l[1Ggathering model components ⠙ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠹ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠸ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠸ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠴ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠴ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠧ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠧ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠏ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠏ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠙ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠙ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠸ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠼ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components ⠴ [K[?25h[?2026l[?2026h[?25l[1Ggathering model components [K
+parsing GGUF ⠋ [K[?25h[?2026l[?2026h[?25l[A[1Ggathering model components [K
+parsing GGUF ⠙ [K[?25h[?2026l[?2026h[?25l[A[1Ggathering model components [K
+parsing GGUF ⠹ [K[?25h[?2026l[?2026h[?25l[A[1Ggathering model components [K
+parsing GGUF ⠸ [K[?25h[?2026l[?2026h[?25l[A[1Ggathering model components [K
+parsing GGUF ⠼ [K[?25h[?2026l[?2026h[?25l[A[1Ggathering model components [K
+parsing GGUF [K
+using existing layer sha256:f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc [K
+using existing layer sha256:b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315 [K
+using existing layer sha256:76ada76b335bd30aee3111335283230be4eec88b028015324676f19f0efb01c8 [K
+writing manifest [K
+success [K[?25h[?2026l
+verify: gating rehearsal-better via verify-build.sh...
+Check A: behavioral role-tracking probe for rehearsal-better (multi-turn /v1 recall)...
+Check A: (note) stock-template diff retired — see header; hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M ignored.
+Check A: rehearsal-better role tracking OK (recalled the earlier-turn fact)
+Check B: thinking-off artifact scan for rehearsal-better...
+Check B: done_reason='stop' reply='42'
+PASS: rehearsal-better template sane + no reasoning-artifact leak (think=false)
+recorded OLLAMA_MODEL_BETTER_DIGEST=sha256:c96462011b83fc6499fbb4eea6b52ce75330d5ebd375dff92e86ceb49233b3c6 in .env
