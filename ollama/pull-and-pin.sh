@@ -17,14 +17,17 @@
 #          Heretic abliteration of Gemma 4 E4B (Heretic v1.2.0 ARA, 3/100 refusals, KL 0.0076),
 #          documented card. Same weights blob as the previous defyma85 tag, whose card was empty.
 #     2. hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M
-#          Qwen3.5-4B Heretic 2.0. Opt-in: lost the TEE-1588 A/B on latency (see benchmarks/TEE-1588/).
+#          Qwen3.5-4B Heretic 2.0. Opt-in: lost the TEE-1588 A/B to rung 1 on latency
+#          (agent e2e +11-17%, v2v +4%); BETTER_FIRST_RUNG=<this tag> selects it.
 #     3. gemma4:e4b                       stock E4B fallback rung (LLM-05 fallback)
 #
 #   FLOOR_LADDER (pins OLLAMA_MODEL_FLOOR — the ~6GB tier's small model, v1.2 R2):
-#     1. hf.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF:Q4_K_M
-#          abliterated Qwen3.5-2B (~1.3GB); beat the 4B rung below on every TEE-1588 metric.
-#     2. hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M
-#          Qwen3.5-4B Heretic 2.0, opt-in (slower and larger than the incumbent, far better persona).
+#     1. hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M
+#          Qwen3.5-4B Heretic 2.0 (~2.7GB); beat the Qwen3-4B-2507 rung on VRAM, persona and
+#          agent e2e in the TEE-1588 A/B, and tied it on voice-to-voice.
+#     2. hf.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF:Q4_K_M
+#          abliterated Qwen3.5-2B (~1.3GB); the fastest and smallest measured non-leaking rung.
+#          FLOOR_FIRST_RUNG=<this tag> makes it the default on a very small card.
 #     3. hf.co/mradermacher/Huihui-Qwen3-4B-Instruct-2507-abliterated-GGUF:Q4_K_M
 #          abliterated Qwen3-4B-Instruct-2507 (~2.5GB), the pre-TEE-1588 rung — NON-thinking by
 #          construction. NB: its GGUF's bundled Ollama template is broken, so it is rebuilt with
@@ -66,8 +69,8 @@ readonly BETTER_LADDER=(
 # FLOOR_LADDER (pins OLLAMA_MODEL_FLOOR). Every rung but the last is ABLITERATED so the persona
 # stays the sole guardrail across tiers (D8); the last is first-party and content-filtered.
 readonly FLOOR_LADDER=(
-  "hf.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF:Q4_K_M"
   "hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M"
+  "hf.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF:Q4_K_M"
   "hf.co/mradermacher/Huihui-Qwen3-4B-Instruct-2507-abliterated-GGUF:Q4_K_M"
   "qwen3.5:2b-q4_K_M"
 )
@@ -81,8 +84,8 @@ declare -rA BETTER_BUILD=(
   ["hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M"]="rehearsal-better Modelfile.qwen35"
 )
 declare -rA FLOOR_BUILD=(
-  ["hf.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF:Q4_K_M"]="rehearsal-floor Modelfile.qwen35-2b"
   ["hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M"]="rehearsal-floor Modelfile.qwen35"
+  ["hf.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF:Q4_K_M"]="rehearsal-floor Modelfile.qwen35-2b"
   ["hf.co/mradermacher/Huihui-Qwen3-4B-Instruct-2507-abliterated-GGUF:Q4_K_M"]="rehearsal-floor Modelfile.floor"
 )
 # sha256 of each community GGUF's weights blob (TEE-1588; HF revisions in SECURITY_PROVENANCE.md).

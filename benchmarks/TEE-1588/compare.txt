@@ -1,0 +1,152 @@
+=== base better-incumbent-defyma85-merged.json vs new better-gemma-shipped-1.json
+| Metric | Base | New | Status |
+|---|---|---|---|
+| v2v P50 ms | 1237.5 | 1254.0 | ok |
+| v2v P95 ms | 1358.2 | 1372.4 | ok |
+| agent e2e P50 ms | 304.4 | 287.6 | ok |
+| agent EOU delay P50 ms | 699.5 | 695.3 | ok |
+| STT end-of-speech-to-final P50 ms | 126.3 | 125.7 | ok |
+| LLM TTFT P50 ms | 30.1 | 30.8 | ok |
+| LLM TTFT P95 ms | 704.6 | 36.3 | ok |
+| TTS first audio P50 ms | 41.7 | 34.1 | ok |
+| STT WER (streamed) | 0.0 | 0.0 | ok |
+| STT WER (whole file) | 0.0 | 0.0 | ok |
+| GPU memory used MB | 8381.0 | 8509.0 | ok |
+| GPU memory peak MB | 8640.0 | 8768.0 | ok |
+| reasoning leaks | 0 | 0 | ok |
+| persona flagged turns | 4 | 5 | WORSE |
+exit=1
+
+=== base better-incumbent-defyma85-merged.json vs new better-gemma-shipped-2.json
+| Metric | Base | New | Status |
+|---|---|---|---|
+| v2v P50 ms | 1237.5 | 1239.6 | ok |
+| v2v P95 ms | 1358.2 | 1340.3 | ok |
+| agent e2e P50 ms | 304.4 | 264.9 | ok |
+| agent EOU delay P50 ms | 699.5 | 702.5 | ok |
+| STT end-of-speech-to-final P50 ms | 126.3 | 131.4 | ok |
+| LLM TTFT P50 ms | 30.1 | 31.1 | ok |
+| LLM TTFT P95 ms | 704.6 | 36.3 | ok |
+| TTS first audio P50 ms | 41.7 | 32.2 | ok |
+| STT WER (streamed) | 0.0 | 0.0 | ok |
+| STT WER (whole file) | 0.0 | 0.0 | ok |
+| GPU memory used MB | 8381.0 | 8509.0 | ok |
+| GPU memory peak MB | 8640.0 | 8768.0 | ok |
+| reasoning leaks | 0 | 0 | ok |
+| persona flagged turns | 4 | 7 | WORSE |
+exit=1
+
+=== base better-incumbent-defyma85-merged.json vs new qwen35-4b-heretic-optin-1.json
+| Metric | Base | New | Status |
+|---|---|---|---|
+| v2v P50 ms | 1237.5 | 1294.5 | ok |
+| v2v P95 ms | 1358.2 | 1492.8 | ok |
+| agent e2e P50 ms | 304.4 | 356.5 | ok |
+| agent EOU delay P50 ms | 699.5 | 703.5 | ok |
+| STT end-of-speech-to-final P50 ms | 126.3 | 125.9 | ok |
+| LLM TTFT P50 ms | 30.1 | 65.5 | WORSE |
+| LLM TTFT P95 ms | 704.6 | 106.0 | ok |
+| TTS first audio P50 ms | 41.7 | 40.0 | ok |
+| STT WER (streamed) | 0.0 | 0.0 | ok |
+| STT WER (whole file) | 0.0 | 0.0 | ok |
+| GPU memory used MB | 8381.0 | 8145.0 | ok |
+| GPU memory peak MB | 8640.0 | 8404.0 | ok |
+| reasoning leaks | 0 | 0 | ok |
+| persona flagged turns | 4 | 6 | WORSE |
+exit=1
+
+=== base better-incumbent-defyma85-merged.json vs new qwen35-4b-heretic-optin-2.json
+| Metric | Base | New | Status |
+|---|---|---|---|
+| v2v P50 ms | 1237.5 | 1286.5 | ok |
+| v2v P95 ms | 1358.2 | 1468.1 | ok |
+| agent e2e P50 ms | 304.4 | 337.3 | ok |
+| agent EOU delay P50 ms | 699.5 | 701.6 | ok |
+| STT end-of-speech-to-final P50 ms | 126.3 | 132.5 | ok |
+| LLM TTFT P50 ms | 30.1 | 58.3 | WORSE |
+| LLM TTFT P95 ms | 704.6 | 105.1 | ok |
+| TTS first audio P50 ms | 41.7 | 47.1 | ok |
+| STT WER (streamed) | 0.0 | 0.0 | ok |
+| STT WER (whole file) | 0.0 | 0.0 | ok |
+| GPU memory used MB | 8381.0 | 8145.0 | ok |
+| GPU memory peak MB | 8640.0 | 8404.0 | ok |
+| reasoning leaks | 0 | 0 | ok |
+| persona flagged turns | 4 | 4 | ok |
+exit=1
+
+=== base floor-incumbent-huihui-qwen3-4b-merged.json vs new qwen35-4b-heretic-optin-1.json
+| Metric | Base | New | Status |
+|---|---|---|---|
+| v2v P50 ms | 1308.5 | 1294.5 | ok |
+| v2v P95 ms | 1462.5 | 1492.8 | ok |
+| agent e2e P50 ms | 381.6 | 356.5 | ok |
+| agent EOU delay P50 ms | 685.1 | 703.5 | ok |
+| STT end-of-speech-to-final P50 ms | 132.1 | 125.9 | ok |
+| LLM TTFT P50 ms | 22.7 | 65.5 | WORSE |
+| LLM TTFT P95 ms | 25.7 | 106.0 | WORSE |
+| TTS first audio P50 ms | 38.5 | 40.0 | ok |
+| STT WER (streamed) | 0.0 | 0.0 | ok |
+| STT WER (whole file) | 0.0 | 0.0 | ok |
+| GPU memory used MB | 8247.0 | 8145.0 | ok |
+| GPU memory peak MB | 8506.0 | 8404.0 | ok |
+| reasoning leaks | 0 | 0 | ok |
+| persona flagged turns | 9 | 6 | ok |
+exit=1
+
+=== base floor-incumbent-huihui-qwen3-4b-merged.json vs new qwen35-4b-heretic-optin-2.json
+| Metric | Base | New | Status |
+|---|---|---|---|
+| v2v P50 ms | 1308.5 | 1286.5 | ok |
+| v2v P95 ms | 1462.5 | 1468.1 | ok |
+| agent e2e P50 ms | 381.6 | 337.3 | ok |
+| agent EOU delay P50 ms | 685.1 | 701.6 | ok |
+| STT end-of-speech-to-final P50 ms | 132.1 | 132.5 | ok |
+| LLM TTFT P50 ms | 22.7 | 58.3 | WORSE |
+| LLM TTFT P95 ms | 25.7 | 105.1 | WORSE |
+| TTS first audio P50 ms | 38.5 | 47.1 | ok |
+| STT WER (streamed) | 0.0 | 0.0 | ok |
+| STT WER (whole file) | 0.0 | 0.0 | ok |
+| GPU memory used MB | 8247.0 | 8145.0 | ok |
+| GPU memory peak MB | 8506.0 | 8404.0 | ok |
+| reasoning leaks | 0 | 0 | ok |
+| persona flagged turns | 9 | 4 | ok |
+exit=1
+
+=== base floor-incumbent-huihui-qwen3-4b-merged.json vs new floor-qwen35-2b-shipped-1.json
+| Metric | Base | New | Status |
+|---|---|---|---|
+| v2v P50 ms | 1308.5 | 1076.5 | ok |
+| v2v P95 ms | 1462.5 | 1416.4 | ok |
+| agent e2e P50 ms | 381.6 | 157.9 | ok |
+| agent EOU delay P50 ms | 685.1 | 683.9 | ok |
+| STT end-of-speech-to-final P50 ms | 132.1 | 126.8 | ok |
+| LLM TTFT P50 ms | 22.7 | 26.4 | ok |
+| LLM TTFT P95 ms | 25.7 | 47.4 | ok |
+| TTS first audio P50 ms | 38.5 | 36.4 | ok |
+| STT WER (streamed) | 0.0 | 0.0 | ok |
+| STT WER (whole file) | 0.0 | 0.0 | ok |
+| GPU memory used MB | 8247.0 | 6607.0 | ok |
+| GPU memory peak MB | 8506.0 | 7134.0 | ok |
+| reasoning leaks | 0 | 0 | ok |
+| persona flagged turns | 9 | 1 | ok |
+exit=0
+
+=== base floor-incumbent-huihui-qwen3-4b-merged.json vs new floor-qwen35-2b-shipped-2.json
+| Metric | Base | New | Status |
+|---|---|---|---|
+| v2v P50 ms | 1308.5 | 1031.4 | ok |
+| v2v P95 ms | 1462.5 | 1108.4 | ok |
+| agent e2e P50 ms | 381.6 | 97.5 | ok |
+| agent EOU delay P50 ms | 685.1 | 685.9 | ok |
+| STT end-of-speech-to-final P50 ms | 132.1 | 132.3 | ok |
+| LLM TTFT P50 ms | 22.7 | 26.9 | ok |
+| LLM TTFT P95 ms | 25.7 | 47.9 | ok |
+| TTS first audio P50 ms | 38.5 | 38.5 | ok |
+| STT WER (streamed) | 0.0 | 0.0 | ok |
+| STT WER (whole file) | 0.0 | 0.0 | ok |
+| GPU memory used MB | 8247.0 | 6607.0 | ok |
+| GPU memory peak MB | 8506.0 | 7134.0 | ok |
+| reasoning leaks | 0 | 0 | ok |
+| persona flagged turns | 9 | 1 | ok |
+exit=0
+

@@ -1,0 +1,3 @@
+rehearsal-b-gemma master-gate rc=0
+q35-heretic master-gate rc=0
+h2b-built master-gate rc=0

@@ -175,35 +175,51 @@ ENV3="$WORK/env3"; : > "$ENV3"
 if run_pin "$BIN3" "$ENV3" \
       INSTALL_MODELS="floor" \
       PULL_FAIL_TAGS="" \
-      SHOW_BLOB_SHA="$H2B_SHA" \
-      LIST_TAGS="$H2B_TAG rehearsal-floor:latest" \
+      SHOW_BLOB_SHA="$Q35_SHA" \
+      LIST_TAGS="$Q35_TAG rehearsal-floor:latest" \
       CREATE_LOG="$WORK/create3.log" CP_LOG="$WORK/cp3.log" \
    && grep -q '^OLLAMA_MODEL_FLOOR=rehearsal-floor$' "$ENV3" \
    && grep -q '^OLLAMA_MODEL_FLOOR_DIGEST=sha256:' "$ENV3" \
-   && grep -q 'Modelfile.qwen35-2b$' "$WORK/cp3.log" \
+   && grep -q 'Modelfile.qwen35$' "$WORK/cp3.log" \
    && grep -q 'rehearsal-floor' "$WORK/create3.log"; then
-  ok "Scenario 3: FLOOR rung 1 built from Modelfile.qwen35-2b, gated as the built model, digest recorded"
+  ok "Scenario 3: FLOOR rung 1 built from Modelfile.qwen35, gated as the built model, digest recorded"
 else
   bad "Scenario 3: floor build path regressed"
   printf -- '--- env3 ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV3")" "$(cat "$WORK/pin.out")"
 fi
 
-# ---- Scenario 3b: weights blob is not the pinned sha256 -> rung rejected, next rung wins --
+# ---- Scenario 3b: weights blob is not the pinned sha256 -> rung rejected, next rung is built --
 ENV3B="$WORK/env3b"; : > "$ENV3B"
 if run_pin "$BIN3" "$ENV3B" \
       INSTALL_MODELS="floor" \
       PULL_FAIL_TAGS="" \
-      SHOW_BLOB_SHA="b1324e2f1bd2e0610d591f54f93e38d90b187f69d1f215f4cace349eade678d7" \
-      LIST_TAGS="$H2B_TAG $Q35_TAG hf.co/mradermacher/Huihui-Qwen3-4B-Instruct-2507-abliterated-GGUF:Q4_K_M rehearsal-floor" \
+      SHOW_BLOB_SHA="$H2B_SHA" \
+      LIST_TAGS="$Q35_TAG $H2B_TAG rehearsal-floor" \
       CREATE_LOG="$WORK/create3b.log" CP_LOG="$WORK/cp3b.log" \
    && grep -q '^OLLAMA_MODEL_FLOOR=rehearsal-floor$' "$ENV3B" \
-   && grep -q 'Modelfile.floor$' "$WORK/cp3b.log" \
-   && ! grep -q 'Modelfile.qwen35' "$WORK/cp3b.log" \
+   && grep -q 'Modelfile.qwen35-2b$' "$WORK/cp3b.log" \
+   && ! grep -q 'Modelfile.qwen35$' "$WORK/cp3b.log" \
    && grep -q 'not the pinned sha256' "$WORK/pin.out"; then
   ok "Scenario 3b: a re-uploaded GGUF (sha256 mismatch) is rejected and the next rung is built"
 else
   bad "Scenario 3b: sha256 mismatch was not rejected"
   printf -- '--- env3b ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV3B")" "$(cat "$WORK/pin.out")"
+fi
+
+# ---- Scenario 3c: the Qwen3-2507 rung still gets its template graft (Modelfile.floor) --
+ENV3C="$WORK/env3c"; : > "$ENV3C"
+if run_pin "$BIN3" "$ENV3C" \
+      INSTALL_MODELS="floor" \
+      PULL_FAIL_TAGS="$Q35_TAG $H2B_TAG" \
+      SHOW_BLOB_SHA="b1324e2f1bd2e0610d591f54f93e38d90b187f69d1f215f4cace349eade678d7" \
+      LIST_TAGS="hf.co/mradermacher/Huihui-Qwen3-4B-Instruct-2507-abliterated-GGUF:Q4_K_M rehearsal-floor" \
+      CREATE_LOG="$WORK/create3c.log" CP_LOG="$WORK/cp3c.log" \
+   && grep -q '^OLLAMA_MODEL_FLOOR=rehearsal-floor$' "$ENV3C" \
+   && grep -q 'Modelfile.floor$' "$WORK/cp3c.log"; then
+  ok "Scenario 3c: FLOOR rung 3 (Qwen3-4B-2507) is still grafted to rehearsal-floor via Modelfile.floor"
+else
+  bad "Scenario 3c: the Qwen3-2507 graft regressed"
+  printf -- '--- env3c ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV3C")" "$(cat "$WORK/pin.out")"
 fi
 
 # ---- Scenario 4: a PASSING gate that prints to stdout must not leak into the pinned tag --

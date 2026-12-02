@@ -7,6 +7,27 @@ All notable changes to Rehearsal are documented here. The format follows
 ## [Unreleased]
 
 ### Changed
+- Better and Floor model ladders, chosen by A/B on the RTX 5090 test host (Ollama 0.40.19, 20-turn
+  voice loop, two runs each; evidence in `benchmarks/TEE-1588/`).
+  - Better: Gemma 4 E4B Heretic stays the default, now pulled from the documented
+    `llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF` (Heretic v1.2.0, 3/100 refusals). It is
+    the same weights file (sha256 `f9dbbe3b...`) as the old `defyma85/...` tag, whose model card was
+    empty. Voice-to-voice P50 1238 ms before, 1240-1254 ms after; agent e2e 304 ms before,
+    265-288 ms after; Ollama VRAM 3602 MB both. Qwen3.5-4B Heretic 2.0 did not beat it (v2v +4%,
+    agent e2e +11-17%) and is an opt-in rung: `BETTER_FIRST_RUNG=hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M ./ollama/pull-and-pin.sh`.
+  - Floor: Qwen3.5-4B Heretic 2.0 is the new top rung. Against the Qwen3-4B-2507 rung: v2v P50 1308 ms
+    to 1286-1294 ms, agent e2e 382 ms to 337-356 ms, Ollama VRAM 3466 MB to 3238 MB, persona-flagged
+    turns 9 to 4-6 of 10. The old rung writes replies of 161-165 words (median) with markdown, and 4 to 6 of 20
+    exceeded the 256-token live cap. Huihui Qwen3.5-2B abliterated is rung 2 and was the fastest
+    model measured (v2v 1031-1076 ms, agent e2e 98-158 ms, VRAM 1700 MB, 1 flagged turn);
+    `FLOOR_FIRST_RUNG=hf.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF:Q4_K_M` makes it the default.
+  - Removed `bartowski/mlabonne_Qwen3-1.7B-abliterated-GGUF` from the Floor ladder: it prints its chain
+    of thought into every reply (20 of 20 over `/v1` with thinking off), which `verify-build.sh` misses.
+  - `ollama/pull-and-pin.sh` now rebuilds each Qwen3.5 and Gemma rung from its weights file with the
+    engine's renderer and parser (`ollama/Modelfile.qwen35`, `.qwen35-2b`, `.gemma-better`), pins the
+    built model (`rehearsal-better`, `rehearsal-floor`), gates it as built, and rejects a GGUF whose
+    sha256 differs from the pinned one. Building from the weights file drops the vision projector the
+    `hf.co` tag also pulls (Gemma +1094 MB, Qwen3.5-4B +574 MB of Ollama VRAM).
 - `tts`: Kokoro-FastAPI images v0.5.0 to v0.10.0 (GPU `v0.10.0-cu128`, CPU, ROCm) and the
   tag the macOS native script clones. The agent's `/dev/captioned_speech` request and the reply it
   parses (base64 24 kHz mono WAV plus `[{word,start_time,end_time}]`) are unchanged, and all 13
