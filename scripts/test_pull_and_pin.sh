@@ -44,7 +44,7 @@ WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 
 # A docker stub that fakes `docker compose exec -T ollama ollama <cmd>` + `compose cp`.
 # PULL_FAIL_TAGS (space list) → those tags fail `pull`. Present tags come from
-# LIST_TAGS. `create` always succeeds and appends the built model to a marker file.
+# LIST_TAGS. `create` appends the built model to a marker file; FAIL_CREATE=1 makes it fail.
 docker_stub_body() {
   cat <<'STUB'
 # args look like: compose exec -T ollama ollama <cmd> ... | compose cp SRC DST | compose up ...
@@ -72,6 +72,8 @@ if [ "${1:-}" = "compose" ] && [ "${2:-}" = "exec" ]; then
     create)
       [ -z "${FAIL_CREATE:-}" ] || { echo "create failed: $tag" >&2; exit 1; }
       echo "$tag" >> "$CREATE_LOG"; exit 0 ;;
+    rm)
+      echo "$tag" >> "${RM_LOG:-/dev/null}"; exit 0 ;;
     show)
       printf 'FROM /root/.ollama/models/blobs/sha256-%s\n' "${SHOW_BLOB_SHA:-0}"; exit 0 ;;
     *) exit 0 ;;
@@ -268,9 +270,10 @@ if run_pin "$BIN5" "$ENV5" \
       PULL_FAIL_TAGS="" \
       SHOW_BLOB_SHA="$GEMMA_SHA" \
       LIST_TAGS="$GEMMA_TAG $Q35_TAG rehearsal-better gemma4:e4b" \
-      CREATE_LOG="$WORK/create5.log" CP_LOG="$WORK/cp5.log" \
-   && grep -q "^OLLAMA_MODEL_BETTER=gemma4:e4b\$" "$ENV5" && grep -q "FAILED the behavioral gate" "$WORK/pin.out"; then
-  ok "Scenario 5: a gate FAIL on the built Better model falls through to the stock rung"
+      CREATE_LOG="$WORK/create5.log" CP_LOG="$WORK/cp5.log" RM_LOG="$WORK/rm5.log" \
+   && grep -q "^OLLAMA_MODEL_BETTER=gemma4:e4b\$" "$ENV5" && grep -q "FAILED the behavioral gate" "$WORK/pin.out" \
+   && grep -qx 'rehearsal-better' "$WORK/rm5.log"; then
+  ok "Scenario 5: a gate FAIL on the built Better model removes it and falls through to the stock rung"
 else
   bad "Scenario 5: no stock fallback when the built Better model fails the gate"
   printf -- '--- env5 ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV5")" "$(cat "$WORK/pin.out")"
