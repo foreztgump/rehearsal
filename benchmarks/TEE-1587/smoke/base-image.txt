@@ -1,0 +1,6 @@
+nvcr.io/nvidia/nemo-speech:26.07.00@sha256:b8b1c094f1bbd1a28acec4a742ae8984f420c021293dd68e7cadb21ac2963ef0, fedora-cf, RTX 5090 Laptop, 2026-12-02
+docker image inspect size: 30188647863 bytes (unpacked)
+Python 3.13.14
+numpy 2.4.4 torch 2.12.0+cu132 13.2 ['sm_75', 'sm_80', 'sm_86', 'sm_90', 'sm_100', 'sm_120']
+nemo 3.0.0
+cuda kernel ok 4.0 NVIDIA GeForce RTX 5090 Laptop GPU (12, 0)

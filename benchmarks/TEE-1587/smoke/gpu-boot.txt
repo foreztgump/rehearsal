@@ -1,0 +1,2 @@
+2026-12-02 19:49:28,375 nemo-stt INFO nemo-stt unified loaded: nvidia/parakeet-unified-en-0.6b left=5600ms chunk=160ms right=400ms dtype=bfloat16
+INFO:     Application startup complete.

@@ -1,0 +1,2 @@
+deltas=0 finals=1 errors=[]
+final (3.65, 'final', 'Stuff it into you his belly counselled him', 249)

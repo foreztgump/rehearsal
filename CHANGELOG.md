@@ -76,10 +76,10 @@ All notable changes to Rehearsal are documented here. The format follows
   Before and after on 464 LibriSpeech utterances (test-clean / test-other, every 12th), WER:
   v2 1.72% / 3.28% to 1.63% / 3.05% (bf16, the default). Using the streamed text as the final
   instead scored 2.06% / 3.77%, worse than v2, so it is not the default. The final decode takes
-  about 32-35 ms against v2's 22-24 ms. STT container VRAM in the stack: 1782 MiB (bf16),
+  about 32-35 ms against v2's 22-24 ms. STT container VRAM in the stack: 1688 MiB (bf16),
   against 3036 MB for v2 in the committed baseline. The image boots and transcribes on the
   RTX 5090 Laptop (sm_120). **Voice-to-voice latency was not benchmarked against v2** (the run was
-  stopped); one smoke turn read 1010 ms. Evidence: `benchmarks/TEE-1587/`. To go back:
+  stopped); one smoke turn read 1113 ms. Evidence: `benchmarks/TEE-1587/`. To go back:
   `STT_GPU_ENGINE=buffered`, `STT_MODEL=nvidia/parakeet-tdt-0.6b-v2` and its
   `STT_MODEL_REVISION` (both pinned in `.env.example`), then rebuild `nemo-stt`.
 - `stt`: every baked Hugging Face model is pinned by commit SHA, not `main`: GPU

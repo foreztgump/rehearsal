@@ -1,5 +1,6 @@
-agent rehearsal-agent Up 10 minutes (healthy)
-kokoro ghcr.io/remsky/kokoro-fastapi-gpu:v0.10.0-cu128 Up 10 minutes
-livekit-server livekit/livekit-server:v1.13.11 Up 10 minutes
-nemo-stt rehearsal-nemo-stt:tee1587 Up 10 minutes (healthy)
-ollama ollama/ollama:0.40.19 Up 10 minutes
+agent rehearsal-agent Up 30 seconds (healthy)
+kokoro ghcr.io/remsky/kokoro-fastapi-gpu:v0.10.0-cu128 Up 31 seconds
+livekit-server livekit/livekit-server:v1.13.11 Up 31 seconds
+nemo-stt rehearsal-nemo-stt:tee1587 Up 30 seconds (healthy)
+nemo-stt-cpu rehearsal-nemo-stt-cpu:tee1587 Up 30 seconds (healthy)
+ollama ollama/ollama:0.40.19 Up 30 seconds
