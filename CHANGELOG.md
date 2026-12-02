@@ -79,7 +79,7 @@ All notable changes to Rehearsal are documented here. The format follows
   about 32-35 ms against v2's 22-24 ms. STT container VRAM in the stack: 1688 MiB (bf16),
   against 3036 MB for v2 in the committed baseline. The image boots and transcribes on the
   RTX 5090 Laptop (sm_120). **Voice-to-voice latency was not benchmarked against v2** (the run was
-  stopped); one smoke turn read 1113 ms. Evidence: `benchmarks/TEE-1587/`. To go back:
+  stopped); one smoke turn read 1046 ms. Evidence: `benchmarks/TEE-1587/`. To go back:
   `STT_GPU_ENGINE=buffered`, `STT_MODEL=nvidia/parakeet-tdt-0.6b-v2` and its
   `STT_MODEL_REVISION` (both pinned in `.env.example`), then rebuild `nemo-stt`.
 - `stt`: every baked Hugging Face model is pinned by commit SHA, not `main`: GPU

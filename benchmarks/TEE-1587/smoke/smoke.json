@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "label": "smoke",
-  "timestamp": "2026-12-02T19:51:13+00:00",
+  "timestamp": "2026-12-02T20:15:29+00:00",
   "params": {
     "tier": "fast",
     "stt": "gpu",
@@ -11,12 +11,12 @@
     "turn_audio": "kokoro"
   },
   "env": {
-    "git_sha": "aadc4875d946edf598fb82a638600a46cb375804",
+    "git_sha": "5210aca7455ac84418f743161dc2c0b423b90d7e",
     "git_dirty": false,
     "untracked_files": [
       "docker-compose.override.yml"
     ],
-    "harness_git_sha": "aadc4875d946edf598fb82a638600a46cb375804",
+    "harness_git_sha": "5210aca7455ac84418f743161dc2c0b423b90d7e",
     "host": "fedora",
     "kernel": "7.3.6-200.fc44.x86_64",
     "gpu": "NVIDIA GeForce RTX 5090 Laptop GPU",
@@ -26,7 +26,7 @@
       "agent": {
         "container": "rehearsal-agent-1",
         "image": "rehearsal-agent",
-        "image_id": "sha256:79ea87a9452d6b4a2db2ee9acbf80be8d35c11b81da9d547f3721578ced5dc74",
+        "image_id": "sha256:2553c6d64e877d602886549712af5e4be804fa7eecc051d0b13c7c9beff1a765",
         "state": "running"
       },
       "kokoro": {
@@ -44,13 +44,13 @@
       "nemo-stt": {
         "container": "rehearsal-nemo-stt-1",
         "image": "rehearsal-nemo-stt:tee1587",
-        "image_id": "sha256:1e6c1864e61f6c33904c17d529ed279b1dc7b40abe5822849279ee5fac9dc7e9",
+        "image_id": "sha256:b6b8ea9ea7d66b2f6dbae5723d5a398739df74e81916f3d696d4178ee8dae022",
         "state": "running"
       },
       "nemo-stt-cpu": {
         "container": "rehearsal-nemo-stt-cpu-1",
         "image": "rehearsal-nemo-stt-cpu:tee1587",
-        "image_id": "sha256:a75a7c6d06d83fcb1a8ba77be699e5f49730d458f968e300d8babf3e1f9c829e",
+        "image_id": "sha256:81f00bb19b39658ea6847376cbd355d351f9ceb2844792ea1eb2fbeb07fcf9d8",
         "state": "running"
       },
       "ollama": {
@@ -91,138 +91,138 @@
   },
   "results": {
     "loop": {
-      "room": "bench-f1ddfe60-8d84-4199-861d-c0e36e7c370d",
+      "room": "bench-3bc250ee-579a-42a3-8fbc-b6e368903010",
       "tier": "fast",
       "turns": [
         {
           "warmup": false,
           "said": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
           "heard": "Hi there, I want to practice explaining what I do. I work as a backend engineer",
-          "reply": "Okay, good. So tell me in your own words what it is you do day to day.",
-          "v2v_ms": 1113.1,
-          "thinking_ms": 894.5,
-          "speaking_ms": 1005.8,
-          "speaking_s": 4.31,
+          "reply": "So I totally get it. Tell me a bit about what you actually do in your day to day.",
+          "v2v_ms": 1046.4,
+          "thinking_ms": 853.4,
+          "speaking_ms": 938.4,
+          "speaking_s": 4.57,
           "streams": [
             {
               "who": "user",
               "final": false,
               "chars": 57,
-              "open_ms": -449,
-              "done_ms": -447
+              "open_ms": -390,
+              "done_ms": -389
             },
             {
               "who": "user",
               "final": false,
               "chars": 62,
-              "open_ms": -99,
-              "done_ms": -99
+              "open_ms": -92,
+              "done_ms": -90
             },
             {
               "who": "user",
               "final": false,
               "chars": 70,
-              "open_ms": 202,
-              "done_ms": 203
+              "open_ms": 260,
+              "done_ms": 261
             },
             {
               "who": "user",
               "final": false,
               "chars": 79,
-              "open_ms": 502,
-              "done_ms": 503
+              "open_ms": 558,
+              "done_ms": 560
             },
             {
               "who": "user",
               "final": false,
               "chars": 79,
-              "open_ms": 846,
-              "done_ms": 851
+              "open_ms": 804,
+              "done_ms": 806
             },
             {
               "who": "user",
               "final": true,
               "chars": 79,
-              "open_ms": 853,
-              "done_ms": 854
+              "open_ms": 807,
+              "done_ms": 808
             },
             {
               "who": "agent",
               "final": true,
-              "chars": 70,
-              "open_ms": 1138,
-              "done_ms": 4396
+              "chars": 81,
+              "open_ms": 1070,
+              "done_ms": 4693
             }
           ],
           "completed": true
         }
       ],
       "errors": [],
-      "measured_from": "2026-12-02T19:51:23.706422+00:00",
+      "measured_from": "2026-12-02T20:15:39.537902+00:00",
       "v2v_ms": {
         "n": 1,
-        "p50": 1113.1,
-        "p95": 1113.1,
-        "min": 1113.1,
-        "max": 1113.1
+        "p50": 1046.4,
+        "p95": 1046.4,
+        "min": 1046.4,
+        "max": 1046.4
       },
       "thinking_ms": {
         "n": 1,
-        "p50": 894.5,
-        "p95": 894.5,
-        "min": 894.5,
-        "max": 894.5
+        "p50": 853.4,
+        "p95": 853.4,
+        "min": 853.4,
+        "max": 853.4
       },
       "failed_turns": 0,
       "agent_stages": {
         "lines": 1,
         "eou_ms": {
           "n": 1,
-          "p50": 756.3,
-          "p95": 756.3,
-          "min": 756.3,
-          "max": 756.3
+          "p50": 706.4,
+          "p95": 706.4,
+          "min": 706.4,
+          "max": 706.4
         },
         "stt_ms": {
           "n": 1,
-          "p50": 44.0,
-          "p95": 44.0,
-          "min": 44.0,
-          "max": 44.0
+          "p50": 45.0,
+          "p95": 45.0,
+          "min": 45.0,
+          "max": 45.0
         },
         "llm_ttft_ms": {
           "n": 1,
-          "p50": 24.4,
-          "p95": 24.4,
-          "min": 24.4,
-          "max": 24.4
+          "p50": 30.7,
+          "p95": 30.7,
+          "min": 30.7,
+          "max": 30.7
         },
         "tts_ttfb_ms": {
           "n": 1,
-          "p50": 50.8,
-          "p95": 50.8,
-          "min": 50.8,
-          "max": 50.8
+          "p50": 73.6,
+          "p95": 73.6,
+          "min": 73.6,
+          "max": 73.6
         },
         "e2e_ms": {
           "n": 1,
-          "p50": 125.8,
-          "p95": 125.8,
-          "min": 125.8,
-          "max": 125.8
+          "p50": 90.0,
+          "p95": 90.0,
+          "min": 90.0,
+          "max": 90.0
         },
         "note": "agent/metrics.py logs one line per stage event and joins stages by speech_id, so each field has its own n and some fields (stt_ms, llm_ttft_ms) are often missing. e2e_ms is stamped at the end-of-utterance decision, so it excludes the endpointing delay (eou_ms) that the client-side v2v_ms includes"
       }
     },
     "vram": {
-      "total_used_mb": 5164.0,
+      "total_used_mb": 5182.0,
       "total_mb": 24463.0,
       "per_container_mb": {
-        "kokoro": 1054,
+        "kokoro": 1072,
         "nemo-stt": 1712,
         "ollama": 1968
       },
-      "peak_used_mb": 5423.0,
+      "peak_used_mb": 5441.0,
       "ollama_ps": [
         {
           "name": "evalengine/unbound-e2b:latest",
@@ -239,7 +239,7 @@
             "parameter_size": "4.6B",
             "quantization_level": "Q4_K_M"
           },
-          "expires_at": "2319-03-14T19:38:46.287101823Z",
+          "expires_at": "2319-03-14T20:03:02.098239993Z",
           "size_vram": 1667372153,
           "context_length": 8192,
           "runner": "llamacpp"
@@ -268,7 +268,7 @@
       "turns": [
         {
           "user": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
-          "reply": "Okay, good. So tell me in your own words what it is you do day to day.",
+          "reply": "So I totally get it. Tell me a bit about what you actually do in your day to day.",
           "flags": []
         }
       ],

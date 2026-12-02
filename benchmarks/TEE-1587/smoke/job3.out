@@ -1,24 +1,24 @@
-Wed Dec  2 11:46:45 PST 2026
-aadc487 chore(stt): merge master, digest-pin python base, bump stt deps [TEE-1587]
+Wed Dec  2 12:11:09 PST 2026
+5210aca fix(stt): refuse a non-unified model for the unified engine, warm both finals, assert one .nemo [TEE-1587]
 build rc=0
 #51 DONE 0.0s
- Image rehearsal-agent Built 
  Image rehearsal-nemo-stt:tee1587 Built 
  Image rehearsal-nemo-stt-cpu:tee1587 Built 
-[rehearsal-nemo-stt:tee1587] 37378722512
+ Image rehearsal-agent Built 
+[rehearsal-nemo-stt:tee1587] 37378739490
 [rehearsal-nemo-stt-cpu:tee1587] 2707122438
 agent rehearsal-agent Up 30 seconds (healthy)
 kokoro ghcr.io/remsky/kokoro-fastapi-gpu:v0.10.0-cu128 Up 31 seconds
 livekit-server livekit/livekit-server:v1.13.11 Up 31 seconds
-nemo-stt rehearsal-nemo-stt:tee1587 Up 30 seconds (healthy)
+nemo-stt rehearsal-nemo-stt:tee1587 Up 30 seconds (health: starting)
 nemo-stt-cpu rehearsal-nemo-stt-cpu:tee1587 Up 30 seconds (healthy)
 ollama ollama/ollama:0.40.19 Up 30 seconds
-2026-12-02 19:49:28,375 nemo-stt INFO nemo-stt unified loaded: nvidia/parakeet-unified-en-0.6b left=5600ms chunk=160ms right=400ms dtype=bfloat16
+2026-12-02 20:13:43,586 nemo-stt INFO nemo-stt unified loaded: nvidia/parakeet-unified-en-0.6b left=5600ms chunk=160ms right=400ms dtype=bfloat16
 INFO:     Application startup complete.
 INFO:     Application startup complete.
-2730825, 972 MiB, python
-2730960, 1688 MiB, /opt/venv/bin/python3
-2732121, 1912 MiB, /usr/lib/ollama/llama-server
+2778049, 972 MiB, python
+2778655, 1688 MiB, /opt/venv/bin/python3
+2779456, 1912 MiB, /usr/lib/ollama/llama-server
 {"model":"evalengine/unbound-e2b:latest","created_at":"2026-+ echo
 
 --- clip via :18000
@@ -27,17 +27,17 @@ delta (0.3, 'delta', '', None)
 delta (1.57, 'delta', 'stuff', None)
 delta (1.93, 'delta', 'stuff it into', None)
 delta (3.44, 'delta', 'stuff it into you his belly counselled him', None)
-final (3.48, 'final', 'Stuff it into you his belly counselled him', 45)
+final (3.58, 'final', 'Stuff it into you his belly counselled him', 142)
 --- clip via :8001
 deltas=0 finals=1 errors=[]
-final (3.65, 'final', 'Stuff it into you his belly counselled him', 249)
+final (3.65, 'final', 'Stuff it into you his belly counselled him', 248)
 --- one spoken turn, GPU STT (smoke, not a benchmark)
 turn rc=0
 said : Hi there. I want to practice explaining what I do. I work as a backend engineer.
 heard: Hi there, I want to practice explaining what I do. I work as a backend engineer
-reply: Okay, good. So tell me in your own words what it is you do day to day.
-v2v_ms 1113.1 completed True
+reply: So I totally get it. Tell me a bit about what you actually do in your day to day.
+v2v_ms 1046.4 completed True
 gpu tracebacks: 0
 cpu tracebacks: 0
 down rc=0
-Wed Dec  2 11:51:46 PST 2026
+Wed Dec  2 12:16:03 PST 2026

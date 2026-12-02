@@ -1,1 +1,1 @@
-aadc487 chore(stt): merge master, digest-pin python base, bump stt deps [TEE-1587]
+5210aca fix(stt): refuse a non-unified model for the unified engine, warm both finals, assert one .nemo [TEE-1587]

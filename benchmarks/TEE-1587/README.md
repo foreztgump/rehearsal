@@ -4,7 +4,7 @@ Host: fedora-cf (RTX 5090 Laptop, 24463 MB, driver 620.73.04). Everything below 
 
 ## Image
 
-`nvcr.io/nvidia/nemo-speech:26.07.00@sha256:b8b1c094...3ef0`: Python 3.13.14, NeMo 3.0.0, torch 2.12.0+cu132, numpy 2.4.4, arch list includes `sm_120`. A CUDA kernel ran on the RTX 5090 Laptop (`smoke/base-image.txt`). The built GPU image is 37.4 GB on disk, the CPU image 2.7 GB (`smoke/images.txt`). Both build and report healthy at head `aadc487` (`smoke/ps.txt`, `smoke/gpu-boot.txt`).
+`nvcr.io/nvidia/nemo-speech:26.07.00@sha256:b8b1c094...3ef0`: Python 3.13.14, NeMo 3.0.0, torch 2.12.0+cu132, numpy 2.4.4, arch list includes `sm_120`. A CUDA kernel ran on the RTX 5090 Laptop (`smoke/base-image.txt`). The built GPU image is 37.4 GB on disk, the CPU image 2.7 GB (`smoke/images.txt`). Both build and report healthy at head `5210aca` (`smoke/ps.txt`, `smoke/gpu-boot.txt`).
 
 ## Accuracy: LibriSpeech sample, in-process, same 464 utterances for every row
 
@@ -26,14 +26,14 @@ The streamed text alone loses to v2, so the shipped final re-decodes the whole t
 
 ## Streaming and memory
 
-- Partials stream: a 6.6 s clip through the live websocket gave 8 deltas then 1 final, `smoke/ws-clip-18000.txt` ("stuff it into", ..., final "Stuff it into you his belly counselled him", server-stamped 45 ms). The CPU STT (`ws-clip-8001.txt`) gave the same final with no deltas.
+- Partials stream: a 6.6 s clip through the live websocket gave 8 deltas then 1 final, `smoke/ws-clip-18000.txt` ("stuff it into", ..., final "Stuff it into you his belly counselled him", server-stamped 142 ms, the first final after boot; 45 ms in the previous smoke). The CPU STT (`ws-clip-8001.txt`) gave the same final with no deltas.
 - Step cost: one 160 ms window takes about 12 ms, so continuous decode uses roughly 7% of one GPU stream (24 ms per 320 ms of audio).
 - STT container resident VRAM in the stack, `nvidia-smi`: **1688 MiB** (bf16) in `smoke/vram.txt`. In-process, fp32 with `expandable_segments`: 3046 MiB, bf16: 1784 MiB (`wer/*offlinefinal*`). Budget `STT_GPU_MB` is 3200; the v2 container read 3036 MB in the committed baseline.
 - First step after load took 16 s without a warm-up (CUDA graph setup); the engine now warms up at load.
 
 ## Smoke (one spoken turn, whole stack, Fast tier)
 
-`smoke/smoke.md`, `smoke/job3.out`: Kokoro speech "Hi there. I want to practice explaining what I do. I work as a backend engineer." was heard as "Hi there, I want to practice explaining what I do. I work as a backend engineer", and the agent replied "Okay, good. So tell me in your own words what it is you do day to day." Single sample: client voice-to-voice 1113.1 ms (an earlier smoke on the previous commit read 1009.7 ms). Not a benchmark, no conclusion drawn from it.
+`smoke/smoke.md`, `smoke/job3.out`: Kokoro speech "Hi there. I want to practice explaining what I do. I work as a backend engineer." was heard as "Hi there, I want to practice explaining what I do. I work as a backend engineer", and the agent replied "So I totally get it. Tell me a bit about what you actually do in your day to day." Single sample: client voice-to-voice 1046.4 ms (two earlier smokes on previous commits read 1009.7 and 1113.1 ms). Not a benchmark, no conclusion drawn from it.
 
 ## Not measured
 
