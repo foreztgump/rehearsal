@@ -55,7 +55,10 @@ def _i16(x: np.ndarray) -> np.ndarray:
 def reference_onset(clip: np.ndarray) -> float:
     n = len(clip) // WIN
     rms = np.sqrt(np.mean(clip[: n * WIN].reshape(n, WIN).astype(np.float64) ** 2, axis=1))
-    return float(np.argmax(rms > 0.1 * np.percentile(rms, 95))) * WIN / SR
+    hits = np.flatnonzero(rms > 0.1 * np.percentile(rms, 95))
+    if hits.size == 0:
+        raise ValueError(f"no speech window in a clip of {len(clip)} samples")
+    return float(hits[0]) * WIN / SR
 
 
 def scenarios(clips: dict[str, np.ndarray]) -> dict[str, tuple[np.ndarray, float | None]]:
@@ -125,9 +128,10 @@ def summarise(res: dict, scen, native: dict | None) -> dict:
     out = {"ms_per_window": res["ms_per_window"], "extra_starts": extra,
            "starts_in_noise_only": noise_only, "groups": {}}
     for g, n in total.items():
-        d = np.array(delays.get(g, [0.0])) * 1000
-        out["groups"][g] = {"turns": n, "missed": missed.get(g, 0), "onset_after_ref_p50_ms": round(float(np.percentile(d, 50))),
-                            "p95_ms": round(float(np.percentile(d, 95)))}
+        d = np.array(delays.get(g, [])) * 1000
+        out["groups"][g] = {"turns": n, "missed": missed.get(g, 0),
+                            "onset_after_ref_p50_ms": round(float(np.percentile(d, 50))) if d.size else None,
+                            "p95_ms": round(float(np.percentile(d, 95))) if d.size else None}
     if vs_native:
         v = np.array(vs_native) * 1000
         out["vs_native_ms"] = {"mean": round(float(v.mean()), 1), "p50": round(float(np.percentile(v, 50)), 1),
@@ -164,8 +168,8 @@ async def main() -> None:
         print(f"\n{k}: {s['ms_per_window']} ms/window, extra starts (after in-turn pauses) {s['extra_starts']}, "
               f"starts in noise-only {s['starts_in_noise_only']}, vs native {s.get('vs_native_ms', '-')}")
         for g, v in s["groups"].items():
-            print(f"  {g:7} turns {v['turns']:3} missed {v['missed']:2} onset after ref p50 {v['onset_after_ref_p50_ms']:4} ms "
-                  f"p95 {v['p95_ms']:4} ms")
+            print(f"  {g:7} turns {v['turns']:3} missed {v['missed']:2} onset after ref p50 {v['onset_after_ref_p50_ms']} ms "
+                  f"p95 {v['p95_ms']} ms")
     if args.json:
         args.json.write_text(json.dumps(report, indent=2))
 
