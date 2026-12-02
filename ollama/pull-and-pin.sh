@@ -90,7 +90,7 @@ declare -rA FLOOR_BUILD=(
 )
 # sha256 of each community GGUF's weights blob (TEE-1588; HF revisions in SECURITY_PROVENANCE.md).
 # A rung whose pulled blob differs is rejected, so a re-uploaded quant falls to the next rung
-# instead of being pinned unseen. A rung absent here is checked by manifest digest only.
+# instead of being pinned unseen. A rung absent here is not checked.
 declare -rA ARTIFACT_SHA256=(
   ["hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M"]="b4d096b902e9768e63dc320a86d6232cd064319c40e9c1ad94751fedd13e7096"
   ["hf.co/llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF:Q4_K_M"]="f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"

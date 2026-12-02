@@ -1,4 +1,4 @@
-# Huihui Qwen3.5-2B abliterated (TEE-1588): Floor rung 3, built by ollama/pull-and-pin.sh as
+# Huihui Qwen3.5-2B abliterated (TEE-1588): Floor rung 2, built by ollama/pull-and-pin.sh as
 # `rehearsal-floor`. Same renderer, parser and sampling as ollama/Modelfile.qwen35.
 # FROM is the weights blob of hf.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF:Q4_K_M without
 # its vision projector (see Modelfile.qwen35).
