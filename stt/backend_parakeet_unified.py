@@ -51,13 +51,13 @@ def _env_ms(name: str, default: int, *, minimum: int) -> int:
 LEFT_MS = _env_ms("STT_UNIFIED_LEFT_MS", 5600, minimum=0)
 CHUNK_MS = _env_ms("STT_UNIFIED_CHUNK_MS", 160, minimum=_FRAME_MS)
 RIGHT_MS = _env_ms("STT_UNIFIED_RIGHT_MS", 400, minimum=0)
-COMPUTE_DTYPE = os.environ.get("STT_UNIFIED_DTYPE", "float32")
+COMPUTE_DTYPE = os.environ.get("STT_UNIFIED_DTYPE", "bfloat16")
 if COMPUTE_DTYPE not in _COMPUTE_DTYPES:
     raise SystemExit(f"STT_UNIFIED_DTYPE must be one of {_COMPUTE_DTYPES}, got {COMPUTE_DTYPE!r}")
 
 # stream: the turn's text is what the chunked loop decoded. offline: re-decode the whole turn once
 # with full attention (the model's offline mode) for the final, keeping the streamed partials.
-FINAL_MODE = os.environ.get("STT_UNIFIED_FINAL", "stream")
+FINAL_MODE = os.environ.get("STT_UNIFIED_FINAL", "offline")
 if FINAL_MODE not in ("stream", "offline"):
     raise SystemExit(f"STT_UNIFIED_FINAL must be stream|offline, got {FINAL_MODE!r}")
 _OFFLINE_ATT = [-1, -1, -1]  # chunked_limited_with_rc sentinel for full attention

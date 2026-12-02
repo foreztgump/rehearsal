@@ -841,13 +841,13 @@ def _assert_reset_turn_pcm_safe() -> None:
     assert raised is None, f"reset+PCM must not raise, got {type(raised).__name__}: {raised}"
 
 
-def _run_streaming_eou_exchange():
+def _run_streaming_eou_exchange(engine="streaming", module="backend_nemo", finalize_s=0.0):
     """Streaming stub: text-stall EOU must yield a final with dur_ms == 0 (pre-R3 compat, F2)."""
-    import importlib, types
+    import importlib, time, types
     from test_dispatch import _install_fastapi_stub, _FakeWebSocket, _run_async
 
     chunk = b"\x40\x10" * 8960   # 17920 bytes = 1 stream chunk @ 16kHz int16
-    prim = types.ModuleType("backend_nemo"); prim.STREAMS = True
+    prim = types.ModuleType(module); prim.STREAMS = True
     prim.load_model = lambda: {"n": 0}
     prim.new_stream_state = lambda m: {"text": "", "n": 0}
     def _dec(m, s, pcm):
@@ -855,11 +855,11 @@ def _run_streaming_eou_exchange():
             s["n"] += 1; s["text"] = f"word{s['n']}"
         return s["text"]
     prim.decode_chunk = _dec
-    prim.finalize = lambda m, s: s.get("text", "")
+    prim.finalize = lambda m, s: time.sleep(finalize_s) or s.get("text", "")
     prim.reset_turn_state = lambda s: s.update(text="", n=0)
-    sys.modules["backend_nemo"] = prim
+    sys.modules[module] = prim
     _install_fastapi_stub()
-    os.environ["STT_ENGINE"] = "streaming"; os.environ["STT_RUNTIME"] = "gpu"
+    os.environ["STT_ENGINE"] = engine; os.environ["STT_RUNTIME"] = "gpu"
     os.environ["STT_MODEL"] = "x"
     sys.modules.pop("server", None)
     server = importlib.import_module("server")
@@ -878,6 +878,14 @@ def _assert_streaming_eou_dur_ms() -> None:
     assert final is not None, "streaming EOU must yield a final"
     assert final.get("dur_ms") == 0, (
         f"streaming autonomous final must carry dur_ms==0 (pre-R3 compat), got {final!r}")
+
+
+def _assert_unified_final_reports_its_decode_time() -> None:
+    """The unified final does a real decode (the offline re-decode), so its autonomous final
+    carries the measured dur_ms for the agent's stt_ms, unlike the other streaming engines."""
+    sent = _run_streaming_eou_exchange("unified", "backend_parakeet_unified", finalize_s=0.03)
+    final = next((m for m in sent if m.get("type") == "final"), None)
+    assert final is not None and final["dur_ms"] >= 25, f"unified final must be timed, got {final!r}"
 
 
 def _assert_no_spurious_empty_delta_after_final() -> None:
@@ -1147,10 +1155,24 @@ def _assert_unified_step_schedule() -> None:
         "assert windows == [(100, True)]  # short turn: one last window\n"
     )
     env = {k: v for k, v in os.environ.items() if not k.startswith("STT_UNIFIED")} | {"STT_MODEL": "x"}
-    proc = subprocess.run([sys.executable, "-c", code], cwd=here, env=env, capture_output=True, text=True)
+    proc = subprocess.run([sys.executable, "-c", code], cwd=here, env=env | {"STT_UNIFIED_FINAL": "stream"},
+                          capture_output=True, text=True)
     assert proc.returncode == 0, f"unified step schedule failed: {proc.stderr.strip()}"
+    offline = (
+        "import numpy as np, backend_parakeet_unified as b\n"
+        "assert (b.FINAL_MODE, b.COMPUTE_DTYPE) == ('offline', 'bfloat16')\n"
+        "calls = []\n"
+        "b._advance = lambda *a, **k: calls.append('flush')\n"
+        "b._transcribe_offline = lambda m, s: calls.append('offline') or 'whole turn'\n"
+        "st = {'audio': [np.zeros(4, np.float32)], 'pending': np.zeros(0, np.float32), 'started': True, 'text': 'stream'}\n"
+        "assert b.finalize(None, st) == 'whole turn' and calls == ['offline'], calls  # no redundant flush\n"
+        "st['audio'] = []\n"
+        "assert b.finalize(None, st) == 'stream'  # nothing buffered: the streamed text stands\n"
+    )
+    proc = subprocess.run([sys.executable, "-c", offline], cwd=here, env=env, capture_output=True, text=True)
+    assert proc.returncode == 0, f"unified offline final failed: {proc.stderr.strip()}"
     for knob, bad in (("STT_UNIFIED_CHUNK_MS", "100"), ("STT_UNIFIED_RIGHT_MS", "-80"),
-                      ("STT_UNIFIED_LEFT_MS", "abc"), ("STT_UNIFIED_DTYPE", "int8")):
+                      ("STT_UNIFIED_LEFT_MS", "abc"), ("STT_UNIFIED_DTYPE", "int8"), ("STT_UNIFIED_FINAL", "x")):
         proc = subprocess.run(
             [sys.executable, "-c", "import backend_parakeet_unified"], cwd=here,
             env=env | {knob: bad}, capture_output=True, text=True)
@@ -1210,6 +1232,7 @@ def _self_check() -> None:
     _assert_finalize_error_boundary()
     _assert_reset_turn_pcm_safe()
     _assert_streaming_eou_dur_ms()
+    _assert_unified_final_reports_its_decode_time()
     _assert_no_spurious_empty_delta_after_final()
     _assert_debug_hybrid_exposure_warning()
     _assert_max_connections_guard()

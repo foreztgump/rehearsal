@@ -141,6 +141,9 @@ _live_connections = 0
 # getattr defaults to True (streaming) for backends that pre-date the STREAMS flag.
 _ACCUMULATE_PCM = getattr(_final, "STREAMS", True) is False   # server owns _turn_pcm for buffered finals
 _PRIMARY_STREAMS = getattr(_primary, "STREAMS", True)
+# Stamp the measured finalize span (agent stt_ms) when the final does real work: hybrid's Parakeet
+# re-decode and unified's offline re-decode. Pure streaming keeps dur_ms=0 (F2).
+_TIMED_FINAL = _ACCUMULATE_PCM or ENGINE == "unified"
 _MAX_BUFFER_BYTES = SAMPLE_RATE * BUFFERED_MAX_S * _BYTES_PER_SAMPLE
 # Buffered pre-voice lead-in (F7): while a turn has not yet gone voiced, keep only
 # this much trailing pre-voice audio as a ring so the finalize buffer starts at the
@@ -512,7 +515,7 @@ async def _finish_on_raw_silence(websocket: WebSocket, state: dict, buf: bytearr
     buf = await _drain_buffer(websocket, state, buf)
     finalize = state.get("_final_pending") if _PRIMARY_STREAMS else state.get("_voiced")
     if finalize:
-        await _run_finalize(websocket, state, timed=_ACCUMULATE_PCM)
+        await _run_finalize(websocket, state, timed=_TIMED_FINAL)
     return buf
 
 
@@ -588,7 +591,7 @@ async def _emit_streaming(websocket: WebSocket, state: dict, pcm: bytes) -> None
             # lead-in ring so continuous fan/music can't grow memory unbounded, without
             # a spurious empty final.
             if state.get("_final_pending"):
-                await _run_finalize(websocket, state, timed=_ACCUMULATE_PCM)
+                await _run_finalize(websocket, state, timed=_TIMED_FINAL)
             else:
                 del turn_pcm[:-_BUFFERED_LEADIN_BYTES]
             return
@@ -608,9 +611,9 @@ async def _emit_streaming(websocket: WebSocket, state: dict, pcm: bytes) -> None
         return
     state["_silent_chunks"] = state.get("_silent_chunks", 0) + 1
     if state["_silent_chunks"] >= _ENDPOINT_SILENCE_CHUNKS:
-        # timed=_ACCUMULATE_PCM: stamp measured span only for hybrid (buffered Parakeet final);
+        # timed=_TIMED_FINAL: stamp measured span only when the final re-decodes (hybrid, unified);
         # pure streaming keeps dur_ms=0 to preserve pre-R3 stt_ms byte-identity (F2).
-        await _run_finalize(websocket, state, timed=_ACCUMULATE_PCM)
+        await _run_finalize(websocket, state, timed=_TIMED_FINAL)
 
 
 async def _emit_buffered(websocket: WebSocket, state: dict, pcm: bytes) -> None:

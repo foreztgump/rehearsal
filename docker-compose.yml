@@ -203,12 +203,15 @@ services:
       # Engine selector, per service (the CPU service keeps STT_ENGINE). Default is streaming
       # parakeet-unified; buffered is the v2 fallback, streaming and hybrid are legacy/manual.
       - STT_ENGINE=${STT_GPU_ENGINE:-unified}
-      # Unified streaming window (ms, multiples of 80): latency = chunk + right.
+      # Unified streaming window (ms, multiples of 80): partial latency = chunk + right. FINAL=offline
+      # re-decodes the whole turn once with full attention for the final (better WER than the
+      # streamed text; measured in benchmarks/TEE-1587); stream keeps the streamed text. DTYPE
+      # bfloat16 holds the same WER as float32 in ~1.3 GB less VRAM.
       - STT_UNIFIED_LEFT_MS=${STT_UNIFIED_LEFT_MS:-5600}
       - STT_UNIFIED_CHUNK_MS=${STT_UNIFIED_CHUNK_MS:-160}
       - STT_UNIFIED_RIGHT_MS=${STT_UNIFIED_RIGHT_MS:-400}
-      - STT_UNIFIED_DTYPE=${STT_UNIFIED_DTYPE:-float32}
-      - STT_UNIFIED_FINAL=${STT_UNIFIED_FINAL:-stream}
+      - STT_UNIFIED_DTYPE=${STT_UNIFIED_DTYPE:-bfloat16}
+      - STT_UNIFIED_FINAL=${STT_UNIFIED_FINAL:-offline}
       - STT_BUFFERED_DEVICE=${STT_BUFFERED_DEVICE:-gpu}
       - STT_PARAKEET_MODEL=${STT_PARAKEET_MODEL:-/models/parakeet-unified-en-0.6b-onnx-int8}
       - STT_DEBUG_HYBRID=${STT_DEBUG_HYBRID:-0}
