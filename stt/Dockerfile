@@ -29,9 +29,6 @@ ARG STT_MODEL_REVISION
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-# server.py imports the selected backend by STT_ENGINE/STT_RUNTIME.
-COPY server.py backend_common.py backend_nemo.py backend_parakeet.py backend_parakeet_nemo.py backend_parakeet_unified.py ./
-
 # Bake the GPU STT .nemo into the image at build (the NeMo equivalent of
 # agent/Dockerfile's `download-files`) so the container starts offline-capable
 # with no first-run download (local-first). References ARG STT_MODEL → no
@@ -58,6 +55,11 @@ ENV HF_HUB_OFFLINE=1
 ENV STT_PARAKEET_MODEL=/models/parakeet-unified-en-0.6b-onnx-int8
 COPY fetch_parakeet_onnx.sh ./fetch_parakeet_onnx.sh
 RUN bash ./fetch_parakeet_onnx.sh "${STT_PARAKEET_MODEL}"
+
+# Code last: it changes far more often than the multi-GB weights baked above, so a code edit
+# rebuilds one layer instead of re-downloading them.
+# server.py imports the selected backend by STT_ENGINE/STT_RUNTIME.
+COPY server.py backend_common.py backend_nemo.py backend_parakeet.py backend_parakeet_nemo.py backend_parakeet_unified.py ./
 
 EXPOSE 8000
 
