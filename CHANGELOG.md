@@ -12,8 +12,7 @@ All notable changes to Rehearsal are documented here. The format follows
   above the 8.5.10 security floor the override forced. The web base image is pinned to
   `node:24.23.0-bookworm-slim`.
 - CI: Node 22 to 24 (matches the image), `actions/checkout`, `setup-python` and `setup-node` to v7,
-  pr-agent to 0.51.0 (digest-pinned), ruff 0.17.6, basedpyright 1.40.2.
-
+  ruff 0.17.6, basedpyright 1.40.2.
 - LiveKit: server image v1.10.1 to v1.13.11, `livekit-client` 2.20.0 to 2.26.0,
   `@livekit/components-react` 2.9.21 to 2.9.26, `livekit-server-sdk` `^2.15.5` to exact 2.20.1.
   `livekit.yaml` needs no change: every key it sets is unchanged in the v1.13.11 config sample.
@@ -28,6 +27,11 @@ All notable changes to Rehearsal are documented here. The format follows
   image runs the same fetch script, so its sherpa bundle becomes the unified one under
   the old v2-named dir until the GPU image is updated (TEE-1587).
 - `stt` (CPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`).
+
+### Removed
+- CI: the pr-agent automated code review workflow is retired. Pull requests are reviewed with
+  Open Code Review (the `ocr-review` status) instead, so the `PR_AGENT_*` repository secrets
+  are no longer read.
 
 ### Fixed
 - `agent`: per-turn metrics lost `eou_ms`/`e2e_ms` (and nearly all `stt_ms`) in longer sessions.
