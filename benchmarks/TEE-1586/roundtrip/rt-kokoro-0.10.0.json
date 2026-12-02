@@ -1,0 +1,45 @@
+{
+ "mean_wer": 0.0,
+ "rows": [
+  {
+   "said": "That makes sense.",
+   "heard": "That makes sense.",
+   "wer": 0.0
+  },
+  {
+   "said": "Tell me more about that.",
+   "heard": "Tell me more about that.",
+   "wer": 0.0
+  },
+  {
+   "said": "I hear you, and that sounds really frustrating.",
+   "heard": "I hear you, and that sounds really frustrating.",
+   "wer": 0.0
+  },
+  {
+   "said": "Let's try that one more time, a little slower.",
+   "heard": "Let's try that one more time, a little slower.",
+   "wer": 0.0
+  },
+  {
+   "said": "What do you think the interviewer was really asking you there?",
+   "heard": "What do you think the interviewer was really asking you there?",
+   "wer": 0.0
+  },
+  {
+   "said": "Good start, but your answer ran long, so try opening with the result.",
+   "heard": "Good start, but your answer ran long, so try opening with the result.",
+   "wer": 0.0
+  },
+  {
+   "said": "Take a breath, then walk me through the situation and what you personally decided to do.",
+   "heard": "Take a breath, then walk me through the situation and what you personally decided to do.",
+   "wer": 0.0
+  },
+  {
+   "said": "You said you led the project, so tell me about the hardest disagreement on the team and how it ended.",
+   "heard": "You said you led the project, so tell me about the hardest disagreement on the team and how it ended.",
+   "wer": 0.0
+  }
+ ]
+}

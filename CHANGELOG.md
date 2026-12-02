@@ -7,6 +7,16 @@ All notable changes to Rehearsal are documented here. The format follows
 ## [Unreleased]
 
 ### Changed
+- `tts`: Kokoro-FastAPI images v0.5.0 to v0.10.0 (GPU `v0.10.0-cu128`, CPU, ROCm) and the
+  tag the macOS native script clones. The agent's `/dev/captioned_speech` request and the reply it
+  parses (base64 24 kHz mono WAV plus `[{word,start_time,end_time}]`) are unchanged, and all 13
+  voice ids the app uses still exist (72 voices now, 67 before). Per-sentence TTS first audio on
+  the RTX 5090 is the same: P50 29.2 ms (v0.5.0) vs 29.4 ms (v0.10.0), P95 40.1 vs 39.9 ms, 8
+  sentences x 15 reps. On the merged head, two alternating full-loop runs per
+  version give voice-to-voice P50 1075 and 1051 ms (v0.10.0) vs 1027 and 1112 ms (v0.5.0). The GPU image is 5.18 GB to download (was 8.10 GB). The CPU and ROCm
+  images were checked for shape and boot (CPU) or manifest only (ROCm, no AMD host); the macOS
+  native clone is not tested on a Mac. The new websocket and `/v1/realtime` endpoints are not used
+  yet (TEE-1594).
 - Ollama image 0.30.11 to 0.40.19 (`-rocm` too). On the RTX 5090 test host, with the same stack
   otherwise, client voice-to-voice P50 went from 1552 to 1053-1072 ms (Fast) and 1634 to
   1222-1248 ms (Better); direct LLM time to first token P50 from 293 to 20 ms (Fast) and 302 to

@@ -9,7 +9,7 @@
 # that still wants TTS.
 services:
   kokoro:
-    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.5.0
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0
     deploy:
       resources:
         reservations:
