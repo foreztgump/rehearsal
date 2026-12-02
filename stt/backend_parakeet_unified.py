@@ -20,7 +20,7 @@ import logging
 import os
 from typing import Any, NamedTuple
 
-from backend_common import INT16_FULL_SCALE, SAMPLE_RATE, load_asr_model
+from backend_common import BUFFERED_MAX_S, INT16_FULL_SCALE, SAMPLE_RATE, load_asr_model
 
 logger = logging.getLogger("nemo-stt")
 
@@ -55,7 +55,12 @@ COMPUTE_DTYPE = os.environ.get("STT_UNIFIED_DTYPE", "float32")
 if COMPUTE_DTYPE not in _COMPUTE_DTYPES:
     raise SystemExit(f"STT_UNIFIED_DTYPE must be one of {_COMPUTE_DTYPES}, got {COMPUTE_DTYPE!r}")
 
-_SAMPLES_PER_MS = SAMPLE_RATE // 1000
+# stream: the turn's text is what the chunked loop decoded. offline: re-decode the whole turn once
+# with full attention (the model's offline mode) for the final, keeping the streamed partials.
+FINAL_MODE = os.environ.get("STT_UNIFIED_FINAL", "stream")
+if FINAL_MODE not in ("stream", "offline"):
+    raise SystemExit(f"STT_UNIFIED_FINAL must be stream|offline, got {FINAL_MODE!r}")
+_OFFLINE_ATT = [-1, -1, -1]  # chunked_limited_with_rc sentinel for full attention
 
 
 class Engine(NamedTuple):
@@ -66,6 +71,7 @@ class Engine(NamedTuple):
     context: Any  # streaming_utils.ContextSize in audio samples
     frame_samples: int  # audio samples per encoder frame
     device: Any
+    streaming_att: Any  # [left, chunk, right] encoder frames the chunked loop runs with
 
 
 def load_model() -> Engine:
@@ -93,8 +99,9 @@ def load_model() -> Engine:
 
     frame_samples = SAMPLE_RATE * _FRAME_MS // 1000
     frames = ContextSize(left=LEFT_MS // _FRAME_MS, chunk=CHUNK_MS // _FRAME_MS, right=RIGHT_MS // _FRAME_MS)
+    streaming_att = [frames.left, frames.chunk, frames.right]
     if asr.cfg.encoder.att_context_style == "chunked_limited_with_rc":
-        asr.encoder.set_default_att_context_size([frames.left, frames.chunk, frames.right])
+        asr.encoder.set_default_att_context_size(streaming_att)
     context = ContextSize(
         left=frames.left * frame_samples, chunk=frames.chunk * frame_samples, right=frames.right * frame_samples
     )
@@ -102,7 +109,7 @@ def load_model() -> Engine:
         "nemo-stt unified loaded: %s left=%dms chunk=%dms right=%dms dtype=%s",
         MODEL_NAME, LEFT_MS, CHUNK_MS, RIGHT_MS, COMPUTE_DTYPE,
     )
-    engine = Engine(asr, computer, context, frame_samples, next(asr.parameters()).device)
+    engine = Engine(asr, computer, context, frame_samples, next(asr.parameters()).device, streaming_att)
     _warm_up(engine)
     torch.cuda.empty_cache()  # drop the allocator cache the weight load and warm-up left behind
     return engine
@@ -133,6 +140,7 @@ def _turn_fields(model: Engine) -> dict:
         ),
         "pending": np.zeros(0, dtype=np.float32),  # PCM waiting for a full chunk (+ right context on step 1)
         "started": False,  # False until the first window is fed
+        "audio": [],  # the whole turn's samples, kept only for FINAL_MODE=offline
         "hyps": None,
         "decoder_state": None,
         "text": "",
@@ -145,6 +153,8 @@ def decode_chunk(model: Engine, state: dict, pcm: bytes) -> str:
 
     samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / INT16_FULL_SCALE
     state["pending"] = np.concatenate((state["pending"], samples))
+    if FINAL_MODE == "offline":
+        state["audio"].append(samples)
     while len(state["pending"]) >= _step_samples(model, state):
         _advance(model, state, _take(state, _step_samples(model, state)), last=False)
     return state["text"]
@@ -154,7 +164,24 @@ def finalize(model: Engine, state: dict) -> str:
     """Flush the audio still waiting for a full step as the last window; return the turn text."""
     if state["started"] or len(state["pending"]):
         _advance(model, state, _take(state, len(state["pending"])), last=True)
+    if FINAL_MODE == "offline" and state["audio"]:
+        return _transcribe_offline(model, state)
     return state["text"]
+
+
+def _transcribe_offline(model: Engine, state: dict) -> str:
+    """Decode the whole turn once with full attention; a turn past BUFFERED_MAX_S keeps the streamed text."""
+    import numpy as np  # noqa: PLC0415
+
+    audio = np.concatenate(state["audio"])
+    if len(audio) > SAMPLE_RATE * BUFFERED_MAX_S:
+        return state["text"]
+    model.asr.encoder.set_default_att_context_size(_OFFLINE_ATT)
+    try:
+        (result,) = model.asr.transcribe([audio], verbose=False)
+    finally:
+        model.asr.encoder.set_default_att_context_size(model.streaming_att)
+    return getattr(result, "text", result)
 
 
 def reset_turn_state(state: dict) -> None:

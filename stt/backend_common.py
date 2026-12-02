@@ -33,7 +33,11 @@ def load_asr_model(name: str):
     """Load the NeMo ASR model: the baked pinned file when set, else by name via the Hub."""
     from nemo.collections.asr.models import ASRModel  # noqa: PLC0415 - GPU-only dep
 
-    return ASRModel.restore_from(MODEL_FILE) if MODEL_FILE else ASRModel.from_pretrained(name)
+    # map_location=cpu: the caller moves the model to the GPU once, so a second copy of the
+    # weights never lands in VRAM during the load.
+    if MODEL_FILE:
+        return ASRModel.restore_from(MODEL_FILE, map_location="cpu")
+    return ASRModel.from_pretrained(name)
 
 # RNNT decoder-stall watchdog (09-RESEARCH §1, PITFALL B2). Named constants, no
 # magic values. If cumulative text stops growing for STALL_FRAMES while audio is
