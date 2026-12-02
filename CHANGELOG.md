@@ -66,10 +66,36 @@ All notable changes to Rehearsal are documented here. The format follows
   LibriSpeech test-clean (2620 utterances) / test-other (2939): v2 1.94% / 3.50% to
   unified 1.84% / 3.36%. Real-time factor is the same within noise (v2 0.067, unified 0.063 on a
   300-utterance test-clean sample). The 5-clip repo fixture is 1.39% to
-  2.78% (one word, under the 15% ceiling). The GPU NeMo model is unchanged, but the GPU
-  image runs the same fetch script, so its sherpa bundle becomes the unified one under
-  the old v2-named dir until the GPU image is updated (TEE-1587).
+  2.78% (one word, under the 15% ceiling).
 - `stt` (CPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`).
+- `stt` (GPU): the GPU speech recogniser is now **parakeet-unified-en-0.6b** (NVIDIA Open Model
+  License, accepted for this project) on `nvcr.io/nvidia/nemo-speech:26.07.00` (NeMo Speech 3.0.0,
+  Python 3.13, torch 2.12, numpy 2), pinned by tag and digest, replacing
+  `parakeet-tdt-0.6b-v2` on `nemo:25.11`. It runs the new `STT_GPU_ENGINE=unified`: live partial
+  transcripts (v2 gave none), and a final that re-decodes the whole turn once with full attention.
+  Before and after on 464 LibriSpeech utterances (test-clean / test-other, every 12th), WER:
+  v2 1.72% / 3.28% to 1.63% / 3.05% (bf16, the default). Using the streamed text as the final
+  instead scored 2.06% / 3.77%, worse than v2, so it is not the default. The final decode takes
+  about 32-35 ms against v2's 22-24 ms. STT container VRAM in the stack: 1688 MiB (bf16),
+  against 3036 MB for v2 in the committed baseline. The image boots and transcribes on the
+  RTX 5090 Laptop (sm_120). **Voice-to-voice latency was not benchmarked against v2** (the run was
+  stopped); one smoke turn read 1046 ms. Evidence: `benchmarks/TEE-1587/`. To go back:
+  `STT_GPU_ENGINE=buffered`, `STT_MODEL=nvidia/parakeet-tdt-0.6b-v2` and its
+  `STT_MODEL_REVISION` (both pinned in `.env.example`), then rebuild `nemo-stt`.
+- `stt`: every baked Hugging Face model is pinned by commit SHA, not `main`: GPU
+  `STT_MODEL_REVISION` (unified `fe53cd88...`, v2 `c00e3877...`) and the CPU legacy Nemotron export
+  `STT_ONNX_SOURCE_MODEL_REVISION` (`ebe59e5a...`). NeMo 3's `from_pretrained` asks the Hub for
+  `main` even offline, so the GPU image bakes the pinned `.nemo` at `/models/stt.nemo` and the
+  backends restore it by path (`STT_MODEL_FILE`).
+- `stt` (GPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`), numpy `~=2.4.4` (was `~=1.26`), and the
+  baked sherpa bundle dir is `/models/parakeet-unified-en-0.6b-onnx-int8` (it held the unified
+  content under a v2 name since TEE-1583). `docker-compose.yml` selects the GPU engine with
+  `STT_GPU_ENGINE`; `STT_ENGINE` now only drives the CPU STT. An existing `.env` that pins
+  `STT_MODEL=nvidia/parakeet-tdt-0.6b-v2` must also set `STT_GPU_ENGINE=buffered` and the v2 revision, or
+  the GPU STT refuses to start (it needs a parakeet-unified model for `unified`).
+- `stt` (both images): `fastapi` 0.115 to 0.165.0, `uvicorn[standard]` 0.34 to 0.55.0, `idna` 3.20,
+  `python-multipart` 0.0.34, `soundfile` 0.14.0 (GPU), `onnxruntime` 1.32.0 and `sentencepiece` 0.2.3
+  (CPU). The CPU base is now `python:3.11.18-slim` pinned by index digest, in both stages.
 - `agent`: `livekit-agents`, `livekit-plugins-openai` and `livekit-plugins-turn-detector` 1.6.4 to 1.9.0
   (exact pins). The private `session.llm._opts.model` / `extra_body` surface the model swap and the
   reply cap use is unchanged; the startup guard still checks it. Voice activity detection is now

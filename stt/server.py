@@ -65,19 +65,20 @@ logger.propagate = False
 
 # --- Engine + backend dispatch (validate-or-SystemExit) ---------------------
 # STT_RUNTIME selects the DEVICE for STT (gpu→NeMo Parakeet, cpu→sherpa Parakeet).
-# STT_ENGINE selects the MODE: buffered (default Parakeet final), streaming (legacy
-# Nemotron/ONNX streaming), hybrid (legacy Nemotron partials + Parakeet correction).
-# The server composes a `_primary` backend (deltas + EOU) and a `_final` backend
-# (authoritative transcript); they are the SAME module for streaming/buffered.
 RUNTIME = os.environ.get("STT_RUNTIME", "gpu")
 if RUNTIME not in ("gpu", "cpu"):
     raise SystemExit(f"STT_RUNTIME must be gpu|cpu, got {RUNTIME!r}")
 ENGINE = os.environ.get("STT_ENGINE", "buffered")
-if ENGINE not in ("streaming", "buffered", "hybrid"):
-    raise SystemExit(f"STT_ENGINE must be streaming|buffered|hybrid, got {ENGINE!r}")
+if ENGINE not in ("unified", "streaming", "buffered", "hybrid"):
+    raise SystemExit(f"STT_ENGINE must be unified|streaming|buffered|hybrid, got {ENGINE!r}")
+if ENGINE == "unified" and RUNTIME != "gpu":
+    raise SystemExit("STT_ENGINE=unified needs STT_RUNTIME=gpu (NeMo); the CPU runtime is buffered")
 
 # ponytail: dispatch-derivation intermediates — runtime logic uses _primary/_final, not these.
-_STREAMING_BACKEND = "backend_nemo" if RUNTIME == "gpu" else "backend_onnx"
+_STREAMING_BACKEND = (
+    "backend_parakeet_unified" if ENGINE == "unified"
+    else "backend_nemo" if RUNTIME == "gpu" else "backend_onnx"
+)
 _BUFFERED_BACKEND = "backend_parakeet_nemo" if RUNTIME == "gpu" else "backend_parakeet"
 _PRIMARY_BACKEND = _BUFFERED_BACKEND if ENGINE == "buffered" else _STREAMING_BACKEND
 _FINAL_BACKEND = _BUFFERED_BACKEND if ENGINE == "buffered" else (
@@ -106,7 +107,8 @@ _CLIP_INT16 = 32700
 STREAM_CHUNK_MS = int(os.environ.get("STT_STREAM_CHUNK_MS", "320"))
 _STREAM_CHUNK_BYTES = (SAMPLE_RATE * STREAM_CHUNK_MS // 1000) * _BYTES_PER_SAMPLE
 
-# Autonomous end-of-utterance window. The livekit-agents 1.6.4 turn pipeline does
+# Autonomous end-of-utterance window. The livekit-agents turn pipeline (1.9.0 flushes
+# at turn boundaries only for an STT with manual_flush, which NemoSTT lacks) does
 # NOT send a {"type":"flush"} when the user stops talking — it pushes SILENCE into
 # the STT stream and waits for the plugin to emit FINAL_TRANSCRIPT on its own
 # (provider-side endpointing, like Deepgram/AssemblyAI). _run_eou_detection then
@@ -134,6 +136,7 @@ _live_connections = 0
 # getattr defaults to True (streaming) for backends that pre-date the STREAMS flag.
 _ACCUMULATE_PCM = getattr(_final, "STREAMS", True) is False   # server owns _turn_pcm for buffered finals
 _PRIMARY_STREAMS = getattr(_primary, "STREAMS", True)
+_TIMED_FINAL = _ACCUMULATE_PCM or ENGINE == "unified"  # F2
 _MAX_BUFFER_BYTES = SAMPLE_RATE * BUFFERED_MAX_S * _BYTES_PER_SAMPLE
 # Buffered pre-voice lead-in (F7): while a turn has not yet gone voiced, keep only
 # this much trailing pre-voice audio as a ring so the finalize buffer starts at the
@@ -505,7 +508,7 @@ async def _finish_on_raw_silence(websocket: WebSocket, state: dict, buf: bytearr
     buf = await _drain_buffer(websocket, state, buf)
     finalize = state.get("_final_pending") if _PRIMARY_STREAMS else state.get("_voiced")
     if finalize:
-        await _run_finalize(websocket, state, timed=_ACCUMULATE_PCM)
+        await _run_finalize(websocket, state, timed=_TIMED_FINAL)
     return buf
 
 
@@ -581,7 +584,7 @@ async def _emit_streaming(websocket: WebSocket, state: dict, pcm: bytes) -> None
             # lead-in ring so continuous fan/music can't grow memory unbounded, without
             # a spurious empty final.
             if state.get("_final_pending"):
-                await _run_finalize(websocket, state, timed=_ACCUMULATE_PCM)
+                await _run_finalize(websocket, state, timed=_TIMED_FINAL)
             else:
                 del turn_pcm[:-_BUFFERED_LEADIN_BYTES]
             return
@@ -601,9 +604,8 @@ async def _emit_streaming(websocket: WebSocket, state: dict, pcm: bytes) -> None
         return
     state["_silent_chunks"] = state.get("_silent_chunks", 0) + 1
     if state["_silent_chunks"] >= _ENDPOINT_SILENCE_CHUNKS:
-        # timed=_ACCUMULATE_PCM: stamp measured span only for hybrid (buffered Parakeet final);
         # pure streaming keeps dur_ms=0 to preserve pre-R3 stt_ms byte-identity (F2).
-        await _run_finalize(websocket, state, timed=_ACCUMULATE_PCM)
+        await _run_finalize(websocket, state, timed=_TIMED_FINAL)
 
 
 async def _emit_buffered(websocket: WebSocket, state: dict, pcm: bytes) -> None:

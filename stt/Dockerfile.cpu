@@ -18,14 +18,14 @@ ARG STT_INCLUDE_LEGACY_ONNX=0
 #
 # O6: gate it behind STT_INCLUDE_LEGACY_ONNX (default 0 = OFF) using the BuildKit
 # selected-stage idiom. `export-builder` is an ALIAS chosen by the ARG:
-#   * 0 (default) → export-builder-0, a cheap python:3.11-slim stub that just makes an
+#   * 0 (default) → export-builder-0, a cheap python:3.11.18-slim stub that just makes an
 #     empty /build/onnx. No NeMo pull; BuildKit prunes the heavy stage as unreferenced.
 #   * 1 (opt-in)  → export-builder-1, the real NeMo exporter, for CPU streaming builds.
 # The runtime stage COPYs /build/onnx from `export-builder` either way, so the Dockerfile
 # stays single-COPY and the artifacts still never let NeMo/torch reach the runtime image.
 
 # Default (buffered) build: no heavy pull, empty legacy-ONNX dir.
-FROM python:3.11-slim AS export-builder-0
+FROM python:3.11.18-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS export-builder-0
 WORKDIR /build
 RUN mkdir -p /build/onnx
 
@@ -38,16 +38,14 @@ WORKDIR /build
 ARG STT_MODEL
 ARG STT_ONNX_MODEL
 ARG STT_QUANT=int8-dynamic
-# Revision pin for the export SOURCE .nemo (15a Item 2a) — mirrors stt/Dockerfile so the
-# shipped-default CPU ONNX bundle honors STT_MODEL_REVISION too. No default literal here
-# (mirrors ARG STT_MODEL); Compose build.args supplies ${STT_MODEL_REVISION:-main}.
+# Revision pin (15a Item 2a).
 ARG STT_MODEL_REVISION
 COPY export_onnx.py ./
 ENV STT_MODEL=${STT_MODEL} STT_ONNX_MODEL=${STT_ONNX_MODEL} STT_QUANT=${STT_QUANT} STT_ONNX_DIR=/build/onnx
 # onnxruntime is needed here for the int8 quantize step (quantize_dynamic). The NeMo
 # base ships torch/NeMo but NOT onnxruntime, so install it in the builder too (it is
 # already a runtime dep in requirements-cpu.txt; the runtime stage installs its own).
-RUN pip install --no-cache-dir "onnxruntime~=1.20"
+RUN pip install --no-cache-dir "onnxruntime~=1.32.0"
 # Pin the export source to the exact commit: snapshot-download the revision into cache,
 # then run the export OFFLINE so export_onnx.py's from_pretrained can't re-resolve main.
 RUN python -c "from huggingface_hub import snapshot_download; p=snapshot_download(repo_id='${STT_MODEL}', revision='${STT_MODEL_REVISION}'); print('cpu export baked snapshot commit dir:', p)"
@@ -59,8 +57,8 @@ RUN HF_HUB_OFFLINE=1 python export_onnx.py
 ARG STT_INCLUDE_LEGACY_ONNX
 FROM export-builder-${STT_INCLUDE_LEGACY_ONNX} AS export-builder
 
-# --- Stage 2: lean CPU runtime (python:3.11-slim — no CUDA/NeMo/torch) --------------
-FROM python:3.11-slim
+# --- Stage 2: lean CPU runtime (python:3.11.18-slim — no CUDA/NeMo/torch) --------------
+FROM python:3.11.18-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
 WORKDIR /app
 
 RUN apt-get update \

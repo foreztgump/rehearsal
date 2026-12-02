@@ -9,14 +9,14 @@
 # NOTE: onnxruntime here is the CPU wheel, NOT onnxruntime-gpu. int8 is fast only on
 # modern VNNI/AMX CPUs — the >6x realtime claim is an operator host-CPU gate
 # (10-PLACEMENT-VERIFY), not a sandbox fact.
-onnxruntime~=1.20
-fastapi~=0.115
-uvicorn[standard]~=0.34
+onnxruntime~=1.32.0
+fastapi~=0.165.0
+uvicorn[standard]~=0.55.0
 h11~=0.16
-idna~=3.15
+idna~=3.20
 # FastAPI needs python-multipart to parse the server's multipart/form-data upload
 # endpoint (server.py); without it FastAPI raises at route-registration/startup.
-python-multipart~=0.0.32
+python-multipart~=0.0.34
 numpy~=1.26
-sentencepiece~=0.2.1
+sentencepiece~=0.2.3
 sherpa-onnx==1.13.8

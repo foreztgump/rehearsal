@@ -841,13 +841,13 @@ def _assert_reset_turn_pcm_safe() -> None:
     assert raised is None, f"reset+PCM must not raise, got {type(raised).__name__}: {raised}"
 
 
-def _run_streaming_eou_exchange():
-    """Streaming stub: text-stall EOU must yield a final with dur_ms == 0 (pre-R3 compat, F2)."""
-    import importlib, types
+def _run_streaming_eou_exchange(engine="streaming", module="backend_nemo", finalize_s=0.0):
+    """Streaming stub: drive a text-stall EOU exchange and return the frames sent (dur_ms is 0 for nemotron, F2)."""
+    import importlib, time, types
     from test_dispatch import _install_fastapi_stub, _FakeWebSocket, _run_async
 
     chunk = b"\x40\x10" * 8960   # 17920 bytes = 1 stream chunk @ 16kHz int16
-    prim = types.ModuleType("backend_nemo"); prim.STREAMS = True
+    prim = types.ModuleType(module); prim.STREAMS = True
     prim.load_model = lambda: {"n": 0}
     prim.new_stream_state = lambda m: {"text": "", "n": 0}
     def _dec(m, s, pcm):
@@ -855,11 +855,11 @@ def _run_streaming_eou_exchange():
             s["n"] += 1; s["text"] = f"word{s['n']}"
         return s["text"]
     prim.decode_chunk = _dec
-    prim.finalize = lambda m, s: s.get("text", "")
+    prim.finalize = lambda m, s: time.sleep(finalize_s) or s.get("text", "")
     prim.reset_turn_state = lambda s: s.update(text="", n=0)
-    sys.modules["backend_nemo"] = prim
+    sys.modules[module] = prim
     _install_fastapi_stub()
-    os.environ["STT_ENGINE"] = "streaming"; os.environ["STT_RUNTIME"] = "gpu"
+    os.environ["STT_ENGINE"] = engine; os.environ["STT_RUNTIME"] = "gpu"
     os.environ["STT_MODEL"] = "x"
     sys.modules.pop("server", None)
     server = importlib.import_module("server")
@@ -878,6 +878,12 @@ def _assert_streaming_eou_dur_ms() -> None:
     assert final is not None, "streaming EOU must yield a final"
     assert final.get("dur_ms") == 0, (
         f"streaming autonomous final must carry dur_ms==0 (pre-R3 compat), got {final!r}")
+
+
+def _assert_unified_final_reports_its_decode_time() -> None:
+    sent = _run_streaming_eou_exchange("unified", "backend_parakeet_unified", finalize_s=0.03)
+    final = next((m for m in sent if m.get("type") == "final"), None)
+    assert final is not None and final["dur_ms"] >= 25, f"unified final must be timed, got {final!r}"
 
 
 def _assert_no_spurious_empty_delta_after_final() -> None:
@@ -1094,6 +1100,121 @@ def _assert_buffered_raw_silence_endpoint_is_not_chunk_quantized() -> None:
     assert final["text"].startswith("buffered:"), "final must come from the buffered backend"
 
 
+def _assert_asr_model_loads_from_the_baked_file() -> None:
+    """GPU backends restore the baked pinned .nemo when STT_MODEL_FILE is set (NeMo 3's
+    from_pretrained would ask the Hub for `main` even offline), else load by name."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    code = (
+        "import sys, types, backend_common as c\n"
+        "calls = []\n"
+        "class ASRModel:\n"
+        "    restore_from = staticmethod(lambda path, map_location: calls.append(('restore_from', path, map_location)) or 'm')\n"
+        "    from_pretrained = staticmethod(lambda name: calls.append(('from_pretrained', name)) or 'm')\n"
+        "pkg = types.ModuleType('nemo.collections.asr.models'); pkg.ASRModel = ASRModel\n"
+        "for name in ('nemo', 'nemo.collections', 'nemo.collections.asr'):\n"
+        "    sys.modules[name] = types.ModuleType(name)\n"
+        "sys.modules['nemo.collections.asr.models'] = pkg\n"
+        "c.MODEL_FILE = '/models/stt.nemo'; c.load_asr_model('repo/x')\n"
+        "c.MODEL_FILE = ''; c.load_asr_model('repo/x')\n"
+        "assert calls == [('restore_from', '/models/stt.nemo', 'cpu'), ('from_pretrained', 'repo/x')], calls\n"
+    )
+    proc = subprocess.run([sys.executable, "-c", code], cwd=here, capture_output=True, text=True)
+    assert proc.returncode == 0, f"load_asr_model rule failed: {proc.stderr.strip()}"
+
+
+def _assert_unified_step_schedule() -> None:
+    """The first NeMo window waits for chunk + right context, later ones for one chunk."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    code = (
+        "import types, numpy as np\n"
+        "import backend_parakeet_unified as b\n"
+        "assert b.STREAMS is True and (b.LEFT_MS, b.CHUNK_MS, b.RIGHT_MS) == (5600, 160, 400)\n"
+        "ms = 16\n"
+        "model = b.Engine(None, None, types.SimpleNamespace(chunk=160 * ms, right=400 * ms), 1280, None, [70, 2, 5])\n"
+        "windows = []\n"
+        "def advance(m, st, window, *, last):\n"
+        "    windows.append((len(window) // ms, last)); st['text'] = f'steps={len(windows)}'\n"
+        "b._advance = advance\n"
+        "b._turn_fields = lambda m: {'pending': np.zeros(0, np.float32), 'started': False, 'text': '', 'audio': []}\n"
+        "state = b.new_stream_state(model)\n"
+        "pcm = lambda n: b'\\x01\\x00' * (n * ms)\n"
+        "assert b.decode_chunk(model, state, pcm(320)) == ''\n"
+        "assert b.decode_chunk(model, state, pcm(320)) == 'steps=1'\n"
+        "assert windows == [(560, False)]\n"
+        "assert b.decode_chunk(model, state, pcm(320)) == 'steps=3'\n"
+        "assert windows[1:] == [(160, False), (160, False)]\n"
+        "assert b.finalize(model, state) == 'steps=4' and windows[-1] == (80, True)\n"
+        "b.reset_turn_state(state); windows.clear()\n"
+        "assert state['text'] == '' and state['started'] is False\n"
+        "assert b.finalize(model, state) == '' and windows == []\n"
+        "b.decode_chunk(model, state, pcm(100)); assert b.finalize(model, state) == 'steps=1'\n"
+        "assert windows == [(100, True)]\n"
+    )
+    env = {k: v for k, v in os.environ.items() if not k.startswith("STT_UNIFIED")} | {"STT_MODEL": "x"}
+    proc = subprocess.run([sys.executable, "-c", code], cwd=here, env=env | {"STT_UNIFIED_FINAL": "stream"},
+                          capture_output=True, text=True)
+    assert proc.returncode == 0, f"unified step schedule failed: {proc.stderr.strip()}"
+    offline = (
+        "import numpy as np, backend_parakeet_unified as b\n"
+        "assert (b.FINAL_MODE, b.COMPUTE_DTYPE) == ('offline', 'bfloat16')\n"
+        "calls = []\n"
+        "b._advance = lambda *a, **k: calls.append('flush')\n"
+        "b._transcribe_offline = lambda m, s: calls.append('offline') or 'whole turn'\n"
+        "st = {'audio': [np.zeros(4, np.float32)], 'pending': np.zeros(0, np.float32), 'started': True, 'text': 'stream'}\n"
+        "assert b.finalize(None, st) == 'whole turn' and calls == ['offline'], calls\n"
+        "st['audio'] = []\n"
+        "assert b.finalize(None, st) == 'stream'\n"
+    )
+    proc = subprocess.run([sys.executable, "-c", offline], cwd=here, env=env, capture_output=True, text=True)
+    assert proc.returncode == 0, f"unified offline final failed: {proc.stderr.strip()}"
+    keep = (
+        "import numpy as np, backend_parakeet_unified as b\n"
+        "sec = np.ones(16000, np.float32)\n"
+        "st = {'audio': [], 'text': ''}\n"
+        "for _ in range(10): b._keep_audio(st, sec)\n"
+        "assert sum(len(a) for a in st['audio']) == 2 * 16000, 'idle audio must stay at the 2 s lead-in'\n"
+        "st['text'] = 'hello'\n"
+        "for _ in range(5): b._keep_audio(st, sec)\n"
+        "assert sum(len(a) for a in st['audio']) == 7 * 16000\n"
+        "for _ in range(60): b._keep_audio(st, sec)\n"
+        "assert st['audio'] is None\n"
+        "b._keep_audio(st, sec); assert st['audio'] is None\n"
+    )
+    proc = subprocess.run([sys.executable, "-c", keep], cwd=here, env=env, capture_output=True, text=True)
+    assert proc.returncode == 0, f"unified audio keeping failed: {proc.stderr.strip()}"
+    for knob, bad in (("STT_UNIFIED_CHUNK_MS", "100"), ("STT_UNIFIED_RIGHT_MS", "-80"),
+                      ("STT_UNIFIED_LEFT_MS", "abc"), ("STT_UNIFIED_DTYPE", "int8"), ("STT_UNIFIED_FINAL", "x")):
+        proc = subprocess.run(
+            [sys.executable, "-c", "import backend_parakeet_unified"], cwd=here,
+            env=env | {knob: bad}, capture_output=True, text=True)
+        assert proc.returncode != 0 and knob in proc.stderr, f"{knob}={bad} must fail fast: {proc.stderr}"
+
+
+def _assert_unified_engine_dispatch() -> None:
+    import importlib, types
+    from test_dispatch import _install_fastapi_stub
+
+    stub = types.ModuleType("backend_parakeet_unified")
+    stub.STREAMS = True
+    for name in ("load_model", "new_stream_state", "decode_chunk", "finalize", "reset_turn_state"):
+        setattr(stub, name, lambda *a, **k: None)
+    sys.modules["backend_parakeet_unified"] = stub
+    _install_fastapi_stub()
+    os.environ["STT_ENGINE"] = "unified"; os.environ["STT_RUNTIME"] = "gpu"
+    sys.modules.pop("server", None)
+    server = importlib.import_module("server")
+    assert server._primary is stub and server._final is stub
+    assert server._ACCUMULATE_PCM is False and server._PRIMARY_STREAMS is True
+    os.environ["STT_RUNTIME"] = "cpu"
+    sys.modules.pop("server", None)
+    try:
+        importlib.import_module("server")
+    except SystemExit as exc:
+        assert "unified" in str(exc)
+    else:
+        raise AssertionError("STT_ENGINE=unified on the cpu runtime must SystemExit")
+
+
 def _self_check() -> None:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     _assert_parakeet_imports_without_ort()
@@ -1120,12 +1241,16 @@ def _self_check() -> None:
     _assert_finalize_error_boundary()
     _assert_reset_turn_pcm_safe()
     _assert_streaming_eou_dur_ms()
+    _assert_unified_final_reports_its_decode_time()
     _assert_no_spurious_empty_delta_after_final()
     _assert_debug_hybrid_exposure_warning()
     _assert_max_connections_guard()
     _assert_config_handshake_is_guarded()
     _assert_raw_silence_endpoint_is_not_chunk_quantized()
     _assert_buffered_raw_silence_endpoint_is_not_chunk_quantized()
+    _assert_asr_model_loads_from_the_baked_file()
+    _assert_unified_step_schedule()
+    _assert_unified_engine_dispatch()
     print("engine _self_check OK — seam, GPU buffered Parakeet, hybrid, voiced-stall EOU, trimmed PCM, debug WAV, I1 finalize-boundary, M2 reset-pcm, F2 streaming-dur-ms, raw-silence EOU, O7 buffered-raw-silence EOU, F7 buffered-silence-trim, F8 offline-lock+size+wav-validation",
           file=sys.stderr)
 

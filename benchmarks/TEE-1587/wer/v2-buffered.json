@@ -1,0 +1,25 @@
+{
+ "backend": "backend_parakeet_nemo",
+ "sets": {
+  "test-clean": {
+   "n": 219,
+   "audio_s": 1633,
+   "wer_repo_norm": 0.01723,
+   "wer_hyphen_split": 0.01723,
+   "finalize_ms_p50": 23.8,
+   "step_ms_p50": null,
+   "wall_s": 22
+  },
+  "test-other": {
+   "n": 245,
+   "audio_s": 1594,
+   "wer_repo_norm": 0.0328,
+   "wer_hyphen_split": 0.03233,
+   "finalize_ms_p50": 21.7,
+   "step_ms_p50": null,
+   "wall_s": 6
+  }
+ },
+ "peak_alloc_mb": 4783,
+ "reserved_mb": 3150
+}

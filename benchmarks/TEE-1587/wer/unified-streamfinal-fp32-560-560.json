@@ -1,0 +1,25 @@
+{
+ "backend": "backend_parakeet_unified",
+ "sets": {
+  "test-clean": {
+   "n": 219,
+   "audio_s": 1633,
+   "wer_repo_norm": 0.02018,
+   "wer_hyphen_split": 0.01927,
+   "finalize_ms_p50": 14.2,
+   "step_ms_p50": 11.0,
+   "wall_s": 43
+  },
+  "test-other": {
+   "n": 245,
+   "audio_s": 1594,
+   "wer_repo_norm": 0.03466,
+   "wer_hyphen_split": 0.03419,
+   "finalize_ms_p50": 14.2,
+   "step_ms_p50": 0.0,
+   "wall_s": 41
+  }
+ },
+ "peak_alloc_mb": 2476,
+ "reserved_mb": 2514
+}

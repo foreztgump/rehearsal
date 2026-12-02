@@ -8,6 +8,8 @@ from __future__ import annotations
 import os
 from typing import Any
 
+from backend_common import load_asr_model
+
 STREAMS = False
 
 try:
@@ -18,10 +20,9 @@ except KeyError as exc:  # pragma: no cover - process-start guard
 
 def load_model() -> Any:
     """Load the non-streaming Parakeet model resident on GPU."""
-    import nemo.collections.asr as nemo_asr
     import torch
 
-    model = nemo_asr.models.ASRModel.from_pretrained(model_name=MODEL_NAME)
+    model = load_asr_model(MODEL_NAME)
     if torch.cuda.is_available():
         model = model.cuda()
     return model.eval()

@@ -1,0 +1,2 @@
+[rehearsal-nemo-stt:tee1587] 37378739490
+[rehearsal-nemo-stt-cpu:tee1587] 2707122438

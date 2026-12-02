@@ -4,6 +4,6 @@ ruff==0.17.6
 
 # R3 STT gate harness (host/dev only; not baked into images).
 jiwer~=4.0
-sherpa-onnx~=1.13
+sherpa-onnx==1.13.8
 numpy~=1.26; python_version < "3.14"
 numpy~=2.5; python_version >= "3.14"

@@ -43,12 +43,37 @@ def test_requirements_carry_sherpa() -> None:
     assert "onnxruntime-gpu" not in read_file("requirements.txt"), "drop D17 onnxruntime-gpu leftover"
 
 
-def test_cpu_sherpa_pinned_exactly() -> None:
+def test_sherpa_pinned_exactly() -> None:
     """A ~= pin floats to 1.14+ (PEP 440)."""
-    pins = re.findall(r"^sherpa-onnx([^\s#]*)", read_file("requirements-cpu.txt"), flags=re.M)
-    assert len(pins) == 1 and re.fullmatch(r"==1\.13\.\d+", pins[0]), (
-        f"requirements-cpu.txt must pin sherpa-onnx==1.13.x exactly, got {pins}"
-    )
+    dev = os.path.join(os.path.dirname(HERE), "requirements-dev.txt")
+    for name, text in (
+        ("requirements-cpu.txt", read_file("requirements-cpu.txt")),
+        ("requirements.txt", read_file("requirements.txt")),
+        ("requirements-dev.txt", open(dev, encoding="utf-8").read()),
+    ):
+        pins = re.findall(r"^sherpa-onnx([^\s#]*)", text, flags=re.M)
+        assert len(pins) == 1 and re.fullmatch(r"==1\.13\.\d+", pins[0]), (
+            f"{name} must pin sherpa-onnx==1.13.x exactly, got {pins}"
+        )
+
+
+def test_gpu_base_image_pinned_by_digest() -> None:
+    """The GPU STT base must be the nemo-speech image (parakeet-unified needs NeMo >= 2.7.3),
+    pinned by tag AND digest, and still carry the unified streaming backend."""
+    text = read_file("Dockerfile")
+    assert re.search(
+        r"^FROM nvcr\.io/nvidia/nemo-speech:26\.07\.00@sha256:[0-9a-f]{64}$", text, flags=re.M
+    ), "stt/Dockerfile must FROM nemo-speech:26.07.00 pinned by sha256 digest"
+    assert "backend_parakeet_unified.py" in text, "GPU image must COPY backend_parakeet_unified.py"
+
+
+def test_sherpa_bundle_dir_names_the_model() -> None:
+    compose = open(os.path.join(os.path.dirname(HERE), "docker-compose.yml"), encoding="utf-8").read()
+    expected = "/models/parakeet-unified-en-0.6b-onnx-int8"
+    for name in ("Dockerfile", "Dockerfile.cpu"):
+        assert f"ENV STT_PARAKEET_MODEL={expected}" in read_file(name), f"{name}: stale bundle dir"
+    assert "parakeet-tdt-0.6b-v2-onnx-int8" not in compose + read_file("Dockerfile")
+    assert compose.count(f"${{STT_PARAKEET_MODEL:-{expected}}}") == 2, "both compose STT services"
 
 
 def test_fetch_script_pins_unified_bundle_by_sha256() -> None:
@@ -66,7 +91,9 @@ def test_fetch_script_pins_unified_bundle_by_sha256() -> None:
 if __name__ == "__main__":
     test_no_gate_placeholder_and_bake_wired()
     test_requirements_carry_sherpa()
-    test_cpu_sherpa_pinned_exactly()
+    test_sherpa_pinned_exactly()
+    test_gpu_base_image_pinned_by_digest()
+    test_sherpa_bundle_dir_names_the_model()
     test_fetch_script_pins_unified_bundle_by_sha256()
     print("test_parakeet_bake OK — bundle bake wired, backend copied, sherpa-onnx pinned",
           file=sys.stderr)

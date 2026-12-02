@@ -23,6 +23,21 @@ import os
 SAMPLE_RATE = 16000
 INT16_FULL_SCALE = 32768.0
 
+# The pinned .nemo the GPU image baked (stt/Dockerfile). NeMo 3's from_pretrained asks the Hub for
+# `main` even when HF_HUB_OFFLINE=1, and the baked snapshot is a commit SHA, so the GPU backends
+# restore from this file; unset (dev checkouts) they fall back to the name in STT_MODEL.
+MODEL_FILE = os.environ.get("STT_MODEL_FILE", "")
+
+
+def load_asr_model(name: str):
+    from nemo.collections.asr.models import ASRModel  # noqa: PLC0415 - GPU-only dep
+
+    # map_location=cpu: the caller moves the model to the GPU once, so a second copy of the
+    # weights never lands in VRAM during the load.
+    if MODEL_FILE:
+        return ASRModel.restore_from(MODEL_FILE, map_location="cpu")
+    return ASRModel.from_pretrained(name)
+
 # RNNT decoder-stall watchdog (09-RESEARCH §1, PITFALL B2). Named constants, no
 # magic values. If cumulative text stops growing for STALL_FRAMES while audio is
 # STILL arriving AND at least RECYCLE_MIN_CHARS are held, recycle decoder state and

@@ -156,9 +156,6 @@ services:
     restart: unless-stopped
 
   nemo-stt:
-    # Locally-built GPU STT server (./stt). The default model is non-streaming
-    # Parakeet (`nvidia/parakeet-tdt-0.6b-v2`) for buffered, accurate finals. The
-    # legacy Nemotron streaming path remains available only with explicit env.
     # The model is loaded RESIDENT at server startup and never
     # offloaded (mirrors the prior STT keep-resident fix that stopped the first-
     # turn-drop cold-reload bug, commit 06920c5). Single-sourced model tag: the default
@@ -167,8 +164,8 @@ services:
     build:
       context: ./stt
       args:
-        STT_MODEL: ${STT_MODEL:-nvidia/parakeet-tdt-0.6b-v2}
-        STT_MODEL_REVISION: ${STT_MODEL_REVISION:-main}
+        STT_MODEL: ${STT_MODEL:-nvidia/parakeet-unified-en-0.6b}
+        STT_MODEL_REVISION: ${STT_MODEL_REVISION:-fe53cd885760c96b6a5f51a0bfd362cb4584a98b}
     # M5: opt-in profile so the GPU STT (which loads ~3.2 GB RESIDENT on the GPU,
     # keep-forever) is NOT brought up by the DEFAULT `docker compose up`. The shipped
     # default (STT_FORCE_CPU=1) routes every session to the always-on nemo-stt-cpu, so
@@ -183,7 +180,7 @@ services:
       # STT_RUNTIME=gpu is the server default, but set it explicitly here for
       # symmetry with nemo-stt-cpu (STT_RUNTIME=cpu).
       - STT_RUNTIME=gpu
-      - STT_MODEL=${STT_MODEL:-nvidia/parakeet-tdt-0.6b-v2}
+      - STT_MODEL=${STT_MODEL:-nvidia/parakeet-unified-en-0.6b}
       # STT_MODEL_REVISION is a BUILD-only arg (snapshot-download pin baked into the
       # image); it is intentionally NOT a runtime env — backend_nemo loads the baked
       # offline cache and never reads it, so a runtime entry would be dead/misleading.
@@ -197,11 +194,15 @@ services:
       - STT_ATT_CONTEXT_SIZE=${STT_ATT_CONTEXT_SIZE:-[70,6]}
       - STT_STREAM_CHUNK_MS=${STT_STREAM_CHUNK_MS:-320}
       - STT_ENDPOINT_SILENCE_MS=${STT_ENDPOINT_SILENCE_MS:-640}
-      # R3 engine selector + Parakeet knobs. Default is buffered Parakeet; streaming
-      # and hybrid are retained as legacy/manual modes only.
-      - STT_ENGINE=${STT_ENGINE:-buffered}
+      - STT_ENGINE=${STT_GPU_ENGINE:-unified}
+      # Unified streaming window (ms, multiples of 80): partial latency = chunk + right.
+      - STT_UNIFIED_LEFT_MS=${STT_UNIFIED_LEFT_MS:-5600}
+      - STT_UNIFIED_CHUNK_MS=${STT_UNIFIED_CHUNK_MS:-160}
+      - STT_UNIFIED_RIGHT_MS=${STT_UNIFIED_RIGHT_MS:-400}
+      - STT_UNIFIED_DTYPE=${STT_UNIFIED_DTYPE:-bfloat16}
+      - STT_UNIFIED_FINAL=${STT_UNIFIED_FINAL:-offline}
       - STT_BUFFERED_DEVICE=${STT_BUFFERED_DEVICE:-gpu}
-      - STT_PARAKEET_MODEL=${STT_PARAKEET_MODEL:-/models/parakeet-tdt-0.6b-v2-onnx-int8}
+      - STT_PARAKEET_MODEL=${STT_PARAKEET_MODEL:-/models/parakeet-unified-en-0.6b-onnx-int8}
       - STT_DEBUG_HYBRID=${STT_DEBUG_HYBRID:-0}
       # G8: cap concurrent STT streams (each pins encoder cache + the decode lock). 0 disables.
       - STT_MAX_CONNECTIONS=${STT_MAX_CONNECTIONS:-8}
@@ -250,7 +251,7 @@ services:
         # "Model  was not found". Decoupled from STT_MODEL because GPU buffered now
         # uses non-streaming Parakeet as STT_MODEL.
         STT_MODEL: ${STT_ONNX_SOURCE_MODEL:-nvidia/nemotron-speech-streaming-en-0.6b}
-        STT_MODEL_REVISION: ${STT_MODEL_REVISION:-main}
+        STT_MODEL_REVISION: ${STT_ONNX_SOURCE_MODEL_REVISION:-ebe59e5a817142986528bbbee5dba8db7b38ed50}
         STT_ONNX_MODEL: ${STT_ONNX_MODEL:-nvidia/nemotron-speech-streaming-en-0.6b-onnx}
         STT_QUANT: ${STT_QUANT:-int8-dynamic}
         # O6: the legacy-streaming ONNX export pulls a multi-GB nvcr NeMo image. The
