@@ -65,8 +65,8 @@ logger.propagate = False
 
 # --- Engine + backend dispatch (validate-or-SystemExit) ---------------------
 # STT_RUNTIME selects the DEVICE for STT (gpu→NeMo Parakeet, cpu→sherpa Parakeet).
-# STT_ENGINE selects the MODE: unified (GPU default: streaming parakeet-unified, partials
-# plus a final that needs no second decode), buffered (Parakeet final only, the fallback),
+# STT_ENGINE selects the MODE: unified (GPU default: streaming parakeet-unified, live partials
+# plus a final re-decoded once for accuracy), buffered (Parakeet final only, the fallback),
 # streaming (legacy Nemotron/ONNX streaming), hybrid (legacy Nemotron partials + Parakeet
 # correction). The server composes a `_primary` backend (deltas + EOU) and a `_final`
 # backend (authoritative transcript); they are the SAME module for unified/streaming/buffered.

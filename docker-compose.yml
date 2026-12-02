@@ -157,8 +157,8 @@ services:
 
   nemo-stt:
     # Locally-built GPU STT server (./stt). The default model is streaming
-    # parakeet-unified-en-0.6b (STT_GPU_ENGINE=unified: live partials, final with no second
-    # decode). Opt-in fallback: STT_GPU_ENGINE=buffered with STT_MODEL=nvidia/parakeet-tdt-0.6b-v2
+    # parakeet-unified-en-0.6b (STT_GPU_ENGINE=unified: live partial transcripts, final re-decoded
+    # once for accuracy). Opt-in fallback: STT_GPU_ENGINE=buffered with STT_MODEL=nvidia/parakeet-tdt-0.6b-v2
     # (and its STT_MODEL_REVISION, see .env.example). The legacy Nemotron streaming path
     # remains available only with STT_GPU_ENGINE=streaming.
     # The model is loaded RESIDENT at server startup and never
