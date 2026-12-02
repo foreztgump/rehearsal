@@ -1,0 +1,17 @@
+{
+ "tag": "evalengine/unbound-e2b:latest",
+ "v1_none": {
+  "content": "Well, first multiply 17 by 20 to get 340, and add the rest of the multiplication using another formula to get the final result. So, 17 times 23 is actually 391. I hope that helps! Would you like some more math questions?",
+  "has_close_think": false,
+  "reasoning_chars": 0
+ },
+ "v1_default": {
+  "content": "I'm excited to help with that math puzzle! One hundred and forty-one is exactly 17 multiplied by 23.",
+  "has_close_think": false,
+  "reasoning_chars": 101
+ },
+ "chat_think_false": {
+  "content": "First, multiply the tens digit by both numbers. Then add the ones digits together and place them to the right of the result. It's 391.",
+  "thinking_chars": 0
+ }
+}
