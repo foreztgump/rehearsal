@@ -102,7 +102,18 @@ def load_model() -> Engine:
         "nemo-stt unified loaded: %s left=%dms chunk=%dms right=%dms dtype=%s",
         MODEL_NAME, LEFT_MS, CHUNK_MS, RIGHT_MS, COMPUTE_DTYPE,
     )
-    return Engine(asr, computer, context, frame_samples, next(asr.parameters()).device)
+    engine = Engine(asr, computer, context, frame_samples, next(asr.parameters()).device)
+    _warm_up(engine)
+    torch.cuda.empty_cache()  # drop the allocator cache the weight load and warm-up left behind
+    return engine
+
+
+def _warm_up(engine: Engine) -> None:
+    """Run one short turn so the first live turn does not pay the one-off CUDA-graph and kernel
+    setup (16 s measured on the first step), covering the first, steady and last window shapes."""
+    state = new_stream_state(engine)
+    decode_chunk(engine, state, b"\x00\x00" * (SAMPLE_RATE * 2))
+    finalize(engine, state)
 
 
 def new_stream_state(model: Engine) -> dict:
