@@ -1,0 +1,4 @@
+pinned OLLAMA_MODEL_FLOOR=rehearsal-floor in .env
+evalengine/unbound-e2b:latest                                               c7f496deb36e    3.4 GB    3 seconds ago     
+rehearsal-better:latest                                                     c96462011b83    5.3 GB    3 seconds ago     
+pinned installed set=fast,better,floor; OLLAMA_MODEL=evalengine/unbound-e2b:latest in .env
