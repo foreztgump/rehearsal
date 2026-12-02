@@ -31,7 +31,7 @@ services:
     # sleep container so the base agent.depends_on:ollama resolves at config time
     # (profile-gating ollama out makes depends_on reference an undefined service).
     # Upgrade path: if Compose adds per-key depends_on removal, drop this + the dep.
-    image: alpine:3.21
+    image: alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
     command: ["sleep", "infinity"]
     # The base compose publishes 127.0.0.1:11434 for the in-container Ollama. On
     # macOS the real LLM is native host Ollama, which already owns that port — so
@@ -49,7 +49,7 @@ services:
     # Kept as a sleep container so the base agent.depends_on:kokoro resolves at config
     # time (profile-gating kokoro out makes depends_on reference an undefined service).
     # Same pattern as the ollama stub above.
-    image: alpine:3.21
+    image: alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
     command: ["sleep", "infinity"]
     # The base compose publishes 127.0.0.1:8880 for the in-container Kokoro. On macOS
     # the real TTS is native host Kokoro, which already owns that port — so the stub's

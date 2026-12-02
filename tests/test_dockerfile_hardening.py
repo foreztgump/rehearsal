@@ -8,6 +8,7 @@ docker build in the sandbox). Run: python3 -m pytest tests/test_dockerfile_harde
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,10 +55,27 @@ def test_web_has_healthcheck() -> None:
     assert "HEALTHCHECK" in runner, "web runner must declare a HEALTHCHECK"
 
 
+def test_proxy_and_stub_images_are_digest_pinned() -> None:
+    """The caddy proxy and the alpine no-op stubs carry an exact tag AND a full sha256 digest."""
+    pinned = re.compile(r"^\s+image: (caddy|alpine):\d+\.\d+\.\d+@sha256:[0-9a-f]{64}\s*$")
+    for name, image in (
+        ("docker-compose.proxy.yml", "caddy"),
+        ("docker-compose.macos.yml", "alpine"),
+        ("docker-compose.windows-amd.yml", "alpine"),
+    ):
+        lines = [
+            ln for ln in (ROOT / name).read_text(encoding="utf-8").splitlines()
+            if ln.lstrip().startswith(f"image: {image}")
+        ]
+        assert lines, f"{name} must declare a {image} image"
+        assert all(pinned.match(ln) for ln in lines), f"{name}: {image} must be tag@sha256 pinned"
+
+
 if __name__ == "__main__":
     test_agent_base_is_digest_pinned()
     test_agent_runs_as_non_root()
     test_agent_has_healthcheck()
     test_web_runs_as_non_root()
     test_web_has_healthcheck()
+    test_proxy_and_stub_images_are_digest_pinned()
     print("ok: Dockerfile hardening (F34)")
