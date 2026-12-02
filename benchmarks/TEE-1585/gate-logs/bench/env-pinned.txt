@@ -1,0 +1,6 @@
+OLLAMA_MODEL_FAST=evalengine/unbound-e2b:latest
+OLLAMA_MODEL_BETTER=defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest
+OLLAMA_MODEL_FLOOR=rehearsal-floor
+OLLAMA_MODEL=evalengine/unbound-e2b:latest
+OLLAMA_MODEL_FAST_DIGEST=sha256:c7f496deb36e7f8d4e0ef7c07d069ca980f2b52716ed99f8d8e6d9b9443e13d3
+OLLAMA_MODEL_BETTER_DIGEST=sha256:7077b6e16f29956720de3d3a552f5f3c8dfdb3813148e20befd0dd57cdc0a106

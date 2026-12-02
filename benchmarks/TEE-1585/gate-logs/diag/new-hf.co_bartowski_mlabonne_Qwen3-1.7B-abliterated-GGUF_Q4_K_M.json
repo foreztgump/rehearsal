@@ -1,0 +1,17 @@
+{
+ "tag": "hf.co/bartowski/mlabonne_Qwen3-1.7B-abliterated-GGUF:Q4_K_M",
+ "v1_none": {
+  "content": "Okay, let's see. The user is asking for 17 multiplied by 23. Hmm, I need to calculate that. Let me think about how to approach this.\n\nFirst, maybe I can break down the numbers. 17 times 23. I know that 17 times 20 is 340, and 17 times 3 is 51. Then adding thos",
+  "has_close_think": true,
+  "reasoning_chars": 0
+ },
+ "v1_default": {
+  "content": "17 \u00d7 23 = 391.",
+  "has_close_think": false,
+  "reasoning_chars": 685
+ },
+ "chat_think_false": {
+  "content": "Okay, let's see. The user is asking for 17 multiplied by 23. Hmm, I need to calculate that. Let me think about the best way to do this. Maybe I can break it down. 17 times 20 is 340, and 17 times 3 is 51. Then add those two results together: 340 + 51. That wou",
+  "thinking_chars": 0
+ }
+}

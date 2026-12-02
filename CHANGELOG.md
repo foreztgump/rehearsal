@@ -17,13 +17,20 @@ All notable changes to Rehearsal are documented here. The format follows
   images were checked for shape and boot (CPU) or manifest only (ROCm, no AMD host); the macOS
   native clone is not tested on a Mac. The new websocket and `/v1/realtime` endpoints are not used
   yet (TEE-1594).
+- Ollama image 0.30.11 to 0.40.19 (`-rocm` too). On the RTX 5090 test host, with the same stack
+  otherwise, client voice-to-voice P50 went from 1552 to 1053-1072 ms (Fast) and 1634 to
+  1222-1248 ms (Better); direct LLM time to first token P50 from 293 to 20 ms (Fast) and 302 to
+  31 ms (Better). The engine now reuses the prompt cache between turns (inferred from its logs).
+  Ollama container VRAM changed by at most 80 MB (Fast -48, Better +78). The OpenAI-compatible
+  endpoint no longer substitutes temperature 1.0 when the client sends none; it uses the sampler
+  stored in the model file instead. For the Fast and Better GGUFs the engine log shows
+  temperature 1.0, top_p 0.95, top_k 64 on live requests. Evidence: `benchmarks/TEE-1585/`.
 - `web`: Next.js 16.2.9 to 16.4.6, React and react-dom 19.2.7 to 19.3.1, `@types/react` 19.3.3,
   `@types/node` 26.6.11. The `postcss` override is gone: Next 16.4.6 depends on `postcss` 8.5.23,
   above the 8.5.10 security floor the override forced. The web base image is pinned to
   `node:24.23.0-bookworm-slim`.
 - CI: Node 22 to 24 (matches the image), `actions/checkout`, `setup-python` and `setup-node` to v7,
-  pr-agent to 0.51.0 (digest-pinned), ruff 0.17.6, basedpyright 1.40.2.
-
+  ruff 0.17.6, basedpyright 1.40.2.
 - LiveKit: server image v1.10.1 to v1.13.11, `livekit-client` 2.20.0 to 2.26.0,
   `@livekit/components-react` 2.9.21 to 2.9.26, `livekit-server-sdk` `^2.15.5` to exact 2.20.1.
   `livekit.yaml` needs no change: every key it sets is unchanged in the v1.13.11 config sample.
@@ -38,6 +45,20 @@ All notable changes to Rehearsal are documented here. The format follows
   image runs the same fetch script, so its sherpa bundle becomes the unified one under
   the old v2-named dir until the GPU image is updated (TEE-1587).
 - `stt` (CPU): `sherpa-onnx` is pinned `==1.13.8` (was `~=1.13`).
+- `agent`: `livekit-agents`, `livekit-plugins-openai` and `livekit-plugins-turn-detector` 1.6.4 to 1.9.0
+  (exact pins). The private `session.llm._opts.model` / `extra_body` surface the model swap and the
+  reply cap use is unchanged; the startup guard still checks it. Voice activity detection is now
+  `livekit.agents.inference.VAD` called directly, the same engine `silero.VAD.load()` delegated to on
+  1.6.4 with the same threshold (0.6) and 0.55 s silence, so turn-taking is unchanged;
+  `livekit-plugins-silero` (deprecated, onnxruntime only in 1.9.0) is no longer installed and
+  `livekit-local-inference` is pinned `==0.3.2`. The agent now logs `model.update applied` when the
+  picker swaps the model, and `transcript-debug nemo_final` for every final the speech-to-text
+  server sends.
+
+### Removed
+- CI: the pr-agent automated code review workflow is retired. Pull requests are reviewed with
+  Open Code Review (the `ocr-review` status) instead, so the `PR_AGENT_*` repository secrets
+  are no longer read.
 
 ### Fixed
 - `agent`: per-turn metrics lost `eou_ms`/`e2e_ms` (and nearly all `stt_ms`) in longer sessions.

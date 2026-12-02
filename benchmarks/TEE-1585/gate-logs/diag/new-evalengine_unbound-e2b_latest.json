@@ -1,0 +1,17 @@
+{
+ "tag": "evalengine/unbound-e2b:latest",
+ "v1_none": {
+  "content": "17 times 23 equals 391.",
+  "has_close_think": false,
+  "reasoning_chars": 0
+ },
+ "v1_default": {
+  "content": "17 multiplied by 23 is 391. Keep up the good work.",
+  "has_close_think": false,
+  "reasoning_chars": 528
+ },
+ "chat_think_false": {
+  "content": "Okay, I'll do that. I'll first do 17 times 20, then add 17 times 3, that equals 340 plus 51, which is 391.\n17 * 23 equals 391.",
+  "thinking_chars": 0
+ }
+}

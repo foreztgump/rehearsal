@@ -1,0 +1,15 @@
+  Model
+    architecture        gemma4    
+    parameters          4.6B      
+    context length      131072    
+    embedding length    1536      
+    quantization        Q4_K_M    
+
+  Capabilities
+    completion    
+    tools         
+    thinking      
+
+  Parameters
+    stop    "<turn|>"    
+
