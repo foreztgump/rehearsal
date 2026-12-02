@@ -6,6 +6,12 @@ All notable changes to Rehearsal are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `./down.sh` and `.\down.ps1` now remove every Rehearsal container, including the LAN proxy
+  started with `-f docker-compose.proxy.yml`, which a plain `down` left running along with the
+  network.
+
 ## [0.5.0] - 2026-12-02
 
 Every framework, image and model in the stack is now current. On the RTX 5090 test host the
