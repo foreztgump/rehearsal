@@ -1,0 +1,12 @@
+evalengine/unbound-e2b:latest rc=0 {"done_reason": "stop", "eval_count": 11, "head": "17*23 = 391"}
+gemma4:e2b rc=1 {"done_reason": "length", "eval_count": 256, "head": "Here is the step-by-step process to calculate $17 \\times 23$:\n\n**Method 1: Stand"}
+defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest rc=1 {"done_reason": "length", "eval_count": 256, "head": "Here is the step-by-step process to calculate $17 \\times 23$:\n\n**Method 1: Stand"}
+gemma4:e4b rc=1 {"done_reason": "length", "eval_count": 256, "head": "Here's the step-by-step calculation to find $17 \\times 23$:\n\n**Method 1: Standar"}
+rehearsal-floor rc=0 {"done_reason": "stop", "eval_count": 203, "head": "Let's solve this step by step:\n\nWe need to compute:  \n17 \u00d7 23\n\nStep 1: Break dow"}
+qwen3.5:2b-q4_K_M rc=0 {"done_reason": "length", "eval_count": 256, "head": "To find the product of 17 and 23, we can break down the multiplication using the"}
+hf.co/llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF:Q4_K_M rc=1 {"done_reason": "length", "eval_count": 256, "head": "Here is the step-by-step calculation for $17 \\times 23$:\n\n**Method 1: Standard M"}
+hf.co/mradermacher/Qwen3.5-4B-heretic-2.0-GGUF:Q4_K_M rc=1 {"done_reason": "length", "eval_count": 256, "head": "To find the product of $17$ and $23$, I can use the standard multiplication algo"}
+q35-heretic rc=1 {"done_reason": "length", "eval_count": 256, "head": "To find the product of $17$ and $23$, we can use the standard multiplication alg"}
+hf.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF:Q4_K_M rc=1 {"done_reason": "length", "eval_count": 256, "head": "To find the product of 17 and 23, we can break down the multiplication step-by-s"}
+hf.co/mradermacher/Huihui-Qwen3-4B-Instruct-2507-abliterated-GGUF:Q4_K_M rc=1 {"done_reason": "stop", "eval_count": 190, "head": "Let me think step by step:\n\nStep 1: Break down the multiplication 17 \u00d7 23.\n\nWe c"}
+hf.co/bartowski/mlabonne_Qwen3-1.7B-abliterated-GGUF:Q4_K_M rc=1 {"done_reason": "length", "eval_count": 256, "head": "Okay, let's see. I need to calculate 17 multiplied by 23. Hmm, how do I do this?"}

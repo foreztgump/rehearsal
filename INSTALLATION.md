@@ -317,7 +317,7 @@ same topology, but Ollama falls back to CPU there.
 5. Start native Kokoro TTS on Metal. Like the LLM, TTS needs the Apple GPU, which
    is unreachable from a container — so it runs as a native host process too. The
    helper installs nothing globally beyond two brew formulae, clones Kokoro-FastAPI
-   pinned to `v0.5.0`, and launches it on Metal:
+   pinned to `v0.10.0`, and launches it on Metal:
 
    ```bash
    brew install uv espeak-ng
@@ -399,9 +399,9 @@ unpacks layers and keeps build cache, so on-disk usage is much larger.
 | `livekit/livekit-server:v1.13.11` | 41 MB | All installs. |
 | `ollama/ollama:0.40.19` | 3.43 GB | NVIDIA/default LLM container. |
 | `ollama/ollama:0.40.19-rocm` | 1.47 GB | Linux AMD override. |
-| `ghcr.io/remsky/kokoro-fastapi-gpu:v0.5.0-cu128` | 8.10 GB | NVIDIA/default TTS. |
-| `ghcr.io/remsky/kokoro-fastapi-cpu:v0.5.0` | 1.66 GB | CPU TTS override. |
-| `ghcr.io/remsky/kokoro-fastapi-rocm:v0.5.0` | 13.02 GB | Linux AMD TTS override. |
+| `ghcr.io/remsky/kokoro-fastapi-gpu:v0.10.0-cu128` | 5.18 GB | NVIDIA/default TTS. |
+| `ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0` | 1.51 GB | CPU TTS override. |
+| `ghcr.io/remsky/kokoro-fastapi-rocm:v0.10.0` | 13.39 GB | Linux AMD TTS override. |
 | `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` | 68 MB | Agent build base. |
 | `node:24.23.0-bookworm-slim` | 80 MB | Web build/runtime base. |
 | `python:3.11-slim` | 45 MB | CPU STT runtime stage. |

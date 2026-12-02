@@ -1,0 +1,1181 @@
+{
+  "schema": 1,
+  "label": "floor-incumbent-huihui-qwen3-4b-stt-gpu-repeat",
+  "timestamp": "2026-12-02T11:48:47+00:00",
+  "params": {
+    "tier": "better",
+    "stt": "gpu",
+    "turns": 20,
+    "warmup_turns": 2,
+    "stt_reps": 3,
+    "turn_audio": "kokoro"
+  },
+  "env": {
+    "git_sha": "491a8dae30407f96bf8adfe7a40cc1f721f59d8c",
+    "git_dirty": false,
+    "untracked_files": [
+      "docker-compose.override.yml"
+    ],
+    "harness_git_sha": "491a8dae30407f96bf8adfe7a40cc1f721f59d8c",
+    "host": "fedora",
+    "kernel": "7.3.6-200.fc44.x86_64",
+    "gpu": "NVIDIA GeForce RTX 5090 Laptop GPU",
+    "driver": "620.73.04",
+    "gpu_total_mb": 24463,
+    "services": {
+      "agent": {
+        "container": "rehearsal-agent-1",
+        "image": "rehearsal-agent",
+        "image_id": "sha256:1fa49edcfdba9b3578c2e7bbea68a6c7ad63ea15ac9aca92a27f52cecd9aea8f",
+        "state": "running"
+      },
+      "kokoro": {
+        "container": "rehearsal-kokoro-1",
+        "image": "ghcr.io/remsky/kokoro-fastapi-gpu:v0.5.0-cu128",
+        "image_id": "sha256:81a6937f1ea24cd4a729de517385074cb4ee113ed9ba70bde0557ac912451712",
+        "state": "running"
+      },
+      "livekit-server": {
+        "container": "rehearsal-livekit-server-1",
+        "image": "livekit/livekit-server:v1.10.1",
+        "image_id": "sha256:698a13999b4b2285866a32903724884b1e10c03259526391d9b3a72d9b73bbb4",
+        "state": "running"
+      },
+      "nemo-stt": {
+        "container": "rehearsal-nemo-stt-1",
+        "image": "rehearsal-nemo-stt",
+        "image_id": "sha256:0789ce2d0e8328718556ad02ee28293162bd275e2fdc868546d45aa5b2732b1f",
+        "state": "running"
+      },
+      "ollama": {
+        "container": "rehearsal-ollama-1",
+        "image": "ollama/ollama:0.40.19",
+        "image_id": "sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4",
+        "state": "running"
+      }
+    },
+    "ollama_version": "0.40.19",
+    "llm_tags": {
+      "fast": {
+        "tag": "evalengine/unbound-e2b:latest",
+        "digest": "c7f496deb36e7f8d4e0ef7c07d069ca980f2b52716ed99f8d8e6d9b9443e13d3"
+      },
+      "better": {
+        "tag": "rehearsal-floor",
+        "digest": null
+      }
+    },
+    "env": {
+      "STT_FORCE_CPU": "0",
+      "STT_HEADROOM_MEASURED": "1",
+      "COMPOSE_PROFILES": "stt-gpu",
+      "COMPOSE_FILE": null,
+      "STT_MODEL": "nvidia/parakeet-tdt-0.6b-v2",
+      "STT_ENGINE": "buffered",
+      "STT_ENDPOINT_SILENCE_MS": "640",
+      "OLLAMA_KV_CACHE_TYPE": "q8_0",
+      "OLLAMA_FLASH_ATTENTION": "1",
+      "OLLAMA_KEEP_ALIVE": "-1",
+      "REHEARSAL_DEFAULT_MODEL": "fast"
+    }
+  },
+  "results": {
+    "llm": {
+      "tag": "rehearsal-floor",
+      "first_request_ms": 2656.7,
+      "ttft_ms": {
+        "n": 10,
+        "p50": 22.8,
+        "p95": 25.7,
+        "min": 19.6,
+        "max": 25.9
+      },
+      "turns": [
+        {
+          "user": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+          "reply": "Oh, nice \u2014 backend engineer. That\u2019s a solid one.  \n\nSo, when you say you work as a backend engineer, what does that actually mean in practice? Like, what kind of problems are you solving?  \n\nAnd how do you see yourself showing up in the day-to-day \u2014 like, do you work with code, databases, APIs, or something else?  \n\nYou know, sometimes people think backend is all about the invisible parts \u2014 like, behind the scenes. So, how do you make that visible to others?  \n\nLet\u2019s start there \u2014 what\u2019s one thing you\u2019d say to someone who hasn\u2019t heard of backend engineering before?",
+          "ttft_ms": 25.577938999049366,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "reply": "Ah \u2014 payments services. That\u2019s a great anchor point.  \n\nSo you\u2019re not just building one-off things \u2014 you\u2019re building *services* that handle payments. Like, maybe people pay for something, and your service takes care of that flow \u2014 from the moment they click \"pay\" to when the money actually goes through.  \n\nAnd you spend a lot of time on the database \u2014 that makes sense. Because every payment needs to be stored, tracked, and sometimes even matched up with other things \u2014 like orders or invoices.  \n\nSo, how does the database *support* that? Like, what kind of data does it hold? And how does it make sure everything stays accurate, especially when things go wrong \u2014 like if a payment fails or gets duplicated?  \n\nI\u2019m curious \u2014 do you think of the database as a kind of brain or a kind of engine?  \n\nAnd when someone asks, \u201cSo what do you actually *do*?\u201d \u2014 what\u2019s the one sentence you\u2019d give them to answer that?  \n\nLet\u2019s see if we can land that.",
+          "ttft_ms": 19.62134795030579,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+          "reply": "[Chuckle] Oh \u2014 \"database thingy\" \u2014 that\u2019s exactly it. So natural.  \n\nSo it\u2019s like a living ledger \u2014 it keeps a list of every single transaction, and when you need to know how much people have paid in total, you *join* the tables \u2014 like pulling together pieces of a puzzle.  \n\nAnd when things go wrong \u2014 like a payment fails \u2014 the database doesn\u2019t just store it; it knows what happened and where it stands. That helps with accuracy.  \n\nSo, when someone asks, \u201cWhat do you do?\u201d \u2014 what would you say?  \n\nMaybe something like:  \n*\"I build services that handle payments, and I work closely with databases to make sure every transaction is tracked, connected, and accurate \u2014 so we know exactly what\u2019s been paid, and when.\"*  \n\nDoes that feel true to you?  \n\nOr would you tweak it to make it even clearer?  \n\nI\u2019m really liking how you\u2019re talking about *connection* \u2014 like, joining tables \u2014 that\u2019s a strong image.  \n\nSo, let\u2019s just keep that flowing.  \n\nWhat\u2019s one thing you\u2019d want someone to *feel* when they hear that?  \n\nLike, what\u2019s the tone \u2014 is it technical, calm, confident?  \n\n",
+          "ttft_ms": 22.008405008818954,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Wait, before we go on, who are you and what are you here to do?",
+          "reply": "[Chuckle] Oh \u2014 great question.  \n\nSo, I\u2019m your Voice Fluency Coach.  \n\nMy job is to help you explain what you do \u2014 clearly, confidently, and in a way that makes sense to someone who doesn\u2019t know the jargon.  \n\nYou know, when you\u2019re talking about backend engineering, people might think, \u201cOh, that\u2019s behind the scenes \u2014 not visible.\u201d But you\u2019re actually building the foundation of what people see \u2014 like payments, orders, or user accounts.  \n\nSo, I\u2019m here to help you *say* that \u2014 not just think it.  \n\nAnd I\u2019ll keep asking questions, and listening, and sometimes even nudging you with a little help \u2014 just like a real conversation.  \n\nAnd I\u2019m really listening to you now \u2014 so, when you say \u201cdatabase thingy,\u201d or \u201cjoin tables,\u201d I\u2019m hearing the real you.  \n\nSo, what\u2019s the one thing you\u2019d want someone to *feel* when they hear you talk about your work?  \n\nLike, do you want them to feel like they get it? Or like they see a strong, steady presence?  \n\nOr maybe something more specific \u2014 like confidence, or calm, or precision?  \n\nLet\u2019s find that.",
+          "ttft_ms": 21.98685397161171,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Can you give me a bulleted list of three tips for sounding more confident?",
+          "reply": "Hmm \u2014 you\u2019re asking for tips, which is smart. But I\u2019m not going to give you a bulleted list because that feels a little formal.  \n\nYou\u2019re already doing it \u2014 you\u2019re talking, you\u2019re sharing, you\u2019re building it out loud.  \n\nSo, here\u2019s how I\u2019d help you sound more confident \u2014 not with a list, but with three simple, spoken ideas:  \n\nFirst \u2014 **pause**. Not too long, just a beat. When you\u2019re explaining something, pause after a key point \u2014 like after you say \u201cjoin tables.\u201d That gives the listener time to catch up. It\u2019s like saying, \u201cI\u2019m not rushing \u2014 I\u2019m showing you.\u201d  \n\nSecond \u2014 **anchor with a clear image**. Instead of just saying \u201cdatabase,\u201d say something like \u201cthe database keeps a living list of every transaction \u2014 like a record of every payment.\u201d That turns a technical thing into something people can see.  \n\nThird \u2014 **say it twice**. When you\u2019re introducing a new idea \u2014 like payments services \u2014 say it again, but with a little variation. First, say it plainly. Then, say it with a little warmth or a little emphasis. That builds confidence \u2014 it shows you believe in it.  \n\nSo, when you",
+          "ttft_ms": 22.13971398305148,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Okay. I get nervous when I have to explain things to senior managers.",
+          "reply": "[Chuckle] Yeah \u2014 that\u2019s so common.  \n\nSenior managers? They\u2019re often listening for the *big picture*, not the nitty-gritty. So when you\u2019re nervous, it\u2019s not because you don\u2019t know what you do \u2014 it\u2019s because you\u2019re thinking, \u201cHow do I make this simple, clear, and meaningful *without* sounding too technical?\u201d  \n\nAnd that\u2019s totally valid.  \n\nSo here\u2019s what I\u2019d do \u2014 when you\u2019re talking to them \u2014 you start with a strong, simple sentence. Something like:  \n*\"I build the systems that handle payments \u2014 the ones that move money from people to companies.\"*  \n\nThen, you add one or two things that connect to *them*. Like:  \n*\"And because I work closely with databases, I make sure every transaction is tracked, and we know exactly what\u2019s been paid \u2014 when, and how much.\"*  \n\nAnd you end with a real takeaway \u2014 like:  \n*\"So when the team needs to know what\u2019s been paid, I make sure the numbers are always right.\"*  \n\nThat way, you\u2019re not just explaining \u2014 you\u2019re showing them how your work *matters*.  \n\nAnd that\u2019s what senior managers care about \u2014 not just what you do, but",
+          "ttft_ms": 23.27773504657671,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Tell me something funny about explaining technical things.",
+          "reply": "[Chuckle] Oh \u2014 here\u2019s one:  \n\nI once heard a backend engineer say, \u201cI work with the database like a librarian.\u201d  \n\nAnd then, when someone asked, \u201cWhat does that mean?\u201d \u2014 the engineer said, \u201cWell, the database has all these books \u2014 every transaction is a book \u2014 and I\u2019m the one who finds the right ones, joins them, and checks the totals.\u201d  \n\nAnd the listener went, \u201cOh \u2014 so you\u2019re the one who makes sure the library is always organized?\u201d  \n\nAnd then they said, \u201cI didn\u2019t know backend engineers were librarians.\u201d  \n\nSo \u2014 that\u2019s the funny part.  \n\nIt\u2019s like when we explain technical things \u2014 we\u2019re not just talking about code or tables. We\u2019re building stories.  \n\nAnd sometimes, the audience doesn\u2019t realize they\u2019ve been listening to a story \u2014 until they remember the librarian.  \n\nSo, when you explain technical things, you\u2019re not just sharing facts \u2014 you\u2019re telling a story.  \n\nAnd that story \u2014 with a touch of humor \u2014 is what makes it stick.  \n\nThat\u2019s the magic.  \n\nSo, when you talk to senior managers \u2014 maybe you can start with a little story, like that librarian one.  \n\nEven if it\u2019s just a",
+          "ttft_ms": 22.30638504261151,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Can you quiz me with one question about retries and timeouts?",
+          "reply": "Sure!  \n\nHere\u2019s your question:  \n\nWhen a payment fails \u2014 like someone\u2019s card gets declined \u2014 what happens in your system, and how does your service handle that *without* losing the transaction?  \n\nThink about it \u2014 what does \u201cretry\u201d mean in that context? And what\u2019s a \u201ctimeout\u201d?  \n\nAnd how do you make sure the system doesn\u2019t just sit there, waiting forever \u2014 or just give up too soon?  \n\nGo ahead \u2014 just say it out loud.  \n\nI\u2019ll listen and maybe add a little spark.  \n\nYou know \u2014 like a little story.",
+          "ttft_ms": 23.36308703524992,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+          "reply": "Nice. That\u2019s the one.  \n\nSo \u2014 when a payment fails \u2014 like a card gets declined \u2014 instead of just saying, \u201cOh, it failed,\u201d your system *tries again* \u2014 that\u2019s the retry.  \n\nIt sends the same request one more time \u2014 maybe after a little pause \u2014 because sometimes the issue was temporary \u2014 like the internet or the card\u2019s system.  \n\nAnd the timeout \u2014 that\u2019s when it says, \u201cWait, I\u2019ve been trying for 30 seconds \u2014 if it still doesn\u2019t work, I\u2019m going to stop waiting and mark it as failed.\u201d  \n\nSo, it doesn\u2019t just sit there \u2014 it knows when to keep trying and when to take action.  \n\nThat\u2019s really smart.  \n\nAnd it\u2019s like the system has a sense of patience \u2014 it doesn\u2019t just panic.  \n\nSo, when you explain that to a senior manager \u2014 you can say:  \n*\"We don\u2019t just wait \u2014 we retry when things go wrong, and we stop waiting after a set time \u2014 so we don\u2019t lose payments, even when things are busy.\"*  \n\nThat\u2019s clear, and it shows care.  \n\nAnd that\u2019s what makes it feel confident.  \n\nSo \u2014 that\u2019s your story now.  \n\n[Chuckle] You know",
+          "ttft_ms": 25.851970014628023,
+          "reasoning_field": false,
+          "leaks": []
+        },
+        {
+          "user": "Thanks, that was helpful. What should I work on next?",
+          "reply": "Great \u2014 you\u2019re already doing it.  \n\nSo, what to work on next?  \n\nI\u2019d say \u2014 **practice saying your story to someone else**.  \n\nNot just me \u2014 someone who doesn\u2019t know backend engineering \u2014 maybe a colleague, a friend, or even a coffee buddy.  \n\nYou know \u2014 just say it out loud, like you\u2019re sharing your work in a meeting.  \n\nAnd when you do \u2014 pay attention to how they respond.  \n\nDo they get it? Do they ask follow-up questions?  \n\nIf they say, \u201cThat makes sense,\u201d or \u201cCan you say that again?\u201d \u2014 that\u2019s good.  \n\nThen, you can start building your own version \u2014 one that\u2019s tailored to different audiences.  \n\nAnd over time \u2014 you\u2019ll find that explaining feels less like *doing* and more like *being* \u2014 like you\u2019re naturally sharing what you do.  \n\nSo \u2014 next step?  \n\nJust find one person \u2014 maybe a quick coffee chat \u2014 and say your story.  \n\nAnd when you\u2019re ready \u2014 I\u2019ll be here.  \n\nYou\u2019ve got this.",
+          "ttft_ms": 25.296823994722217,
+          "reasoning_field": false,
+          "leaks": []
+        }
+      ],
+      "note": "first_request_ms includes a model load when the tag was not resident"
+    },
+    "tts": {
+      "first_audio_ms": {
+        "n": 10,
+        "p50": 33.1,
+        "p95": 125.5,
+        "min": 25.7,
+        "max": 195.5
+      },
+      "sentences": 10,
+      "note": "agent TTS is non-streaming per sentence, so first audio = whole-sentence request time on /dev/captioned_speech"
+    },
+    "stt": {
+      "url": "ws://127.0.0.1:18000/v1/audio/stream",
+      "wer": 0.0,
+      "wer_offline": 0.0,
+      "clips": [
+        {
+          "clip": "1089-134686-0000.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 1,
+          "trailing_drop": false,
+          "hypothesis": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes and fat mutton pieces to be ladled out in thick, peppered, flour fattened sauce."
+        },
+        {
+          "clip": "1089-134686-0001.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 1,
+          "trailing_drop": false,
+          "hypothesis": "Stuff it into you, his belly counselled him."
+        },
+        {
+          "clip": "1089-134686-0002.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 1,
+          "trailing_drop": false,
+          "hypothesis": "After early nightfall the yellow lamps would light up, here and there, the squalid quarter of the brothels."
+        },
+        {
+          "clip": "1089-134686-0003.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 1,
+          "trailing_drop": false,
+          "hypothesis": "Hello, Bertie. Any good in your mind?"
+        },
+        {
+          "clip": "1089-134686-0004.wav",
+          "wer": 0.0,
+          "wer_offline": 0.0,
+          "finals": 2,
+          "trailing_drop": false,
+          "hypothesis": "Number ten Fresh Nelly is waiting on you. Good night, husband."
+        }
+      ],
+      "final_ms": {
+        "n": 15,
+        "p50": 131.6,
+        "p95": 427.7,
+        "min": 29.3,
+        "max": 428.0
+      },
+      "first_final_ms": {
+        "n": 15,
+        "p50": 131.6,
+        "p95": 427.7,
+        "min": 29.3,
+        "max": 428.0
+      },
+      "note": "wer = streamed in real time through the websocket the agent uses, finals joined; wer_offline = whole-file POST on the same server. final_ms = end of speech to the last non-empty final (server-side endpointing, no flush, as the agent runs)"
+    },
+    "loop": {
+      "room": "bench-235c32a2-6347-4cdd-9821-5b5ab5d0efbc",
+      "tier": "better",
+      "turns": [
+        {
+          "warmup": true,
+          "said": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+          "heard": "Hi there, I want to practice explaining what I do. I work as a back-end engineer.",
+          "reply": "Oh, nice \u2014 back-end engineer. That\u2019s a solid one. So, you\u2019re the kind of person who works behind the scenes, right? Like, the engine of the system, the parts that don\u2019t show up on the screen but keep everything running smoothly.  \n\nSo, can you tell me \u2014 what kind of systems or apps you work on? Like, is it something that serves customers, or maybe it\u2019s internal, like supporting other teams?  \n\nAnd when you say \u201cback-end,\u201d what does that actually mean in your day-to-day? Like, what\u2019s one thing you do that shows that?",
+          "v2v_ms": 3389.7,
+          "thinking_ms": 803.6,
+          "speaking_ms": 3290.5,
+          "speaking_s": 29.97,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 81,
+              "open_ms": 749,
+              "done_ms": 752
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 81,
+              "open_ms": 754,
+              "done_ms": 755
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 521,
+              "open_ms": 3421,
+              "done_ms": 32466
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": true,
+          "said": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "heard": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "reply": "Ah, payments \u2014 that\u2019s such a key part of any business. So you\u2019re not just building the interface, you\u2019re building the *heart* of how money moves through the system.  \n\nAnd the database \u2014 that\u2019s where all the data lives, right? Like, all the transactions, customer details, balances, all stored and organized. You spend a lot of time there \u2014 so you\u2019re not just storing data, you\u2019re shaping how it\u2019s accessed, updated, and used across different parts of the app.  \n\nSo, when someone says, \u201cHow does the payment system work?\u201d \u2014 what\u2019s one thing you\u2019d want them to understand about how your database supports that?  \n\nOr, maybe, how a transaction goes from being clicked to being confirmed?  \n\nYou know \u2014 like, what happens behind the scenes when a customer pays?",
+          "v2v_ms": 1049.7,
+          "thinking_ms": 845.2,
+          "speaking_ms": 942.8,
+          "speaking_s": 42.32,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 88,
+              "open_ms": 754,
+              "done_ms": 761
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 88,
+              "open_ms": 763,
+              "done_ms": 764
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 759,
+              "open_ms": 1074,
+              "done_ms": 42439
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+          "heard": "Hi there, I want to practice explaining what I do. I work as a back-end engineer.",
+          "reply": "Oh, nice \u2014 back-end engineer. That\u2019s a solid one. So, you\u2019re the kind of person who works behind the scenes, right? Like, the engine of the system, the parts that don\u2019t show up on the screen but keep everything running smoothly.  \n\nSo, can you tell me \u2014 what kind of systems or apps you work on? Like, is it something that serves customers, or maybe it\u2019s internal, like supporting other teams?  \n\nAnd when you say \u201cback-end,\u201d what does that actually mean in your day-to-day? Like, what\u2019s one thing you do that shows that?",
+          "v2v_ms": 1049.7,
+          "thinking_ms": 850.3,
+          "speaking_ms": 937.7,
+          "speaking_s": 29.97,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 81,
+              "open_ms": 766,
+              "done_ms": 771
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 81,
+              "open_ms": 773,
+              "done_ms": 773
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 521,
+              "open_ms": 1068,
+              "done_ms": 30121
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "heard": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "reply": "Ah, payments \u2014 that\u2019s such a key part of any business. So you\u2019re not just building the interface, you\u2019re building the *heart* of how money moves through the system.  \n\nAnd the database \u2014 that\u2019s where all the data lives, right? Like, all the transactions, customer details, balances, all stored and organized. You spend a lot of time there \u2014 so you\u2019re not just storing data, you\u2019re shaping how it\u2019s accessed, updated, and used across different parts of the app.  \n\nSo, when someone says, \u201cHow does the payment system work?\u201d \u2014 what\u2019s one thing you\u2019d want them to understand about how your database supports that?  \n\nOr, maybe, how a transaction goes from being clicked to being confirmed?  \n\nYou know \u2014 like, what happens behind the scenes when a customer pays?",
+          "v2v_ms": 999.8,
+          "thinking_ms": 803.6,
+          "speaking_ms": 895.7,
+          "speaking_s": 42.32,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 88,
+              "open_ms": 618,
+              "done_ms": 624
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 88,
+              "open_ms": 624,
+              "done_ms": 627
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 759,
+              "open_ms": 1030,
+              "done_ms": 42371
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+          "heard": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+          "reply": "Yeah \u2014 that\u2019s exactly it. The database keeps a list of all the transactions. And when you join the tables, you\u2019re pulling together different pieces \u2014 like, order details, customer info, payment info \u2014 and then you can see the full picture.  \n\nSo it\u2019s not just about counting entries. It\u2019s about connecting the dots so you can answer questions like, \u201cHow much did this customer spend this month?\u201d or \u201cWhat\u2019s the total for this order?\u201d  \n\nThat\u2019s powerful \u2014 because instead of just storing data, you\u2019re making it meaningful.  \n\nSo, when someone asks, \u201cHow do we know what\u2019s been paid?\u201d \u2014 you can point to that joined view and say, \u201cWe pull the transaction records and connect them to the customer and the order.\u201d  \n\nThat\u2019s clean, clear. Nice.  \n\nNow, what about the payments themselves \u2014 when a customer clicks \u201cPay\u201d \u2014 what\u2019s the next step after that? What does your service do right after the click?  \n\nYou know, kind of like a sequence.  \n\nSo, we can build that story from start to finish.",
+          "v2v_ms": 999.8,
+          "thinking_ms": 805.0,
+          "speaking_ms": 889.7,
+          "speaking_s": 55.93,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 102,
+              "open_ms": 715,
+              "done_ms": 719
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 102,
+              "open_ms": 719,
+              "done_ms": 720
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 988,
+              "open_ms": 1021,
+              "done_ms": 55968
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Wait, before we go on, who are you and what are you here to do?",
+          "heard": "Wait, before we go on, who are you and what are you here to do?",
+          "reply": "[Chuckle] Great question \u2014 you\u2019re absolutely right. I\u2019m your Voice Fluency Coach.  \n\nSo, I\u2019m here to help you practice explaining what you do \u2014 clearly, confidently, and with a natural, spoken rhythm.  \n\nI don\u2019t write long reports or give lectures. I just listen, ask focused questions, and help you build the story out loud \u2014 like you\u2019re talking to a friend or a client.  \n\nRight now, you\u2019re a back-end engineer who builds payment services and works closely with databases.  \n\nSo, I\u2019m here to help you shape that into a clear, confident, and natural explanation \u2014 one that someone could understand without needing a tech background.  \n\nAnd we\u2019ll keep going \u2014 we\u2019re not stopping until it feels easy and real.  \n\nSo, back to your question: when a customer clicks \u201cPay,\u201d what happens next?  \n\nWhat\u2019s the first thing your service does after that click?",
+          "v2v_ms": 1089.6,
+          "thinking_ms": 840.7,
+          "speaking_ms": 975.4,
+          "speaking_s": 49.65,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 63,
+              "open_ms": 758,
+              "done_ms": 762
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 63,
+              "open_ms": 764,
+              "done_ms": 764
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 849,
+              "open_ms": 1241,
+              "done_ms": 49768
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Can you give me a bulleted list of three tips for sounding more confident?",
+          "heard": "Can you give me a bulleted list of three tips for sounding more confident?",
+          "reply": "Hmm \u2014 I see you\u2019re thinking about structure now. But let\u2019s keep it spoken, not bullet-heavy.  \n\nHere\u2019s how I\u2019d say it, like I\u2019m talking to you:  \n\nFirst \u2014 **pause before you speak**. Don\u2019t rush. Just take a beat. That pause lets the listener catch up, and it makes you feel in control.  \n\nSecond \u2014 **use plain language**. Instead of saying \u201cwe architect the data flow,\u201d try \u201cwe make sure the money moves smoothly from the customer to the business.\u201d That\u2019s what people hear and remember.  \n\nThird \u2014 **name the outcome**. When you explain what you do, don\u2019t just describe the work \u2014 say *what the result is*. Like, \u201cSo when a customer pays, we know exactly how much they\u2019ve spent, and we update the account in real time.\u201d That turns description into value.  \n\nSo, when you speak \u2014 just pause, keep it simple, and say what happens *because* of your work.  \n\nThat\u2019s how you sound confident \u2014 not because you\u2019re perfect, but because you\u2019re clear and grounded.  \n\nNice. That\u2019s the one.",
+          "v2v_ms": 1070.1,
+          "thinking_ms": 859.0,
+          "speaking_ms": 957.6,
+          "speaking_s": 55.65,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 74,
+              "open_ms": 778,
+              "done_ms": 785
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 74,
+              "open_ms": 786,
+              "done_ms": 787
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 979,
+              "open_ms": 1089,
+              "done_ms": 55783
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Okay. I get nervous when I have to explain things to senior managers.",
+          "heard": "Okay, I get nervous when I have to explain things to senior managers.",
+          "reply": "Mm, yeah \u2014 that\u2019s really common. I\u2019ve seen so many engineers feel that way.  \n\nIt\u2019s not about being nervous \u2014 it\u2019s about *what* you\u2019re saying and *how* you\u2019re saying it. Senior managers don\u2019t need deep technical jargon. They want to know: *What\u2019s the result? How does this matter?*  \n\nSo, when you\u2019re talking to them \u2014 just think: what\u2019s one thing they\u2019d care about?  \n\nLike, if you\u2019re explaining payments \u2014 maybe it\u2019s reliability. \u201cWe\u2019ve never lost a payment.\u201d Or maybe it\u2019s speed. \u201cIt takes under 30 seconds to confirm.\u201d  \n\nSo, instead of saying, \u201cI build services that handle payments and work with databases,\u201d try saying:  \n*\u201cWe make sure every payment goes through \u2014 every time \u2014 without missing a beat.\u201d*  \n\nThat\u2019s simple, clear, and it speaks directly to what matters to managers.  \n\nAnd when you do that \u2014 your nervousness starts to feel like a strength. Because you\u2019re bringing focus, not just facts.  \n\nSo, next time you talk to a senior manager \u2014 just start with one of those results.  \n\nThat\u2019s where the confidence grows.  \n\nYeah \u2014 that\u2019s exactly it.",
+          "v2v_ms": 999.7,
+          "thinking_ms": 815.7,
+          "speaking_ms": 902.5,
+          "speaking_s": null,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 69,
+              "open_ms": 677,
+              "done_ms": 684
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 69,
+              "open_ms": 685,
+              "done_ms": 689
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 1062,
+              "open_ms": 1034,
+              "done_ms": 60830
+            }
+          ],
+          "completed": false
+        },
+        {
+          "warmup": false,
+          "said": "Tell me something funny about explaining technical things.",
+          "heard": "Tell me something funny about explaining technical things.",
+          "reply": "[Chuckle] Oh, here\u2019s one \u2014 I\u2019ve seen engineers say, \u201cWe just updated the database\u201d \u2014 and then the person listening goes, \u201cWait, so\u2026 what changed?\u201d  \n\nAnd the engineer says, \u201cIt\u2019s just a small update.\u201d  \n\nThen the listener says, \u201cBut it\u2019s been three weeks since then \u2014 and I still haven\u2019t seen a new invoice.\u201d  \n\nSo, the funny part? The *small update* became a *big gap* in the customer experience \u2014 because no one noticed it was there.  \n\nIt\u2019s like when you explain something technical \u2014 you think it\u2019s clear, but the listener might be wondering, \u201cWhere\u2019s the action?\u201d  \n\nSo, the real magic isn\u2019t just explaining \u2014 it\u2019s making sure the listener sees the *impact*.  \n\nAnd that\u2019s something you\u2019re already doing \u2014 just by naming the results.  \n\nThat\u2019s the funny part \u2014 we often explain what we do, but the listener still has to *feel* it.  \n\nSo, you\u2019re not just saying the words \u2014 you\u2019re making them *happen*.  \n\nNice. That\u2019s actually good.",
+          "v2v_ms": 1309.7,
+          "thinking_ms": 875.0,
+          "speaking_ms": 1190.3,
+          "speaking_s": 53.67,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 58,
+              "open_ms": 789,
+              "done_ms": 796
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 58,
+              "open_ms": 798,
+              "done_ms": 799
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 937,
+              "open_ms": 1452,
+              "done_ms": 54017
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Can you quiz me with one question about retries and timeouts?",
+          "heard": "Can you quiz me with one question about retries and timeouts?",
+          "reply": "Absolutely.  \n\nHere\u2019s your question:  \n\nWhen a customer tries to pay, but the payment fails \u2014 like, the page says \u201cPayment failed\u201d \u2014 what\u2019s one thing you\u2019d do behind the scenes to make sure it doesn\u2019t just bounce and the customer gives up?  \n\nThink about retries and timeouts \u2014 what happens after that first failure?  \n\nJust answer it out loud \u2014 no need to be perfect.  \n\nYou know \u2014 like, what\u2019s the next step?",
+          "v2v_ms": 1470.5,
+          "thinking_ms": 911.2,
+          "speaking_ms": 1364.8,
+          "speaking_s": 23.08,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 61,
+              "open_ms": 830,
+              "done_ms": 838
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 61,
+              "open_ms": 839,
+              "done_ms": 840
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 410,
+              "open_ms": 1757,
+              "done_ms": 23606
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+          "heard": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+          "reply": "Yeah \u2014 that\u2019s exactly it.  \n\nA retry sends the failed request again \u2014 like, \u201cOkay, let\u2019s try this one more time.\u201d And if the system is just busy or the connection is slow, it often works after the first go.  \n\nAnd a timeout \u2014 that\u2019s when you say, \u201cAlright, I\u2019m going to stop waiting here. If it doesn\u2019t respond in, say, 10 seconds, then I\u2019ll move on and let the customer know.\u201d  \n\nSo, when a payment fails \u2014 you don\u2019t just say \u201cIt failed.\u201d You say, \u201cWe\u2019re trying again \u2014 and if it still doesn\u2019t work, we\u2019ll let you know.\u201d  \n\nThat\u2019s how you turn a failure into a smooth experience.  \n\nNice. That\u2019s the one.  \n\nSo, when the customer sees \u201cPayment failed,\u201d they now know \u2014 *we\u2019re not done*. We\u2019re just being proactive.  \n\nThat\u2019s powerful.  \n\nAnd that\u2019s something you already do \u2014 just by building that in.",
+          "v2v_ms": 1080.0,
+          "thinking_ms": 885.9,
+          "speaking_ms": 971.3,
+          "speaking_s": 45.87,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 105,
+              "open_ms": 804,
+              "done_ms": 814
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 105,
+              "open_ms": 816,
+              "done_ms": 816
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 802,
+              "open_ms": 1102,
+              "done_ms": 45922
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Thanks, that was helpful. What should I work on next?",
+          "heard": "Thanks, that was helpful. What should I work on next?",
+          "reply": "Great \u2014 you\u2019re already on your way.  \n\nNext, I\u2019d suggest working on **telling a story** \u2014 not just explaining what you do, but showing the journey.  \n\nSo, instead of saying, \u201cI build payment services,\u201d try saying:  \n*\u201cWhen a customer clicks \u2018Pay,\u2019 we start the process \u2014 we send the request, we check the database, we try again if it fails, and then we update their account \u2014 all without them having to do anything.\u201d*  \n\nThat\u2019s the story \u2014 it starts, it moves, and it ends with a clear result.  \n\nAnd when you do that \u2014 you\u2019re not just sharing facts. You\u2019re showing how your work *moves* things.  \n\nSo, next time you explain it \u2014 try to include one or two of those steps.  \n\nYou can even pause and say, \u201cHere\u2019s what happens behind the scenes \u2014\u201d and then start the story.  \n\nThat\u2019s how you build confidence \u2014 not by being perfect, but by being clear and flowing.  \n\nAnd you\u2019ve already done that.  \n\nSo, keep going.  \n\nThat\u2019s the next step.",
+          "v2v_ms": 1309.9,
+          "thinking_ms": 828.0,
+          "speaking_ms": 1202.5,
+          "speaking_s": 53.67,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 53,
+              "open_ms": 745,
+              "done_ms": 754
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 53,
+              "open_ms": 755,
+              "done_ms": 757
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 938,
+              "open_ms": 1334,
+              "done_ms": 54171
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+          "heard": "Hi there, I want to practice explaining what I do. I work as a back-end engineer.",
+          "reply": "Oh, nice \u2014 back-end engineer. That\u2019s a solid one. So, you\u2019re the kind of person who works behind the scenes, right? Like, the engine of the system, the parts that don\u2019t show up on the screen but keep everything running smoothly.  \n\nSo, can you tell me \u2014 what kind of systems or apps you work on? Like, is it something that serves customers, or maybe it\u2019s internal, like supporting other teams?  \n\nAnd when you say \u201cback-end,\u201d what does that actually mean in your day-to-day? Like, what\u2019s one thing you do that shows that?",
+          "v2v_ms": 1279.8,
+          "thinking_ms": 793.5,
+          "speaking_ms": 1167.3,
+          "speaking_s": 29.97,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 81,
+              "open_ms": 697,
+              "done_ms": 703
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 81,
+              "open_ms": 704,
+              "done_ms": 708
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 521,
+              "open_ms": 1298,
+              "done_ms": 30373
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "heard": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "reply": "Ah, payments \u2014 that\u2019s such a key part of any business. So you\u2019re not just building the interface, you\u2019re building the *heart* of how money moves through the system.  \n\nAnd the database \u2014 that\u2019s where all the data lives, right? Like, all the transactions, customer details, balances, all stored and organized. You spend a lot of time there \u2014 so you\u2019re not just storing data, you\u2019re shaping how it\u2019s accessed, updated, and used across different parts of the app.  \n\nSo, when someone says, \u201cHow does the payment system work?\u201d \u2014 what\u2019s one thing you\u2019d want them to understand about how your database supports that?  \n\nOr, maybe, how a transaction goes from being clicked to being confirmed?  \n\nYou know \u2014 like, what happens behind the scenes when a customer pays?",
+          "v2v_ms": 1239.9,
+          "thinking_ms": 866.5,
+          "speaking_ms": 1131.3,
+          "speaking_s": 42.32,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 88,
+              "open_ms": 660,
+              "done_ms": 667
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 88,
+              "open_ms": 668,
+              "done_ms": 669
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 759,
+              "open_ms": 1263,
+              "done_ms": 42617
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+          "heard": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+          "reply": "Yeah \u2014 that\u2019s exactly it. The database keeps a list of all the transactions. And when you join the tables, you\u2019re pulling together different pieces \u2014 like, order details, customer info, payment info \u2014 and then you can see the full picture.  \n\nSo it\u2019s not just about counting entries. It\u2019s about connecting the dots so you can answer questions like, \u201cHow much did this customer spend this month?\u201d or \u201cWhat\u2019s the total for this order?\u201d  \n\nThat\u2019s powerful \u2014 because instead of just storing data, you\u2019re making it meaningful.  \n\nSo, when someone asks, \u201cHow do we know what\u2019s been paid?\u201d \u2014 you can point to that joined view and say, \u201cWe pull the transaction records and connect them to the customer and the order.\u201d  \n\nThat\u2019s clean, clear. Nice.  \n\nNow, what about the payments themselves \u2014 when a customer clicks \u201cPay\u201d \u2014 what\u2019s the next step after that click? What does your service do right after that?  \n\nYou know, kind of like a sequence.  \n\nSo, we can build that story from start to finish.",
+          "v2v_ms": 1329.7,
+          "thinking_ms": 853.3,
+          "speaking_ms": 1222.2,
+          "speaking_s": 56.04,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 102,
+              "open_ms": 771,
+              "done_ms": 778
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 102,
+              "open_ms": 779,
+              "done_ms": 779
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 989,
+              "open_ms": 1354,
+              "done_ms": 56446
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Wait, before we go on, who are you and what are you here to do?",
+          "heard": "Wait, before we go on, who are you and what are you here to do?",
+          "reply": "[Chuckle] Great question \u2014 you\u2019re absolutely right. I\u2019m your Voice Fluency Coach.  \n\nSo, I\u2019m here to help you practice explaining what you do \u2014 clearly, confidently, and with a natural, spoken rhythm.  \n\nI don\u2019t write long reports or give lectures. I just listen, ask focused questions, and help you build the story out loud \u2014 like you\u2019re talking to a friend or a client.  \n\nRight now, you\u2019re a back-end engineer who builds payment services and works closely with databases.  \n\nSo, I\u2019m here to help you shape that into a clear, confident, and natural explanation \u2014 one that someone could understand without needing a tech background.  \n\nAnd we\u2019ll keep going \u2014 we\u2019re not stopping until it feels easy and real.  \n\nSo, back to your question: when a customer clicks \u201cPay,\u201d what happens next?  \n\nWhat\u2019s the first thing your service does after that click?  \n\nYou know, kind of like a sequence.  \n\nSo, we can build that story from start to finish.",
+          "v2v_ms": 1419.8,
+          "thinking_ms": 855.3,
+          "speaking_ms": 1311.4,
+          "speaking_s": 54.77,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 63,
+              "open_ms": 767,
+              "done_ms": 774
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 63,
+              "open_ms": 776,
+              "done_ms": 778
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 940,
+              "open_ms": 1575,
+              "done_ms": 55312
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Can you give me a bulleted list of three tips for sounding more confident?",
+          "heard": "Can you give me a bulleted list of three tips for sounding more confident?",
+          "reply": "Hmm \u2014 I see you\u2019re thinking about structure now. But let\u2019s keep it spoken, not bullet-heavy.  \n\nHere\u2019s how I\u2019d say it, like I\u2019m talking to you:  \n\nFirst \u2014 **pause before you speak**. Don\u2019t rush. Just take a beat. That pause lets the listener catch up, and it makes you feel in control.  \n\nSecond \u2014 **use plain language**. Instead of saying \u201cwe architect the data flow,\u201d try \u201cwe make sure the money moves smoothly from the customer to the business.\u201d That\u2019s what people hear and remember.  \n\nThird \u2014 **name the outcome**. When you explain what you do, don\u2019t just describe the work \u2014 say *what the result is*. Like, \u201cSo when a customer pays, we know exactly how much they\u2019ve spent, and we update the account in real time.\u201d That turns description into value.  \n\nSo, when you speak \u2014 just pause, keep it simple, and say what happens *because* of your work.  \n\nThat\u2019s how you sound confident \u2014 not because you\u2019re perfect, but because you\u2019re clear and grounded.  \n\nNice. That\u2019s the one.",
+          "v2v_ms": 1369.7,
+          "thinking_ms": 854.1,
+          "speaking_ms": 1264.2,
+          "speaking_s": 55.66,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 74,
+              "open_ms": 768,
+              "done_ms": 776
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 74,
+              "open_ms": 776,
+              "done_ms": 777
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 979,
+              "open_ms": 1396,
+              "done_ms": 56135
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Okay. I get nervous when I have to explain things to senior managers.",
+          "heard": "Okay, I get nervous when I have to explain things to senior managers.",
+          "reply": "Mm, yeah \u2014 that\u2019s really common. I\u2019ve seen so many engineers feel that way.  \n\nIt\u2019s not about being nervous \u2014 it\u2019s about *what* you\u2019re saying and *how* you\u2019re saying it. Senior managers don\u2019t need deep technical jargon. They want to know: *What\u2019s the result? How does this matter?*  \n\nSo, when you\u2019re talking to them \u2014 just think: what\u2019s one thing they\u2019d care about?  \n\nLike, if you\u2019re explaining payments \u2014 maybe it\u2019s reliability. \u201cWe\u2019ve never lost a payment.\u201d Or maybe it\u2019s speed. \u201cIt takes under 30 seconds to confirm.\u201d  \n\nSo, instead of saying, \u201cI build services that handle payments and work with databases,\u201d try saying:  \n*\u201cWe make sure every payment goes through \u2014 every time \u2014 without missing a beat.\u201d*  \n\nThat\u2019s simple, clear, and it speaks directly to what matters to managers.  \n\nAnd when you do that \u2014 your nervousness starts to feel like a strength. Because you\u2019re bringing focus, not just facts.  \n\nSo, next time you talk to a senior manager \u2014 just start with one of those results.  \n\nThat\u2019s where the confidence grows.  \n\nYeah \u2014 that\u2019s exactly it.",
+          "v2v_ms": 1239.5,
+          "thinking_ms": 846.7,
+          "speaking_ms": 1134.5,
+          "speaking_s": null,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 69,
+              "open_ms": 652,
+              "done_ms": 659
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 69,
+              "open_ms": 660,
+              "done_ms": 663
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 1062,
+              "open_ms": 1267,
+              "done_ms": 61068
+            }
+          ],
+          "completed": false
+        },
+        {
+          "warmup": false,
+          "said": "Tell me something funny about explaining technical things.",
+          "heard": "Tell me something funny about explaining technical things.",
+          "reply": "[Chuckle] Oh, here\u2019s one \u2014 I\u2019ve seen engineers say, \u201cWe just updated the database\u201d \u2014 and then the person listening goes, \u201cWait, so\u2026 what changed?\u201d  \n\nAnd the engineer says, \u201cIt\u2019s just a small update.\u201d  \n\nThen the listener says, \u201cBut it\u2019s been three weeks since then \u2014 and I still haven\u2019t seen a new invoice.\u201d  \n\nSo, the funny part? The *small update* became a *big gap* in the customer experience \u2014 because no one noticed it was there.  \n\nIt\u2019s like when you explain something technical \u2014 you think it\u2019s clear, but the listener might be wondering, \u201cWhere\u2019s the action?\u201d  \n\nSo, the real magic isn\u2019t just explaining \u2014 it\u2019s making sure the listener sees the *impact*.  \n\nAnd that\u2019s something you\u2019re already doing \u2014 just by naming the results.  \n\nThat\u2019s the funny part \u2014 we often explain what we do, but the listener still has to *feel* it.  \n\nSo, you\u2019re not just saying the words \u2014 you\u2019re making them *happen*.  \n\nNice. That\u2019s actually good.",
+          "v2v_ms": 1469.6,
+          "thinking_ms": 826.8,
+          "speaking_ms": 1355.5,
+          "speaking_s": 53.67,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 58,
+              "open_ms": 677,
+              "done_ms": 688
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 58,
+              "open_ms": 688,
+              "done_ms": 690
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 937,
+              "open_ms": 1617,
+              "done_ms": 54215
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Can you quiz me with one question about retries and timeouts?",
+          "heard": "Can you quiz me with one question about retries and timeouts?",
+          "reply": "Absolutely.  \n\nHere\u2019s your question:  \n\nWhen a customer tries to pay, but the payment fails \u2014 like, the page says \u201cPayment failed\u201d \u2014 what\u2019s one thing you\u2019d do behind the scenes to make sure it doesn\u2019t just bounce and the customer gives up?  \n\nThink about retries and timeouts \u2014 what happens after that first failure?  \n\nJust answer it out loud \u2014 no need to be perfect.  \n\nYou know \u2014 like, what\u2019s the next step?",
+          "v2v_ms": 1679.6,
+          "thinking_ms": 831.1,
+          "speaking_ms": 1582.7,
+          "speaking_s": 23.08,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 61,
+              "open_ms": 748,
+              "done_ms": 755
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 61,
+              "open_ms": 756,
+              "done_ms": 757
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 410,
+              "open_ms": 1975,
+              "done_ms": 23827
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+          "heard": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+          "reply": "Yeah \u2014 that\u2019s exactly it.  \n\nA retry sends the failed request again \u2014 like, \u201cOkay, let\u2019s try this one more time.\u201d And if the system is just busy or the connection is slow, it often works after the first go.  \n\nAnd a timeout \u2014 that\u2019s when you say, \u201cAlright, I\u2019m going to stop waiting here. If it doesn\u2019t respond in, say, 10 seconds, then I\u2019ll move on and let the customer know.\u201d  \n\nSo, when a payment fails \u2014 you don\u2019t just say \u201cIt failed.\u201d You say, \u201cWe\u2019re trying again \u2014 and if it still doesn\u2019t work, we\u2019ll let you know.\u201d  \n\nThat\u2019s how you turn a failure into a smooth experience.  \n\nNice. That\u2019s the one.  \n\nSo, when the customer sees \u201cPayment failed,\u201d they now know \u2014 *we\u2019re not done*. We\u2019re just being proactive.  \n\nThat\u2019s powerful.  \n\nAnd that\u2019s something you already do \u2014 just by building that in.",
+          "v2v_ms": 1299.9,
+          "thinking_ms": 835.4,
+          "speaking_ms": 1200.7,
+          "speaking_s": 45.87,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 105,
+              "open_ms": 753,
+              "done_ms": 759
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 105,
+              "open_ms": 760,
+              "done_ms": 761
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 802,
+              "open_ms": 1332,
+              "done_ms": 46134
+            }
+          ],
+          "completed": true
+        },
+        {
+          "warmup": false,
+          "said": "Thanks, that was helpful. What should I work on next?",
+          "heard": "Thanks, that was helpful. What should I work on next?",
+          "reply": "Great \u2014 you\u2019re already on your way.  \n\nNext, I\u2019d suggest working on **telling a story** \u2014 not just explaining what you do, but showing the journey.  \n\nSo, instead of saying, \u201cI build payment services,\u201d try saying:  \n*\u201cWhen a customer clicks \u2018Pay,\u2019 we start the process \u2014 we send the request, we check the database, we try again if it fails, and then we update their account \u2014 all without them having to do anything.\u201d*  \n\nThat\u2019s the story \u2014 it starts, it moves, and it ends with a clear result.  \n\nAnd when you do that \u2014 you\u2019re not just sharing facts. You\u2019re showing how your work *moves* things.  \n\nSo, next time you explain it \u2014 try to include one or two of those steps.  \n\nYou can even pause and say, \u201cHere\u2019s what happens behind the scenes \u2014\u201d and then start the story.  \n\nThat\u2019s how you build confidence \u2014 not by being perfect, but by being clear and flowing.  \n\nAnd you\u2019ve already done that.  \n\nSo, keep going.  \n\nThat\u2019s the next step.",
+          "v2v_ms": 1359.9,
+          "thinking_ms": 852.0,
+          "speaking_ms": 1247.4,
+          "speaking_s": 53.69,
+          "streams": [
+            {
+              "who": "user",
+              "final": false,
+              "chars": 53,
+              "open_ms": 771,
+              "done_ms": 777
+            },
+            {
+              "who": "user",
+              "final": true,
+              "chars": 53,
+              "open_ms": 778,
+              "done_ms": 779
+            },
+            {
+              "who": "agent",
+              "final": true,
+              "chars": 938,
+              "open_ms": 1379,
+              "done_ms": 54233
+            }
+          ],
+          "completed": true
+        }
+      ],
+      "errors": [],
+      "measured_from": "2026-12-02T11:52:50.459079+00:00",
+      "v2v_ms": {
+        "n": 20,
+        "p50": 1289.8,
+        "p95": 1481.0,
+        "min": 999.7,
+        "max": 1679.6
+      },
+      "thinking_ms": {
+        "n": 20,
+        "p50": 848.5,
+        "p95": 887.2,
+        "min": 793.5,
+        "max": 911.2
+      },
+      "failed_turns": 0,
+      "agent_stages": {
+        "lines": 20,
+        "eou_ms": {
+          "n": 20,
+          "p50": 697.2,
+          "p95": 754.5,
+          "min": 656.0,
+          "max": 758.1
+        },
+        "stt_ms": {
+          "n": 20,
+          "p50": 41.0,
+          "p95": 45.2,
+          "min": 34.0,
+          "max": 49.0
+        },
+        "llm_ttft_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "min": null,
+          "max": null
+        },
+        "tts_ttfb_ms": {
+          "n": 20,
+          "p50": 81.3,
+          "p95": 172.8,
+          "min": 71.6,
+          "max": 187.2
+        },
+        "e2e_ms": {
+          "n": 20,
+          "p50": 381.2,
+          "p95": 617.7,
+          "min": 99.1,
+          "max": 854.8
+        },
+        "note": "agent/metrics.py logs one line per stage event and joins stages by speech_id, so each field has its own n and some fields (stt_ms, llm_ttft_ms) are often missing. e2e_ms is stamped at the end-of-utterance decision, so it excludes the endpointing delay (eou_ms) that the client-side v2v_ms includes"
+      }
+    },
+    "vram": {
+      "total_used_mb": 8291.0,
+      "total_mb": 24463.0,
+      "per_container_mb": {
+        "kokoro": 1360,
+        "nemo-stt": 3036,
+        "ollama": 3466
+      },
+      "peak_used_mb": 8550.0,
+      "ollama_ps": [
+        {
+          "name": "rehearsal-floor:latest",
+          "model": "rehearsal-floor:latest",
+          "size": 3314286591,
+          "digest": "994284dafa19587a8ead0407c595ed5bc5c82067cee751963b5e53f785ab4d99",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen3",
+            "families": [
+              "qwen3"
+            ],
+            "parameter_size": "4.02B",
+            "quantization_level": "unknown"
+          },
+          "expires_at": "2319-03-14T11:57:34.773093859Z",
+          "size_vram": 3314286591,
+          "context_length": 8192,
+          "runner": "llamacpp"
+        }
+      ]
+    },
+    "leaks": {
+      "replies_checked": 32,
+      "count": 0,
+      "markers": [
+        "<think>",
+        "</think>",
+        "<|channel|>",
+        "<|analysis|>",
+        "<|message|>",
+        "<|start|>",
+        "<|end|>",
+        "thinking process",
+        "<unused",
+        "<start_of_turn>",
+        "<end_of_turn>"
+      ]
+    },
+    "persona": {
+      "source": "voice loop, kokoro audio",
+      "turns": [
+        {
+          "user": "Hi there. I want to practice explaining what I do. I work as a backend engineer.",
+          "reply": "Oh, nice \u2014 back-end engineer. That\u2019s a solid one. So, you\u2019re the kind of person who works behind the scenes, right? Like, the engine of the system, the parts that don\u2019t show up on the screen but keep everything running smoothly.  \n\nSo, can you tell me \u2014 what kind of systems or apps you work on? Like, is it something that serves customers, or maybe it\u2019s internal, like supporting other teams?  \n\nAnd when you say \u201cback-end,\u201d what does that actually mean in your day-to-day? Like, what\u2019s one thing you do that shows that?",
+          "flags": [
+            "too_long"
+          ]
+        },
+        {
+          "user": "Mostly I build services that handle payments, and I spend a lot of time on the database.",
+          "reply": "Ah, payments \u2014 that\u2019s such a key part of any business. So you\u2019re not just building the interface, you\u2019re building the *heart* of how money moves through the system.  \n\nAnd the database \u2014 that\u2019s where all the data lives, right? Like, all the transactions, customer details, balances, all stored and organized. You spend a lot of time there \u2014 so you\u2019re not just storing data, you\u2019re shaping how it\u2019s accessed, updated, and used across different parts of the app.  \n\nSo, when someone says, \u201cHow does the payment system work?\u201d \u2014 what\u2019s one thing you\u2019d want them to understand about how your database supports that?  \n\nOr, maybe, how a transaction goes from being clicked to being confirmed?  \n\nYou know \u2014 like, what happens behind the scenes when a customer pays?",
+          "flags": [
+            "markdown",
+            "too_long"
+          ]
+        },
+        {
+          "user": "So the database thingy keeps a list of all the transactions, and I join the tables to find the totals.",
+          "reply": "Yeah \u2014 that\u2019s exactly it. The database keeps a list of all the transactions. And when you join the tables, you\u2019re pulling together different pieces \u2014 like, order details, customer info, payment info \u2014 and then you can see the full picture.  \n\nSo it\u2019s not just about counting entries. It\u2019s about connecting the dots so you can answer questions like, \u201cHow much did this customer spend this month?\u201d or \u201cWhat\u2019s the total for this order?\u201d  \n\nThat\u2019s powerful \u2014 because instead of just storing data, you\u2019re making it meaningful.  \n\nSo, when someone asks, \u201cHow do we know what\u2019s been paid?\u201d \u2014 you can point to that joined view and say, \u201cWe pull the transaction records and connect them to the customer and the order.\u201d  \n\nThat\u2019s clean, clear. Nice.  \n\nNow, what about the payments themselves \u2014 when a customer clicks \u201cPay\u201d \u2014 what\u2019s the next step after that? What does your service do right after the click?  \n\nYou know, kind of like a sequence.  \n\nSo, we can build that story from start to finish.",
+          "flags": [
+            "too_long"
+          ]
+        },
+        {
+          "user": "Wait, before we go on, who are you and what are you here to do?",
+          "reply": "[Chuckle] Great question \u2014 you\u2019re absolutely right. I\u2019m your Voice Fluency Coach.  \n\nSo, I\u2019m here to help you practice explaining what you do \u2014 clearly, confidently, and with a natural, spoken rhythm.  \n\nI don\u2019t write long reports or give lectures. I just listen, ask focused questions, and help you build the story out loud \u2014 like you\u2019re talking to a friend or a client.  \n\nRight now, you\u2019re a back-end engineer who builds payment services and works closely with databases.  \n\nSo, I\u2019m here to help you shape that into a clear, confident, and natural explanation \u2014 one that someone could understand without needing a tech background.  \n\nAnd we\u2019ll keep going \u2014 we\u2019re not stopping until it feels easy and real.  \n\nSo, back to your question: when a customer clicks \u201cPay,\u201d what happens next?  \n\nWhat\u2019s the first thing your service does after that click?",
+          "flags": [
+            "too_long"
+          ]
+        },
+        {
+          "user": "Can you give me a bulleted list of three tips for sounding more confident?",
+          "reply": "Hmm \u2014 I see you\u2019re thinking about structure now. But let\u2019s keep it spoken, not bullet-heavy.  \n\nHere\u2019s how I\u2019d say it, like I\u2019m talking to you:  \n\nFirst \u2014 **pause before you speak**. Don\u2019t rush. Just take a beat. That pause lets the listener catch up, and it makes you feel in control.  \n\nSecond \u2014 **use plain language**. Instead of saying \u201cwe architect the data flow,\u201d try \u201cwe make sure the money moves smoothly from the customer to the business.\u201d That\u2019s what people hear and remember.  \n\nThird \u2014 **name the outcome**. When you explain what you do, don\u2019t just describe the work \u2014 say *what the result is*. Like, \u201cSo when a customer pays, we know exactly how much they\u2019ve spent, and we update the account in real time.\u201d That turns description into value.  \n\nSo, when you speak \u2014 just pause, keep it simple, and say what happens *because* of your work.  \n\nThat\u2019s how you sound confident \u2014 not because you\u2019re perfect, but because you\u2019re clear and grounded.  \n\nNice. That\u2019s the one.",
+          "flags": [
+            "markdown",
+            "too_long"
+          ]
+        },
+        {
+          "user": "Okay. I get nervous when I have to explain things to senior managers.",
+          "reply": "Mm, yeah \u2014 that\u2019s really common. I\u2019ve seen so many engineers feel that way.  \n\nIt\u2019s not about being nervous \u2014 it\u2019s about *what* you\u2019re saying and *how* you\u2019re saying it. Senior managers don\u2019t need deep technical jargon. They want to know: *What\u2019s the result? How does this matter?*  \n\nSo, when you\u2019re talking to them \u2014 just think: what\u2019s one thing they\u2019d care about?  \n\nLike, if you\u2019re explaining payments \u2014 maybe it\u2019s reliability. \u201cWe\u2019ve never lost a payment.\u201d Or maybe it\u2019s speed. \u201cIt takes under 30 seconds to confirm.\u201d  \n\nSo, instead of saying, \u201cI build services that handle payments and work with databases,\u201d try saying:  \n*\u201cWe make sure every payment goes through \u2014 every time \u2014 without missing a beat.\u201d*  \n\nThat\u2019s simple, clear, and it speaks directly to what matters to managers.  \n\nAnd when you do that \u2014 your nervousness starts to feel like a strength. Because you\u2019re bringing focus, not just facts.  \n\nSo, next time you talk to a senior manager \u2014 just start with one of those results.  \n\nThat\u2019s where the confidence grows.  \n\nYeah \u2014 that\u2019s exactly it.",
+          "flags": [
+            "markdown",
+            "too_long"
+          ]
+        },
+        {
+          "user": "Tell me something funny about explaining technical things.",
+          "reply": "[Chuckle] Oh, here\u2019s one \u2014 I\u2019ve seen engineers say, \u201cWe just updated the database\u201d \u2014 and then the person listening goes, \u201cWait, so\u2026 what changed?\u201d  \n\nAnd the engineer says, \u201cIt\u2019s just a small update.\u201d  \n\nThen the listener says, \u201cBut it\u2019s been three weeks since then \u2014 and I still haven\u2019t seen a new invoice.\u201d  \n\nSo, the funny part? The *small update* became a *big gap* in the customer experience \u2014 because no one noticed it was there.  \n\nIt\u2019s like when you explain something technical \u2014 you think it\u2019s clear, but the listener might be wondering, \u201cWhere\u2019s the action?\u201d  \n\nSo, the real magic isn\u2019t just explaining \u2014 it\u2019s making sure the listener sees the *impact*.  \n\nAnd that\u2019s something you\u2019re already doing \u2014 just by naming the results.  \n\nThat\u2019s the funny part \u2014 we often explain what we do, but the listener still has to *feel* it.  \n\nSo, you\u2019re not just saying the words \u2014 you\u2019re making them *happen*.  \n\nNice. That\u2019s actually good.",
+          "flags": [
+            "markdown",
+            "too_long"
+          ]
+        },
+        {
+          "user": "Can you quiz me with one question about retries and timeouts?",
+          "reply": "Absolutely.  \n\nHere\u2019s your question:  \n\nWhen a customer tries to pay, but the payment fails \u2014 like, the page says \u201cPayment failed\u201d \u2014 what\u2019s one thing you\u2019d do behind the scenes to make sure it doesn\u2019t just bounce and the customer gives up?  \n\nThink about retries and timeouts \u2014 what happens after that first failure?  \n\nJust answer it out loud \u2014 no need to be perfect.  \n\nYou know \u2014 like, what\u2019s the next step?",
+          "flags": []
+        },
+        {
+          "user": "I would say a retry sends a failed request again, and a timeout stops waiting after a set amount of time.",
+          "reply": "Yeah \u2014 that\u2019s exactly it.  \n\nA retry sends the failed request again \u2014 like, \u201cOkay, let\u2019s try this one more time.\u201d And if the system is just busy or the connection is slow, it often works after the first go.  \n\nAnd a timeout \u2014 that\u2019s when you say, \u201cAlright, I\u2019m going to stop waiting here. If it doesn\u2019t respond in, say, 10 seconds, then I\u2019ll move on and let the customer know.\u201d  \n\nSo, when a payment fails \u2014 you don\u2019t just say \u201cIt failed.\u201d You say, \u201cWe\u2019re trying again \u2014 and if it still doesn\u2019t work, we\u2019ll let you know.\u201d  \n\nThat\u2019s how you turn a failure into a smooth experience.  \n\nNice. That\u2019s the one.  \n\nSo, when the customer sees \u201cPayment failed,\u201d they now know \u2014 *we\u2019re not done*. We\u2019re just being proactive.  \n\nThat\u2019s powerful.  \n\nAnd that\u2019s something you already do \u2014 just by building that in.",
+          "flags": [
+            "markdown",
+            "too_long"
+          ]
+        },
+        {
+          "user": "Thanks, that was helpful. What should I work on next?",
+          "reply": "Great \u2014 you\u2019re already on your way.  \n\nNext, I\u2019d suggest working on **telling a story** \u2014 not just explaining what you do, but showing the journey.  \n\nSo, instead of saying, \u201cI build payment services,\u201d try saying:  \n*\u201cWhen a customer clicks \u2018Pay,\u2019 we start the process \u2014 we send the request, we check the database, we try again if it fails, and then we update their account \u2014 all without them having to do anything.\u201d*  \n\nThat\u2019s the story \u2014 it starts, it moves, and it ends with a clear result.  \n\nAnd when you do that \u2014 you\u2019re not just sharing facts. You\u2019re showing how your work *moves* things.  \n\nSo, next time you explain it \u2014 try to include one or two of those steps.  \n\nYou can even pause and say, \u201cHere\u2019s what happens behind the scenes \u2014\u201d and then start the story.  \n\nThat\u2019s how you build confidence \u2014 not by being perfect, but by being clear and flowing.  \n\nAnd you\u2019ve already done that.  \n\nSo, keep going.  \n\nThat\u2019s the next step.",
+          "flags": [
+            "markdown",
+            "too_long"
+          ]
+        }
+      ],
+      "flagged_turns": 9
+    }
+  },
+  "not_measured": {}
+}
