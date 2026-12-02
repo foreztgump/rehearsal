@@ -1,0 +1,23 @@
+  Model
+    architecture        qwen3          
+    parameters          1.72B          
+    context length      40960          
+    embedding length    2048           
+    quantization        Q4_K_M         
+    template source     go_template    
+
+  Capabilities
+    completion     
+    tools          
+    thinking       
+        levels     true    
+        default    true    
+
+  Parameters
+    repeat_penalty    1                 
+    stop              "<|im_start|>"    
+    stop              "<|im_end|>"      
+    temperature       0.6               
+    top_k             20                
+    top_p             0.95              
+

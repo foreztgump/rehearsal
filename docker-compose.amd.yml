@@ -9,7 +9,7 @@
 
 services:
   ollama:
-    image: ollama/ollama:0.30.11-rocm
+    image: ollama/ollama:0.40.19-rocm
     devices:
       - /dev/kfd
       - /dev/dri

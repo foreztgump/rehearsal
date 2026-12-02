@@ -1,0 +1,17 @@
+{
+ "tag": "qwen3.5:2b-q4_K_M",
+ "v1_none": {
+  "content": "17 times 23 equals... let's break it down! First, 20 times 17 is 340. Then 3 times 17 is 51. Adding those together gets us exactly **391**. I hope that clears things up for you!",
+  "has_close_think": false,
+  "reasoning_chars": 0
+ },
+ "v1_default": {
+  "content": "",
+  "has_close_think": false,
+  "reasoning_chars": 2308
+ },
+ "chat_think_false": {
+  "content": "To break it down, I'll multiply the first number by the second one step by step: first, $17 \\times 20 = 340$, then add the remaining $30$ to get $370$. So, $17 \\times 23 = 391$.",
+  "thinking_chars": 0
+ }
+}

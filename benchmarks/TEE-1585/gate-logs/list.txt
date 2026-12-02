@@ -1,0 +1,9 @@
+NAME                                                                        ID              SIZE      MODIFIED           
+qwen3.5:2b-q4_K_M                                                           1e2d21a4f03a    1.9 GB    5 seconds ago         
+hf.co/bartowski/mlabonne_Qwen3-1.7B-abliterated-GGUF:Q4_K_M                 8bdb8f2a9d2a    1.1 GB    54 seconds ago        
+hf.co/mradermacher/Huihui-Qwen3-4B-Instruct-2507-abliterated-GGUF:Q4_K_M    95a74b8868f8    2.5 GB    About a minute ago    
+gemma4:e4b                                                                  dc35e8d9c606    6.6 GB    About a minute ago    
+defyma85/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M_gguf:latest         7077b6e16f29    5.3 GB    3 minutes ago         
+gemma4:e2b                                                                  b37049369adf    4.6 GB    3 minutes ago         
+evalengine/unbound-e2b:latest                                               c7f496deb36e    3.4 GB    5 minutes ago         
+rehearsal-floor:latest                                                      994284dafa19    2.5 GB    9 minutes ago         
