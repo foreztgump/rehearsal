@@ -37,18 +37,20 @@ COPY server.py backend_common.py backend_nemo.py backend_parakeet.py backend_par
 # with no first-run download (local-first). References ARG STT_MODEL → no
 # hardcoded tag.
 # Snapshot-download the EXACT pinned commit into the HF cache (huggingface_hub has a
-# documented `revision` arg; NeMo's from_pretrained does not), printing the resolved
-# commit so the operator can confirm the baked snapshot matches the intended SHA.
-RUN python -c "from huggingface_hub import snapshot_download; p=snapshot_download(repo_id='${STT_MODEL}', revision='${STT_MODEL_REVISION}'); print('baked snapshot commit dir:', p)"
-# Bake the .nemo from the pinned cache. HF_HUB_OFFLINE forces resolution from the cache
-# populated above instead of re-fetching `main`, so the baked weights == the pinned commit.
-RUN HF_HUB_OFFLINE=1 python -c "import nemo.collections.asr as a; a.models.ASRModel.from_pretrained('${STT_MODEL}')"
+# documented `revision` arg; NeMo's from_pretrained does not), print the resolved commit so
+# the operator can confirm it, and expose the .nemo at a fixed path. NeMo 3's from_pretrained
+# asks the Hub for `main` even offline (and a SHA snapshot has no `main` ref), so the
+# backends restore from STT_MODEL_FILE instead.
+RUN python -c "import glob, os; from huggingface_hub import snapshot_download; p = snapshot_download(repo_id='${STT_MODEL}', revision='${STT_MODEL_REVISION}'); os.makedirs('/models', exist_ok=True); os.symlink(glob.glob(p + '/*.nemo')[0], '/models/stt.nemo'); print('baked snapshot commit dir:', p)"
+ENV STT_MODEL_FILE=/models/stt.nemo
+# Fail the build now, not at first boot, if the baked file does not restore.
+RUN HF_HUB_OFFLINE=1 python -c "from nemo.collections.asr.models import ASRModel; ASRModel.restore_from('${STT_MODEL_FILE}')"
 
 # Runtime tag == bake tag so the loaded model never drifts from the baked weights.
-# (STT_MODEL_REVISION is build-only — the pin is already baked into the offline cache
-# below; a runtime ENV for it would be dead state, so it is intentionally not set.)
+# (STT_MODEL_REVISION is build-only — the pin is already baked into the .nemo above;
+# a runtime ENV for it would be dead state, so it is intentionally not set.)
 ENV STT_MODEL=${STT_MODEL}
-# Runtime loads ONLY from the baked, pinned cache — never re-resolves a newer main.
+# Runtime loads ONLY from the baked, pinned file — never reaches the Hub.
 ENV HF_HUB_OFFLINE=1
 
 # Sherpa-onnx int8 bundle baked offline for legacy hybrid correction; the GPU engines

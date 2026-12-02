@@ -1094,6 +1094,28 @@ def _assert_buffered_raw_silence_endpoint_is_not_chunk_quantized() -> None:
     assert final["text"].startswith("buffered:"), "final must come from the buffered backend"
 
 
+def _assert_asr_model_loads_from_the_baked_file() -> None:
+    """GPU backends restore the baked pinned .nemo when STT_MODEL_FILE is set (NeMo 3's
+    from_pretrained would ask the Hub for `main` even offline), else load by name."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    code = (
+        "import sys, types, backend_common as c\n"
+        "calls = []\n"
+        "class ASRModel:\n"
+        "    restore_from = staticmethod(lambda path: calls.append(('restore_from', path)) or 'm')\n"
+        "    from_pretrained = staticmethod(lambda name: calls.append(('from_pretrained', name)) or 'm')\n"
+        "pkg = types.ModuleType('nemo.collections.asr.models'); pkg.ASRModel = ASRModel\n"
+        "for name in ('nemo', 'nemo.collections', 'nemo.collections.asr'):\n"
+        "    sys.modules[name] = types.ModuleType(name)\n"
+        "sys.modules['nemo.collections.asr.models'] = pkg\n"
+        "c.MODEL_FILE = '/models/stt.nemo'; c.load_asr_model('repo/x')\n"
+        "c.MODEL_FILE = ''; c.load_asr_model('repo/x')\n"
+        "assert calls == [('restore_from', '/models/stt.nemo'), ('from_pretrained', 'repo/x')], calls\n"
+    )
+    proc = subprocess.run([sys.executable, "-c", code], cwd=here, capture_output=True, text=True)
+    assert proc.returncode == 0, f"load_asr_model rule failed: {proc.stderr.strip()}"
+
+
 def _assert_unified_step_schedule() -> None:
     """parakeet-unified backend: the first NeMo window waits for chunk + right context, later
     ones for one chunk; finalize flushes the leftover as the last window; a turn reset starts
@@ -1194,6 +1216,7 @@ def _self_check() -> None:
     _assert_config_handshake_is_guarded()
     _assert_raw_silence_endpoint_is_not_chunk_quantized()
     _assert_buffered_raw_silence_endpoint_is_not_chunk_quantized()
+    _assert_asr_model_loads_from_the_baked_file()
     _assert_unified_step_schedule()
     _assert_unified_engine_dispatch()
     print("engine _self_check OK — seam, GPU buffered Parakeet, hybrid, voiced-stall EOU, trimmed PCM, debug WAV, I1 finalize-boundary, M2 reset-pcm, F2 streaming-dur-ms, raw-silence EOU, O7 buffered-raw-silence EOU, F7 buffered-silence-trim, F8 offline-lock+size+wav-validation",

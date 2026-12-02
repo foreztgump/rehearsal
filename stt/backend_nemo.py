@@ -40,6 +40,7 @@ from backend_common import (
     THREAD_PRED_OUT,
     finalize_pad_pcm,
     join_committed,
+    load_asr_model,
 )
 
 logger = logging.getLogger("nemo-stt")
@@ -93,10 +94,9 @@ def load_model() -> Any:
     against the in-container `nemo.collections.asr` source at the operator GPU
     gate (10-PLACEMENT-VERIFY) — the sandbox cannot import NeMo.
     """
-    import nemo.collections.asr as nemo_asr  # noqa: PLC0415 - GPU-only dep
     import torch  # noqa: PLC0415 - GPU-only dep
 
-    model = nemo_asr.models.ASRModel.from_pretrained(MODEL_NAME)
+    model = load_asr_model(MODEL_NAME)
     # from_pretrained lands on CPU; move the whole model to the GPU so the resident
     # weights, the streaming cache (get_initial_cache_state), and the per-chunk inputs
     # all share one device — otherwise conformer_stream_step raises "mat2 is on cpu,

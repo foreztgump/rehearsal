@@ -20,7 +20,7 @@ import logging
 import os
 from typing import Any, NamedTuple
 
-from backend_common import INT16_FULL_SCALE, SAMPLE_RATE
+from backend_common import INT16_FULL_SCALE, SAMPLE_RATE, load_asr_model
 
 logger = logging.getLogger("nemo-stt")
 
@@ -71,11 +71,10 @@ class Engine(NamedTuple):
 def load_model() -> Engine:
     """Load the unified model resident, switch it to chunked attention + label-looping greedy."""
     import torch  # noqa: PLC0415 - GPU-only dep
-    from nemo.collections.asr.models import ASRModel  # noqa: PLC0415
     from nemo.collections.asr.parts.utils.streaming_utils import ContextSize  # noqa: PLC0415
     from omegaconf import open_dict  # noqa: PLC0415
 
-    asr = ASRModel.from_pretrained(MODEL_NAME)
+    asr = load_asr_model(MODEL_NAME)
     if torch.cuda.is_available():
         asr = asr.cuda()
     asr.freeze()
