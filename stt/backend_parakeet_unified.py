@@ -170,18 +170,26 @@ def finalize(model: Engine, state: dict) -> str:
 
 
 def _transcribe_offline(model: Engine, state: dict) -> str:
-    """Decode the whole turn once with full attention; a turn past BUFFERED_MAX_S keeps the streamed text."""
+    """Decode the whole turn once with full attention; a turn past BUFFERED_MAX_S keeps the streamed text.
+
+    Not ASRModel.transcribe(): it resets the preprocessor's dither and pad_to afterwards, which
+    corrupts every later streaming window."""
     import numpy as np  # noqa: PLC0415
+    import torch  # noqa: PLC0415 - GPU-only dep
 
     audio = np.concatenate(state["audio"])
     if len(audio) > SAMPLE_RATE * BUFFERED_MAX_S:
         return state["text"]
+    signal = torch.from_numpy(audio).to(model.device).unsqueeze(0)
+    length = torch.tensor([signal.shape[1]], device=model.device)
     model.asr.encoder.set_default_att_context_size(_OFFLINE_ATT)
     try:
-        (result,) = model.asr.transcribe([audio], verbose=False)
+        with torch.inference_mode():
+            encoded, encoded_len = model.asr(input_signal=signal, input_signal_length=length)
+            hyps, _ = model.computer(x=encoded.transpose(1, 2), out_len=encoded_len, prev_batched_state=None)
     finally:
         model.asr.encoder.set_default_att_context_size(model.streaming_att)
-    return getattr(result, "text", result)
+    return _text(model, hyps)
 
 
 def reset_turn_state(state: dict) -> None:
