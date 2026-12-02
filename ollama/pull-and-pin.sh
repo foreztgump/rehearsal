@@ -142,6 +142,7 @@ write_resolved_tag() {
 # tag alone is not a pin — this sha256 is what makes an upstream repoint detectable
 # (the recorded digest changes on the next install). Best-effort: if the digest can't
 # be read (older ollama / curl unavailable) it WARNs and skips — never blocks a pull.
+# For a rebuilt rung it is the local build's digest; repoint detection there is ARTIFACT_SHA256.
 record_digest() {
   local key="$1" tag="$2" digest
   digest="$(curl -s "${OLLAMA_BASE_URL}/api/tags" 2>/dev/null | python3 -c '
@@ -191,8 +192,8 @@ verify_or_skip() {
 build_rung() {
   local tag="$1" name="$2" file="$3"
   echo "build: ${tag} via ollama/${file} -> ${name}" >&2
-  docker compose cp "ollama/${file}" "${OLLAMA_CONTAINER}:/tmp/${file}" >&2
-  ollama_exec create "${name}" -f "/tmp/${file}" >&2
+  docker compose cp "ollama/${file}" "${OLLAMA_CONTAINER}:/tmp/${file}" >&2 || return 1
+  ollama_exec create "${name}" -f "/tmp/${file}" >&2 || return 1
   echo "${name}"
 }
 
@@ -213,31 +214,36 @@ artifact_matches() {
 # F20: when "$3" == verify, each rung is additionally run through verify_or_skip AFTER
 # it is confirmed present (and built); a gate FAIL advances to the next rung (the stock
 # fallback), exactly as verify-build.sh's header prescribes. The LAST rung is treated as
-# the operator-accepted stock floor and is NOT gated (it is the fallback of last resort).
+# the operator-accepted stock floor (the ladder's own last rung, wherever BETTER_FIRST_RUNG /
+# FLOOR_FIRST_RUNG puts it) and is NOT gated (it is the fallback of last resort).
 resolve_tag() {
   local -n rungs="$1" builds="$2"
   local do_verify="${3:-}" first="${4:-}"
-  local ladder=() tag pinned spec idx=0
+  local ladder=() tag pinned spec idx=0 stock="${rungs[-1]}"
   [ -z "${first}" ] || ladder+=("${first}")
   for tag in "${rungs[@]}"; do [ "${tag}" = "${first}" ] || ladder+=("${tag}"); done
-  local last=$(( ${#ladder[@]} - 1 ))
   for tag in "${ladder[@]}"; do
     echo "ladder: attempting pull of ${tag}" >&2
     if ollama_exec pull "${tag}" >&2; then
       # Confirm the tag is actually present before pinning it.
-      if ollama_exec list | awk '{print $1}' | grep -qx "${tag}"; then
+      if ollama_exec list | awk '{print $1}' | grep -qxF "${tag}"; then
         if ! artifact_matches "${tag}"; then
-          echo "ladder: ${tag} weights are not the pinned sha256 ${ARTIFACT_SHA256[${tag}]} — next rung" >&2
+          echo "ladder: ${tag} weights not confirmed as the pinned sha256 ${ARTIFACT_SHA256[${tag}]} — next rung" >&2
           idx=$((idx + 1)); continue
         fi
         pinned="${tag}"
         if [ -n "${builds[${tag}]:-}" ]; then
           spec="${builds[${tag}]}"
-          pinned="$(build_rung "${tag}" "${spec%% *}" "${spec#* }")"
+          if ! pinned="$(build_rung "${tag}" "${spec%% *}" "${spec#* }")"; then
+            echo "ladder: build of ${tag} failed — next rung" >&2
+            idx=$((idx + 1)); continue
+          fi
         fi
-        if [ "${do_verify}" = "verify" ] && [ "${idx}" -lt "${last}" ]; then
+        if [ "${do_verify}" = "verify" ] && [ "${tag}" != "${stock}" ]; then
           # Gate community rungs; hand verify-build the next rung as the stock diff.
-          if ! verify_or_skip "${pinned}" "${ladder[$((idx + 1))]}"; then
+          if ! verify_or_skip "${pinned}" "${ladder[$((idx + 1))]:-}"; then
+            # A rejected build must not stay behind under a name an earlier pin may reference.
+            [ "${pinned}" = "${tag}" ] || ollama_exec rm "${pinned}" >&2 || true
             idx=$((idx + 1)); continue
           fi
         fi

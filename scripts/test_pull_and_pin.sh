@@ -70,6 +70,7 @@ if [ "${1:-}" = "compose" ] && [ "${2:-}" = "exec" ]; then
       for t in $LIST_TAGS; do printf '%s\tabc123\t1GB\tnow\n' "$t"; done
       exit 0 ;;
     create)
+      [ -z "${FAIL_CREATE:-}" ] || { echo "create failed: $tag" >&2; exit 1; }
       echo "$tag" >> "$CREATE_LOG"; exit 0 ;;
     show)
       printf 'FROM /root/.ollama/models/blobs/sha256-%s\n' "${SHOW_BLOB_SHA:-0}"; exit 0 ;;
@@ -199,7 +200,7 @@ if run_pin "$BIN3" "$ENV3B" \
    && grep -q '^OLLAMA_MODEL_FLOOR=rehearsal-floor$' "$ENV3B" \
    && grep -q 'Modelfile.qwen35-2b$' "$WORK/cp3b.log" \
    && ! grep -q 'Modelfile.qwen35$' "$WORK/cp3b.log" \
-   && grep -q 'not the pinned sha256' "$WORK/pin.out"; then
+   && grep -q 'not confirmed as the pinned sha256' "$WORK/pin.out"; then
   ok "Scenario 3b: a re-uploaded GGUF (sha256 mismatch) is rejected and the next rung is built"
 else
   bad "Scenario 3b: sha256 mismatch was not rejected"
@@ -292,6 +293,46 @@ if run_pin "$BIN4" "$ENV6" \
 else
   bad "Scenario 6: BETTER_FIRST_RUNG did not put the opt-in rung first"
   printf -- '--- env6 ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV6")" "$(cat "$WORK/pin.out")"
+fi
+
+# ---- Scenario 7: FLOOR_FIRST_RUNG on the stock rung is not gated, wherever it sits in the ladder --
+cat > "$WORK/verify-stub.sh" <<'VS'
+#!/usr/bin/env bash
+case "$1" in
+  qwen3.5:2b-q4_K_M) echo "FAIL: $1" >&2; exit 1 ;;
+  *) echo "PASS: $1"; exit 0 ;;
+esac
+VS
+ENV7="$WORK/env7"; : > "$ENV7"
+if run_pin "$BIN3" "$ENV7" \
+      INSTALL_MODELS="floor" \
+      PULL_FAIL_TAGS="" \
+      FLOOR_FIRST_RUNG="qwen3.5:2b-q4_K_M" \
+      LIST_TAGS="qwen3.5:2b-q4_K_M" \
+      CREATE_LOG="$WORK/create7.log" CP_LOG="$WORK/cp7.log" \
+   && grep -q '^OLLAMA_MODEL_FLOOR=qwen3.5:2b-q4_K_M$' "$ENV7"; then
+  ok "Scenario 7: the stock rung is exempt from the gate even as FLOOR_FIRST_RUNG"
+else
+  bad "Scenario 7: the stock rung was gated when put first"
+  printf -- '--- env7 ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV7")" "$(cat "$WORK/pin.out")"
+fi
+
+# ---- Scenario 8: a failed `ollama create` skips the rung instead of aborting the ladder --
+printf '#!/usr/bin/env bash\nexit 0\n' > "$WORK/verify-stub.sh"
+ENV8="$WORK/env8"; : > "$ENV8"
+if run_pin "$BIN3" "$ENV8" \
+      INSTALL_MODELS="floor" \
+      PULL_FAIL_TAGS="" \
+      FAIL_CREATE=1 \
+      SHOW_BLOB_SHA="$H2B_SHA" \
+      LIST_TAGS="$H2B_TAG qwen3.5:2b-q4_K_M" \
+      CREATE_LOG="$WORK/create8.log" CP_LOG="$WORK/cp8.log" \
+   && grep -q '^OLLAMA_MODEL_FLOOR=qwen3.5:2b-q4_K_M$' "$ENV8" \
+   && grep -q 'build of .* failed' "$WORK/pin.out"; then
+  ok "Scenario 8: a build failure advances to the next rung"
+else
+  bad "Scenario 8: a build failure aborted the ladder"
+  printf -- '--- env8 ---\n%s\n--- out ---\n%s\n' "$(cat "$ENV8")" "$(cat "$WORK/pin.out")"
 fi
 
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
