@@ -8,6 +8,8 @@ fastapi~=0.165.0
 uvicorn[standard]~=0.55.0
 h11~=0.16
 idna~=3.20
+# Security floor (TEE-2545): indirect via starlette; the fix is in 4.14.2.
+anyio~=4.15
 # FastAPI needs python-multipart to parse the server's multipart/form-data upload
 # endpoint (server.py transcribe_file / UploadFile); without it FastAPI raises at
 # route-registration/startup. The GPU image relied on the NeMo base shipping it —
