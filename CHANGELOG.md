@@ -6,6 +6,14 @@ All notable changes to Rehearsal are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+- `web`: `next` 16.4.6 to 16.5.2, which fixes 8 Next.js advisories published on 2026-12-15 (5 high,
+  3 medium), and `baseline-browser-mapping` 2.10.38 to 2.11.44 (GHSA-w5vr-8v7q-w6rv).
+- `agent`: floors for two indirect dependencies, `certifi~=2026.11` (GHSA-6q48-6c7w-9gw2, critical)
+  and `transformers~=5.25` (GHSA-p9cj-vqc4-6qf6 and GHSA-xrqw-3rrv-vx5w, high).
+- `stt` (GPU and CPU): a floor for the indirect `anyio~=4.15` (GHSA-82r6-8w77-94w6, critical).
+- Rebuild the images to get the fixes: `./up.sh -d --build`.
+
 ## [0.5.0] - 2026-12-02
 
 Every framework, image and model in the stack is now current. On the RTX 5090 test host the
